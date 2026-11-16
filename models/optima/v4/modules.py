@@ -33,7 +33,9 @@ before other moves: D's background death is among those who survive HIV); D → 
 then H's moves (among those present at the start of the step and not dying or leaving), then C, then T's exposure;
 the declared engine draws D's, T's and H's moves for each agent in one competing draw before the cascade, which
 differs by order dt² per step, and by when in the step infections happen (before or after the cascade: one step's
-delay to a first test).
+delay to a first test). As the declared engine, H gives someone who enters a band during a step (by progression,
+infection or arrival) that band's rates for the rest of the step (`OptimaH.MIDSTEP`; analysis 26: without it,
+every stay is half a step longer, and PLHIV is 1% higher by 2020).
 """
 import numpy as np
 import starsim as ss
@@ -445,6 +447,8 @@ class OptimaT(ss.Disease):
 
 class OptimaH(ss.Disease):
     """ Optima's natural history and ART biology on agents: see the module docstring """
+    MIDSTEP = True # Entering a band during a step, its rates for the rest of it, as the declared engine (False: rates over whole steps only, for those in a band at the step's start, as code usually is)
+
     def __init__(self, host=None, name='hiv', seed_offset=2501, **kwargs):
         super().__init__(name=name, **kwargs)
         self.host_class = host or ModulesHost
@@ -457,6 +461,7 @@ class OptimaH(ss.Disease):
             ss.BoolArr('ever_treated', default=False, result=False),
             ss.BoolArr('symptomatic', default=False, result=False),
             ss.FloatArr('lowest_cd4', default=np.inf),
+            ss.FloatArr('span', default=1.0), # Steps of the band's rates at the next draw (1.5 if infected after this step's draw)
         )
         self.new_uids = self.dead_uids = self.newly_symptomatic = ss.uids()
         self.sexual, self.n_new, self._new, self._sexual = (ss.uids(), np.zeros(0, int)), 0, [], []
@@ -515,6 +520,7 @@ class OptimaH(ss.Disease):
             self.place[uids] = UNDX
             self.band[uids] = 0
             self.ti_infected[uids] = self.ti
+            self.span[uids] = 1.5 if getattr(self, '_drawn', None) == self.ti else 1.0 # Infected after this step's draw: the rest of this step at the next
             self._new.append(uids)
             if not isinstance(route, str):
                 self._sexual.append((uids, np.asarray(source)))
@@ -587,30 +593,54 @@ class OptimaH(ss.Disease):
         self._new, self._sexual = [], []
         return
 
-    def step_state(self):
-        """ HIV death, progression off ART and CD4 moves on ART (one competing draw), for those with HIV before this step and not dying or leaving """
-        super().step_state()
-        sim, ppl, ti = self.sim, self.sim.people, self.ti
-        au = ppl.auids
-        au = au[self.infected.raw[au] & (au < self.n_start)]
-        au = au[(self.ti_infected.raw[au] < ti) & ~leaving(ppl, au, ti)]
-        arm, b = self.arm(au), self.band.raw[au]
+    def draw(self, uids, span):
+        """ HIV death, and the band moves off ART (progression) and on ART (recovery and progression), as one competing draw over `span` steps for each; returns those who moved band """
+        sim, ppl = self.sim, self.sim.people
+        arm, b = self.arm(uids), self.band.raw[uids]
         d = self.death[arm, b]
-        surv = (1 - d)*bg_survival(sim, au)
+        surv = (1 - d)*bg_survival(sim, uids)
         R = opp.REF_DT
         hd, hu, hn = d/R, self.up[arm, b]*surv/R, self.down[arm, b]*surv/R
         tot = hd + hu + hn
-        p = -np.expm1(-tot*self.t.dt_year)
-        x = self.rng.random(len(au))*np.divide(tot, p, out=np.zeros_like(tot), where=p > 0) # Where in the hazards each falls, if they leave
+        p = -np.expm1(-tot*self.t.dt_year*span)
+        x = self.rng.random(len(uids))*np.divide(tot, p, out=np.zeros_like(tot), where=p > 0) # Where in the hazards each falls, if they leave
         go = x < tot
-        dead = au[go & (x < hd)]
+        dead = uids[go & (x < hd)]
         upm = go & (x >= hd) & (x < hd + hu)
         dnm = go & (x >= hd + hu)
-        self.band[au[upm]] = b[upm] + 1
-        self.band[au[dnm]] = b[dnm] - 1
+        self.band[uids[upm]] = b[upm] + 1
+        self.band[uids[dnm]] = b[dnm] - 1
         if len(dead):
             ppl.request_death(dead, cause=self)
-        self.dead_uids = ss.uids(dead)
+            self._dead.append(dead)
+        return uids[upm | dnm]
+
+    def step_state(self):
+        """
+        HIV death, progression off ART and CD4 moves on ART (one competing draw), for those with HIV and not dying or
+        leaving. As the declared engine runs Optima′ as agents, someone who enters a band during a step faces its rates
+        for the rest of that step (on average half): those who move band in this draw draw again over half a step;
+        those new this step (infected at birth, or arrived) over half a step; and those infected after the last draw
+        (by T's exposure) over one and a half steps
+        """
+        super().step_state()
+        sim, ppl, ti = self.sim, self.sim.people, self.ti
+        au = ppl.auids
+        au = au[self.infected.raw[au]]
+        au = au[~leaving(ppl, au, ti)]
+        self._dead = []
+        if self.MIDSTEP:
+            span = np.where(au >= self.n_start, 0.5, self.span.raw[au])
+            moved = self.draw(au, span)
+            self.span[au] = 1.0
+            moved = moved[~leaving(ppl, moved, ti)]
+            if len(moved):
+                self.draw(moved, 0.5)
+        else:
+            au = au[(au < self.n_start) & (self.ti_infected.raw[au] < ti)]
+            self.draw(au, 1.0)
+        self._drawn = ti
+        self.dead_uids = ss.uids(np.concatenate(self._dead)) if self._dead else ss.uids()
         au = ppl.auids
         aids = au[self.infected.raw[au] & (self.band.raw[au] >= opp.AIDS) & ~self.symptomatic.raw[au]]
         self.symptomatic[aids] = True
