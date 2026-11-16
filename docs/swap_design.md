@@ -171,7 +171,9 @@ T reads H only through `infectiousness()`, and C reads it only through the host.
 **What Optima's modules needed beyond the table** (analysis 26, `models/optima/v4/modules.py`). Each is optional, with a default that changes nothing for another model's modules:
 - **Optima's products** (death first, then every other move among those who survive the 0.2-year step): H gives `hiv_survival(uids)` and D gives `bg_survival(uids)`. D's background death is scaled by H's, H's moves and T's infections by D's, and the host's `rate_scale()` is their product. The default is 1.
 - **T reads each source's place in care and CD4 band through the host** (`care_place()`, `cd4_band()`), as well as `infectiousness()`. Optima's force of infection adds over states, so sources are grouped by place × band, and `effdx` is T's.
-- **`infect(uids, source)` gets `source=None` from Optima's T.** Optima has no pairs: T draws each infection's source after the step, from the parts of its force (as `host.OptimaTracker` did), for measurement only.
+- **Sources without pairs:** Optima's T exposes people after the cascade (as `EmodT`), draws each infection's source from the parts of its force and then an agent in that part (as `host.OptimaTracker` did), and passes it to `infect(uids, source, route)`.
+- **`infectiousness()` is per act, but Optima's per-act probability depends on direction:** Optima's H gives it for a man's insertive act (`transmfi`, the sense of EMOD's `Base_Infectivity`), and Optima's T divides by that base.
+- **Stepping:** as the declared engine, Optima's H gives someone who enters a band during a step its rates for the rest of the step (`OptimaH.MIDSTEP`); without it, Optima′ as modules ran 1% high in PLHIV.
 - **S seeds into a band** with H's `seed(uids, band)` where H has it, else `infect()`, and places people in care through the host.
 - **D creates infected people:** MTCT at birth (`infect()`, then the host's `test()` for a diagnosed mother), and the forcing's arrivals, which copy a resident's arrays.
 
