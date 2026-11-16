@@ -14,9 +14,23 @@ OPT = REPO / 'models' / 'optima' / 'v4'
 sys.path[:0] = [str(REPO), str(OPT)]
 
 
+def optima_components():
+    """ Optima′'s components.py, by its path (EMOD′'s and HIVsim's files of the same name may be loaded in this process) """
+    import importlib.util
+    if 'components_optima_test' not in sys.modules:
+        spec = importlib.util.spec_from_file_location('components_optima_test', OPT / 'components.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        sys.modules['components_optima_test'] = mod
+    if str(OPT) in sys.path:
+        sys.path.remove(str(OPT))
+    sys.path.insert(0, str(OPT)) # Its flat imports (modules, host, optima_prime) first
+    return sys.modules['components_optima_test']
+
+
 @pytest.fixture(scope='module')
 def sim():
-    import components as oc
+    oc = optima_components()
     sim = oc.make_sim(seed=2, stop=2008, n_agents=20_000)
     sim.run(until=2007.5) # With people diagnosed, in care, lost and on ART in each arm
     return sim
@@ -84,7 +98,7 @@ def test_births_and_forcing(sim):
 
 def test_h_interface():
     """ OptimaH has EmodH's interface: infect() starts only those without HIV, and a sexual route makes them the step's `sexual` (with their sources) once H steps """
-    import components as oc
+    oc = optima_components()
     sim = oc.make_sim(seed=3, stop=1992, n_agents=5_000)
     sim.run(until=1991)
     h = sim.diseases.hiv
@@ -109,7 +123,7 @@ def ss_uids(x):
 
 def test_runner_endpoint():
     """ The runner's hybrid with every slot Optima′'s is components.make_sim(), exactly """
-    import components as oc
+    oc = optima_components()
     from common import swaps
     cfg = dict(stop=1993, pairs=dict(optima=[None]), models=dict(optima='models/optima/v4/components.py'))
     cell = swaps.cells(cfg)[0]
