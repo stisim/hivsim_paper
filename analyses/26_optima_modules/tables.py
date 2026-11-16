@@ -43,11 +43,13 @@ def ode_table():
     return sc.load(f) if f.exists() else None
 
 
-def main(n=run.N_AGENTS, start=2000, end=2020):
-    dec, mod = load('declared', n), load('modules', n)
+def main(n=run.N_AGENTS, start=2000, end=2020, arm_a='modules', arm_b='declared'):
+    """ Arm `a` against arm `b` (run.py's arms: declared, declared_wholestep, modules, modules_seedying) """
+    dec, mod = load(arm_b, n), load(arm_a, n)
+    tag = '' if (arm_a, arm_b) == ('modules', 'declared') else f'_{arm_a}_vs_{arm_b}'
     k = min(len(dec), len(mod))
     years = [y for y in dec[0].yearly.index if start <= y <= end and y in mod[0].yearly.index]
-    lines = [f'Optima′ as modules ({len(mod)} seeds) against Optima′ declared as agents ({len(dec)} seeds), {n:,} agents in 1990; years {years[0]}-{years[-1]}',
+    lines = [f'{arm_a} ({len(mod)} seeds) against {arm_b} ({len(dec)} seeds), {n:,} agents in 1990; years {years[0]}-{years[-1]}',
              f'Run time: declared {np.mean([r.time for r in dec]):.0f} s, modules {np.mean([r.time for r in mod]):.0f} s (mean per run)', '',
              'Per output: mean over years of (modules mean / declared mean − 1) in % (shares: difference in points), its largest |value|, mean z (Welch),',
              'number of years with p < 0.05 (of N; about 5% expected by chance) and the smallest p; SD ratio (modules/declared), mean over years, and years with F-test p < 0.05', '']
@@ -64,7 +66,7 @@ def main(n=run.N_AGENTS, start=2000, end=2020):
             rows.append(dict(output=q, year=y, modules=A[:, i].mean(), declared=B[:, i].mean(), diff=st[i, 0], rel=rel[i], z=st[i, 2], p=st[i, 3], sd_ratio=st[i, 4], p_sd=st[i, 5]))
         lines.append(f'{q:16s}{rel.mean():9.2f}{np.abs(rel).max():9.2f}{st[:, 2].mean():8.2f}{(st[:, 3] < 0.05).sum():4d}/{len(years):<2d}{st[:, 3].min():8.3f}{np.nanmean(st[:, 4]):9.2f}{(st[:, 5] < 0.05).sum():5d}/{len(years):<2d}{se.mean():7.2f}')
     by = pd.DataFrame(rows)
-    by.to_csv(OUT / f'by_year_{n}.csv', index=False)
+    by.to_csv(OUT / f'by_year_{n}{tag}.csv', index=False)
 
     # PLHIV by place in care × CD4 band, 2000-2020 (people), as above
     lines += ['', 'People with HIV by place in care × CD4 band: mean % difference over the years (modules/declared − 1), mean z, years with p < 0.05; and the 2020 share of PLHIV (declared)']
@@ -86,7 +88,7 @@ def main(n=run.N_AGENTS, start=2000, end=2020):
             bp_rows.append(dict(place=pname, band=j, mean_rel=np.nanmean(rel), mean_z=np.nanmean(st[:, 2]), n_p05=int((st[:, 3] < 0.05).sum()), share_2020=share))
             cells.append(f'{np.nanmean(rel):+6.1f}% z{np.nanmean(st[:, 2]):+5.1f} {int((st[:, 3] < 0.05).sum()):2d} {share:4.1f}%')
         lines.append(f'{pname:6s}' + ''.join(f'{c:>22s}' for c in cells))
-    pd.DataFrame(bp_rows).to_csv(OUT / f'bandplace_{n}.csv', index=False)
+    pd.DataFrame(bp_rows).to_csv(OUT / f'bandplace_{n}{tag}.csv', index=False)
 
     # Selected years
     lines += ['', 'Selected years: declared mean ± SE | modules mean ± SE']
@@ -105,7 +107,7 @@ def main(n=run.N_AGENTS, start=2000, end=2020):
         lines += ['', 'Against the ODE (optima_prime.make_sim with Optima\'s table, 2022 project; acceptance.py\'s 2% standard): mean of seeds / ODE − 1, %, by year (max |%| over the years, and the year), with the agent SE %']
         for q in [c for c in Q if c in ode.yearly.columns]:
             o = ode.yearly.loc[years, q].to_numpy(float)
-            for label, runs in (('declared', dec), ('modules', mod)):
+            for label, runs in ((arm_b, dec), (arm_a, mod)):
                 m = np.array([r.yearly.loc[years, q] for r in runs])
                 if q in SHARES:
                     d = m.mean(0) - o
@@ -116,8 +118,8 @@ def main(n=run.N_AGENTS, start=2000, end=2020):
                     se = 100*m.std(0, ddof=1)/np.sqrt(len(m))/o
                     unit = '%'
                 j = np.argmax(np.abs(d))
-                lines.append(f'  {q:15s} {label:9s} mean {d.mean():+6.2f}{unit}  max |{abs(d[j]):.2f}|{unit} ({years[j]})  2020 {d[-1]:+6.2f}{unit}  SE {se.mean():.2f}{unit}')
+                lines.append(f'  {q:15s} {label:19s} mean {d.mean():+6.2f}{unit}  max |{abs(d[j]):.2f}|{unit} ({years[j]})  2020 {d[-1]:+6.2f}{unit}  SE {se.mean():.2f}{unit}')
     text = '\n'.join(lines)
     print(text)
-    (OUT / f'compare_{n}.txt').write_text(text + '\n')
+    (OUT / f'compare_{n}{tag}.txt').write_text(text + '\n')
     return by
