@@ -1,11 +1,12 @@
 """
 Analysis 26: Optima′ as agent modules against Optima′ declared as agents, and against the ODE (see README.md).
 
-    python run.py one ARM SEED [N] [STOP]   # One run: ARM 'declared' (agents.make_sim) or 'modules' (components.make_sim)
+    python run.py one ARM SEED [N] [STOP]   # One run: ARM 'declared' (agents.make_sim), 'declared_wholestep', 'modules' (components.make_sim) or 'modules_seedying'
     python run.py sweep CORES [SEEDS] [N]   # Every run not yet stored, both arms, seeds 1..SEEDS (64), in a pool
     python run.py ode                       # The ODE (optima_prime.make_sim with Optima's table), in the same measures
     python run.py runner                    # The runner's hybrid with every slot Optima′'s against components.make_sim (to 1995)
-    python run.py tables [N]                # Tables: outputs/compare_N.txt, outputs/by_year_N.csv
+    python run.py tables [N [A B]]          # Tables: arm A against arm B (default modules, declared): outputs/compare_N[_A_vs_B].txt, by_year_..., bandplace_...
+    (arms: declared; declared_wholestep, the declared engine with rates over whole steps; modules; and two diagnostics: modules_wholestep, modules_seedying)
 """
 import os
 for k in ('RAYON_NUM_THREADS', 'NUMBA_NUM_THREADS', 'OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
@@ -58,14 +59,17 @@ class BandPlace(ss.Analyzer):
         return
 
 
-def declared(seed, n=N_AGENTS, stop=STOP):
+def declared(seed, n=N_AGENTS, stop=STOP, wholestep=False):
     """ Optima′ declared, as agents, with Optima's table (as analysis 24's `optima`; PMTCT as components.PMTCT, which adds nothing here) """
     import agents as ag, host as H, components as oc
     from common.cascade.pathways import TableCascade
     from common.outputs import Outputs
     P = oc.pars()
     intvs = [TableCascade(P, H.OptimaHost, pmtct=oc.PMTCT), H.OptimaTracker()]
-    return ag.make_sim(n_agents=n, rand_seed=seed, end=stop, cascade=P, interventions=intvs, analyzers=[BandPlace(H.OptimaHost), Outputs(H.OptimaHost)])
+    sim = ag.make_sim(n_agents=n, rand_seed=seed, end=stop, cascade=P, interventions=intvs, analyzers=[BandPlace(H.OptimaHost), Outputs(H.OptimaHost)])
+    if wholestep: # Rates over whole steps for those in a state at the step's start, as code does (by default, arrivals during a step face the rest of it)
+        sim.pars.solver = ss.solvers.abm(step='wholestep')
+    return sim
 
 
 def modules(seed, n=N_AGENTS, stop=STOP):
@@ -94,7 +98,13 @@ def extract(sim):
 def run_one(arm, seed, n=N_AGENTS, stop=STOP):
     RUNS.mkdir(parents=True, exist_ok=True)
     T = sc.timer()
-    sim = (declared if arm == 'declared' else modules)(seed, n, stop)
+    if arm == 'modules_seedying': # Diagnostic: the cascade sees those dying or leaving in the step as the declared engine's interventions do (not flagged until the step's end)
+        import modules as om
+        om.ModulesHost.dying = lambda self, uids: np.zeros(len(uids), bool)
+    if arm == 'modules_wholestep': # Diagnostic: H's rates over whole steps only, for those in a band at the step's start (as the declared engine's step='wholestep')
+        import modules as om
+        om.OptimaH.MIDSTEP = False
+    sim = declared(seed, n, stop, wholestep=arm == 'declared_wholestep') if arm.startswith('declared') else modules(seed, n, stop)
     sim.run()
     out = extract(sim)
     out.update(arm=arm, seed=seed, n_agents=n, time=T.toc(output=True), final_agents=len(sim.people.auids))
@@ -190,4 +200,5 @@ if __name__ == '__main__':
         runner()
     elif cmd == 'tables':
         import tables
-        tables.main(int(sys.argv[2]) if len(sys.argv) > 2 else N_AGENTS)
+        a = sys.argv[2:]
+        tables.main(int(a[0]) if a else N_AGENTS, **(dict(arm_a=a[1], arm_b=a[2]) if len(a) > 2 else {}))
