@@ -1,0 +1,68 @@
+modules_wholestep (64 seeds) against declared_wholestep (64 seeds), 100,000 agents in 1990; years 2000-2020
+Run time: declared 305 s, modules 190 s (mean per run)
+
+Per output: mean over years of (modules mean / declared mean − 1) in % (shares: difference in points), its largest |value|, mean z (Welch),
+number of years with p < 0.05 (of N; about 5% expected by chance) and the smallest p; SD ratio (modules/declared), mean over years, and years with F-test p < 0.05
+
+output             mean Δ  max |Δ|  mean z  p<.05   min p SD ratio F p<.05   SE %
+pop                  0.00     0.01   -0.02   1/21   0.030     0.98    0/21   0.00
+plhiv               -0.01     0.31   -0.03   0/21   0.345     1.01    0/21   0.35
+diagnosed           -0.06     0.35   -0.15   0/21   0.351     1.00    0/21   0.35
+on_art               0.14     0.32    2.85  11/21   0.000     0.82    8/21   0.10
+suppressed          -0.04     1.01   -0.06   0/21   0.084     0.86    4/21   0.48
+new_infections       0.13     2.05    0.14   1/21   0.018     1.06    0/21   0.95
+hiv_deaths          -0.03     3.44   -0.06   1/21   0.010     1.01    1/21   1.23
+sexual              -0.04     1.34   -0.08   0/21   0.145     1.03    0/21   1.03
+undiagnosed          0.35     1.20    0.76   1/21   0.027     0.98    1/21   0.44
+diagnosed_naive     -0.42     1.80   -0.88   2/21   0.009     0.99    1/21   0.45
+on_art_tx           -0.01     0.57   -0.00   0/21   0.113     1.01    2/21   0.26
+interrupted          0.08     0.84    0.37   2/21   0.005     1.06    1/21   0.13
+
+People with HIV by place in care × CD4 band: mean % difference over the years (modules/declared − 1), mean z, years with p < 0.05; and the 2020 share of PLHIV (declared)
+                       acute                 gt500                 gt350                 gt200                  gt50                  lt50
+undx    -0.2% z -0.1  0  1.0%  +0.1% z +0.1  0  2.2%  +0.1% z +0.1  0  3.7%  +0.1% z +0.2  0  2.4%  -0.9% z -0.6  1  0.5%  -0.3% z -0.3  0  0.3%
+dx      -2.0% z -0.6  0  0.2%  -0.5% z -0.2  0  1.1%  +0.1% z +0.1  0  4.0%  -0.1% z -0.1  1  3.8%  -0.3% z -0.2  0  0.9%  -0.7% z -0.4  1  0.7%
+care    +7.5% z +0.8  2  0.0%  +0.1% z +0.2  1  0.1%  +1.7% z -0.3  0  0.3%  -7.5% z -0.7  2  0.3% -22.1% z -2.9  4  0.2% -15.3% z -1.3  2  0.2%
+lost    -0.1% z +0.0  0  0.0%  +8.7% z +0.8  3  0.3%  +0.0% z -0.0  0  0.8%  -0.1% z -0.1  0  0.8%  -1.7% z -0.4  2  0.2%  -1.2% z -0.3  1  0.1%
+svl    -13.9% z +0.0  0  0.0%  -0.7% z -1.0  3 42.2%  -1.4% z -0.8  3 14.9%  +0.4% z +0.4  2  7.0%  +0.1% z +0.2  3  5.6%  +3.5% z +1.8  9  0.6%
+usvl   +19.9% z +0.1  0  0.0%  +9.1% z +0.5  1  1.5%  +4.6% z +0.5  1  1.1%  +0.3% z +0.4  1  1.3%  +0.5% z +0.0  0  1.1%  +0.1% z +0.3  1  0.5%
+
+Selected years: declared mean ± SE | modules mean ± SE
+  pop             2000: 11,505,394±326 | 11,505,865±273  2005: 13,125,061±269 | 13,125,882±260  2010: 15,153,576±253 | 15,154,081±262  2015: 17,413,203±264 | 17,413,387±257  2020: 19,825,206±287 | 19,825,460±276
+  plhiv           2000: 801,752±1,478 | 801,118±1,885  2005: 841,053±1,871 | 838,421±2,055  2010: 906,133±2,074 | 906,905±1,951  2015: 1,038,747±2,870 | 1,040,133±2,626  2020: 1,138,968±3,648 | 1,139,828±3,418
+  diagnosed       2000: 359,704±890 | 358,597±1,137  2005: 520,914±1,304 | 519,093±1,445  2010: 682,307±1,550 | 682,269±1,313  2015: 872,576±2,195 | 873,906±1,917  2020: 1,036,374±2,894 | 1,037,040±2,675
+  on_art          2000: 8,405±12 | 8,431±11  2005: 57,670±36 | 57,735±34  2010: 322,641±56 | 323,047±39  2015: 675,310±63 | 675,625±34  2020: 888,109±1,476 | 889,825±926
+  suppressed      2000: 5,451±60 | 5,506±56  2005: 37,467±145 | 37,191±126  2010: 212,495±364 | 212,689±313  2015: 519,205±413 | 518,797±436  2020: 822,496±1,383 | 823,889±985
+  new_infections  2000: 80,861±357 | 80,987±440  2005: 66,056±385 | 65,889±385  2010: 59,725±319 | 59,498±357  2015: 52,990±375 | 53,529±357  2020: 36,225±428 | 36,209±502
+  hiv_deaths      2000: 48,609±305 | 48,482±255  2005: 52,687±355 | 53,009±332  2010: 28,634±226 | 28,297±255  2015: 17,103±187 | 17,238±181  2020: 10,661±174 | 10,306±173
+  sexual          2000: 60,788±317 | 61,111±359  2005: 55,148±332 | 54,730±342  2010: 52,347±295 | 52,167±328  2015: 46,856±351 | 47,320±332  2020: 31,252±407 | 31,272±454
+  undiagnosed     2000: 51.9±0.3 | 52.6±0.3  2005: 37.5±0.3 | 37.6±0.3  2010: 37.6±0.3 | 37.3±0.3  2015: 39.6±0.3 | 39.4±0.3  2020: 40.6±0.5 | 41.3±0.4
+  diagnosed_naive 2000: 46.7±0.3 | 46.0±0.3  2005: 59.6±0.3 | 59.4±0.3  2010: 42.4±0.3 | 42.6±0.3  2015: 34.4±0.3 | 34.3±0.3  2020: 43.4±0.4 | 41.6±0.5
+  on_art_tx       2000: 0.4±0.0 | 0.4±0.0  2005: 2.2±0.1 | 2.1±0.1  2010: 18.7±0.2 | 18.8±0.2  2015: 22.8±0.3 | 23.0±0.3  2020: 11.0±0.3 | 11.2±0.3
+  interrupted     2000: 1.0±0.1 | 1.0±0.1  2005: 0.7±0.1 | 0.8±0.1  2010: 1.4±0.1 | 1.3±0.1  2015: 3.3±0.1 | 3.2±0.1  2020: 5.0±0.2 | 5.9±0.2
+
+Against the ODE (optima_prime.make_sim with Optima's table, 2022 project; acceptance.py's 2% standard): mean of seeds / ODE − 1, %, by year (max |%| over the years, and the year), with the agent SE %
+  pop             declared_wholestep  mean  +0.06%  max |0.06|% (2000)  2020  +0.05%  SE 0.00%
+  pop             modules_wholestep   mean  +0.06%  max |0.07|% (2000)  2020  +0.06%  SE 0.00%
+  plhiv           declared_wholestep  mean  +0.98%  max |1.26|% (2020)  2020  +1.26%  SE 0.25%
+  plhiv           modules_wholestep   mean  +0.97%  max |1.34|% (2020)  2020  +1.34%  SE 0.25%
+  diagnosed       declared_wholestep  mean  +1.40%  max |2.12|% (2001)  2020  +1.05%  SE 0.25%
+  diagnosed       modules_wholestep   mean  +1.34%  max |1.88|% (2002)  2020  +1.11%  SE 0.25%
+  on_art          declared_wholestep  mean  +0.08%  max |0.80|% (2017)  2020  -0.05%  SE 0.08%
+  on_art          modules_wholestep   mean  +0.22%  max |0.95|% (2017)  2020  +0.14%  SE 0.06%
+  suppressed      declared_wholestep  mean  -0.09%  max |2.72|% (2000)  2020  +0.08%  SE 0.35%
+  suppressed      modules_wholestep   mean  -0.14%  max |1.82|% (2001)  2020  +0.25%  SE 0.31%
+  new_infections  declared_wholestep  mean  +1.69%  max |7.93|% (2020)  2020  +7.93%  SE 0.67%
+  new_infections  modules_wholestep   mean  +1.81%  max |7.88|% (2020)  2020  +7.88%  SE 0.71%
+  hiv_deaths      declared_wholestep  mean  +2.08%  max |12.37|% (2020)  2020 +12.37%  SE 0.90%
+  hiv_deaths      modules_wholestep   mean  +2.03%  max |8.64|% (2020)  2020  +8.64%  SE 0.89%
+  sexual          declared_wholestep  mean  +1.97%  max |8.94|% (2020)  2020  +8.94%  SE 0.73%
+  sexual          modules_wholestep   mean  +1.93%  max |9.01|% (2020)  2020  +9.01%  SE 0.76%
+  undiagnosed     declared_wholestep  mean  -0.44 pts  max |1.53| pts (2020)  2020  -1.53 pts  SE 0.32 pts
+  undiagnosed     modules_wholestep   mean  -0.09 pts  max |0.95| pts (2011)  2020  -0.84 pts  SE 0.31 pts
+  diagnosed_naive declared_wholestep  mean  +1.13 pts  max |4.03| pts (2020)  2020  +4.03 pts  SE 0.32 pts
+  diagnosed_naive modules_wholestep   mean  +0.71 pts  max |2.23| pts (2020)  2020  +2.23 pts  SE 0.31 pts
+  on_art_tx       declared_wholestep  mean  -0.40 pts  max |1.76| pts (2020)  2020  -1.76 pts  SE 0.18 pts
+  on_art_tx       modules_wholestep   mean  -0.41 pts  max |1.48| pts (2020)  2020  -1.48 pts  SE 0.18 pts
+  interrupted     declared_wholestep  mean  -0.29 pts  max |0.92| pts (2016)  2020  -0.74 pts  SE 0.09 pts
+  interrupted     modules_wholestep   mean  -0.21 pts  max |0.72| pts (2017)  2020  +0.09 pts  SE 0.09 pts

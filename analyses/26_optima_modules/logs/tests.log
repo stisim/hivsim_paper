@@ -1,0 +1,38 @@
+bringing up nodes...
+bringing up nodes...
+
+.........................................                                [100%]
+=============================== warnings summary ===============================
+common/swaps/tests/test_runner.py::test_toy_run_store_resume
+common/swaps/tests/test_runner.py::test_toy_run_store_resume
+common/swaps/tests/test_runner.py::test_toy_run_store_resume
+common/swaps/tests/test_runner.py::test_toy_run_store_resume
+common/swaps/tests/test_runner.py::test_path_hybrids
+common/swaps/tests/test_runner.py::test_path_hybrids
+common/swaps/tests/test_runner.py::test_path_hybrids
+common/swaps/tests/test_runner.py::test_path_hybrids
+common/swaps/tests/test_runner.py::test_path_hybrids
+  /home/robyn/miniconda/envs/hp_rc3/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=407390) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+common/swaps/tests/test_runner.py::test_toy_run_store_resume
+common/swaps/tests/test_runner.py::test_toy_burnin
+common/swaps/tests/test_runner.py::test_toy_swap_identity
+  /tmp/ss-nov16/starsim/solvers/choose.py:840: RuntimeWarning: 
+  dt=0.0833333 is read in years, since start and stop are years, though the model's unit is days (from the typed values in the model); give dt=ss.days(...) or unit= to say otherwise
+    ss.warn(f'dt={pars.dt:n} is read in years, since start and stop are years, though the model\'s unit is {unit}s (from {source}); give dt=ss.{unit}s(...) or unit= to say otherwise')
+
+common/swaps/tests/test_runner.py::test_emod_run_and_outputs
+common/swaps/tests/test_runner.py::test_toy_burnin
+common/swaps/tests/test_runner.py::test_toy_burnin
+  /home/robyn/miniconda/envs/hp_rc3/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=407381) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 5 durations ==============================
+92.56s call     tests/test_components.py::test_identity[compiled]
+91.82s call     tests/test_components.py::test_identity[split_compiled]
+76.50s call     tests/test_resume.py::test_resume
+73.50s call     tests/test_components.py::test_identity[split_condensed]
+73.47s call     tests/test_components.py::test_identity[condensed]
+41 passed, 15 warnings in 169.61s (0:02:49)
