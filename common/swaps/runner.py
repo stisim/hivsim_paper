@@ -14,7 +14,8 @@ import traceback
 import importlib.util
 from types import SimpleNamespace
 from pathlib import Path
-from multiprocessing import Pool
+import contextlib
+import multiprocessing
 import numpy as np
 import pandas as pd
 
@@ -216,8 +217,11 @@ def run(config, out=OUT, cores=None):
     manifest = out / 'manifest.csv'
     if not jobs:
         return rows
-    with Pool(cores or min(len(jobs), os.cpu_count())) as pool:
-        for row in pool.imap_unordered(run_one, jobs):
+    cores = cores or min(len(jobs), os.cpu_count())
+    # One core: in this process. More: forkserver, not fork, since a forked worker inherits the parent's threads (Numba's
+    # OpenMP, if Starsim falls back to it) and can hang
+    with contextlib.nullcontext() if cores == 1 else multiprocessing.get_context('forkserver').Pool(cores) as pool:
+        for row in map(run_one, jobs) if cores == 1 else pool.imap_unordered(run_one, jobs):
             pd.DataFrame([row]).to_csv(manifest, mode='a', header=not manifest.exists(), index=False)
             rows.append(row)
     return rows
