@@ -5,3 +5,4 @@ __pycache__/
 raw_results
 raw_data/
 .claude/
+analyses/26_optima_modules/outputs/runs/
