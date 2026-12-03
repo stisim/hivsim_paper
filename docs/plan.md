@@ -2,9 +2,42 @@
 
 *Weekly sprints, Tuesday to Monday, each closed by a team check-in on the Tuesday with a readout in `docs/readouts/` (branch `starsim-rc3`). Read with `vision.md`, `prompts.md` (the P numbers), `core_question.md` and `swap_design.md` (the slots, paths and decisions D1–D11).*
 
-*Updated 10 Nov 2026 (end of sprint 3).*
+*Updated 3 Dec 2026 (sprints 4–6 reviewed; replan to 15 Dec proposed, for Robyn's review). The 10 Nov plan is kept below as it was.*
 
 **Team:** Robyn (lead, Optima), Daniel (EMOD, prompts), Cliff (Starsim v4; Robyn reviews and contributes).
+
+## Sprints 4–6 review (10–30 Nov)
+
+Planned: the P4 checkpoint, the V/RN/D design and the references (sprint 4); the V step both ways and the compensated refit (5); RN and D, and the full core path (6). What happened:
+
+- **Sprint 4, mostly done** (all by 16 Nov):
+  - Decisions D11–D14 made: seeding is its own step; D12 is Optima's force of infection on agents, with N and T swapped together; 2020 is the headline year; analysis 23 accepted.
+  - The H step is designed (`swap_design.md` §2.3a), and EMOD′'s HIV is split into seeding, transmission and natural history (S, T, H), bit-identical.
+  - Re-pinned to Starsim #1614 and STIsim #613; Starsim #1614 and #1615 merged.
+  - Not recorded: the slot boundaries approved by all three, Optima′'s sign-off, and the HIVsim exp 05 decision.
+- **Sprints 5–6: no work from 17 Nov to 2 Dec.**
+- **3 Dec:**
+  - **The EMOD reference is settled.** Daniel (16 Nov): his fixed files (PR #4) are the version to reproduce the manuscript, and EMOD hasn't been recalibrated since about 2022 (hand edits to campaign files). EMOD′'s default is now his fixes.
+  - The total is still ~35% high (41k against 30.6k in 2024). Daniel has been asked which campaign and what population scaling the manuscript used.
+  - **Analysis 26 closed:** Optima′ as agent modules matches its declared form in distribution, so the H swap can be run. D15 (one random stream per EMOD′ module) and D16 (Optima's order for its cascade) were decided.
+  - **Started:** the H step both ways (analysis 27) and the tier-2 refit in the runner (analysis 28).
+
+## Replan to 15 Dec (proposed 3 Dec)
+
+The core path is X, C, H, S, NT, DR (§2.3a). By 15 Dec: C and H, both ways, in both orders, uncalibrated and compensated. The rest of the path moves to January.
+
+| Dates | Robyn | Daniel | Cliff | Deliverable |
+|---|---|---|---|---|
+| **3–9 Dec** | H step both ways and C+H (analysis 27); tier-2 refit in the runner, shown on analysis 24's hybrids (28); sign off Optima′ (ODE, agents, modules: analyses 20, 23, 26) | Answer the campaign and scaling questions (the ~35% total) | Review STIsim #612/#613 | C and H steps, uncalibrated and compensated |
+| **10–15 Dec** | Interim figures: Figure 3A for our two ends, the C and H waterfalls both ways, what the refit absorbs, the reference gaps (total ~35% high; our Optima ≠ MIHPSA's); results outline; January plan | Review the EMOD side of analyses 24 and 27 | Interim code review | **Interim deliverable (15 Dec)** |
+
+## Moved to January
+
+- S, NT and DR steps; the full core path with endpoint identity; the Shapley lattice (16 hybrids).
+- HIVsim ↔ Optima′ and EMOD′ → HIVsim; the HIVsim recalibration (exp 05 under the relaxed stopping rule, with mortality on ART).
+- The treatment-interruption scenarios and the intervention ranking (2026–2035).
+- MIHPSA's Optima project if Rowan sends it; otherwise decompose against our 2022 project, as stated in the risks.
+- Manuscript, co-author round and submission (by 31 March 2027).
 
 ## Sprint 3 review (3–9 Nov)
 
