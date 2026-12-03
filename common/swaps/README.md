@@ -115,7 +115,7 @@ The sim class is D's model's (`sti.Sim` for HIVsim's D). With EMOD's V it change
 
 Not built (other paths): HIVsim's C, V or RN on EMOD′'s D, and EMOD′'s V on EMOD′'s D with HIVsim's RN (`make_H` raises).
 
-**Burn-in.** If D's model has `BURNIN` (EMOD′: 1985), `run_one` runs each hybrid and cell to the step before it once, saves `<hybrid id>/<cell>.burnin.sim`, and resumes from it on later calls (`runner.start()`). Resumed equals continuous exactly (`tests/test_resume.py`), so it changes no result, only saves EMOD′'s 1960.5–1985 (10 s) on reruns. It is per hybrid: sharing one burn-in between hybrids would need their slots to be swapped in at 1985 (§1.4), which the EMOD′ → HIVsim path will need.
+**Burn-in.** If D's model has `BURNIN` (EMOD′: 1985), `run_one` runs each hybrid and cell to the step before it once, saves `<hybrid id>/<cell>.burnin.sim`, and resumes from it on later calls (`runner.start()`; `config["burnin"] = False` skips it, for disk). Resumed equals continuous exactly (`tests/test_resume.py`), so it changes no result, only saves EMOD′'s 1960.5–1985 (10 s) on reruns. It is per hybrid: sharing one burn-in between hybrids would need their slots to be swapped in at 1985 (§1.4), which the EMOD′ → HIVsim path will need.
 
 ## Optima′'s factories (analysis 26)
 
