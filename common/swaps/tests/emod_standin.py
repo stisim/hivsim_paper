@@ -21,7 +21,7 @@ SCALE = 100 # People per agent (1% scale)
 
 
 def pars(pid):
-    return inputs.load(pid)
+    return inputs.load(pid, ('mortality', 'reenrol')) # EMOD′'s default: Daniel's two fixes
 
 
 def make_D(inp, ctx):

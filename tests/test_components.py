@@ -23,7 +23,7 @@ SPLIT = 'd7f950e' # EmodHIV as one module (transmission, natural history and see
 EMOD_CASES = dict(network={}, hiv=dict(hiv=True), interpreted=dict(cascade=True), compiled=dict(cascade=True, compiled=True), condensed=dict(cascade=True, condensed=True))
 HIVSIM_CASES = ['hivsim_malawi', 'hivsim_own', 'hivsim_condensed', 'hivsim_runner', 'hivsim_runner_emod_c']
 SPLIT_CASES = dict(split_hiv=dict(hiv=True), split_interpreted=dict(cascade=True), split_compiled=dict(cascade=True, compiled=True),
-                   split_condensed=dict(cascade=True, condensed=True), split_fixes=dict(cascade=True, condensed=True, fixes=('mortality', 'reenrol')),
+                   split_condensed=dict(cascade=True, condensed=True), split_published=dict(cascade=True, condensed=True, fixes=()),
                    split_hhee=None) # The last: the runner's D=hivsim,RN=hivsim,V=emod,C=emod, in a cell where the epidemic takes off
 
 
@@ -89,7 +89,7 @@ def check(case):
         sys.modules['cascade'] = emod_cascade # Its name at REF
         ref = at_ref(EMOD / 'harness.py')
         kw = dict(seed=3, stop=2010) | EMOD_CASES[case]
-        old, new = ref.make_sim(0, **kw), harness.make_sim(0, **kw)
+        old, new = ref.make_sim(0, **kw), harness.make_sim(0, fixes=(), **kw) # REF's EMOD′ is the files as shipped
     else:
         sys.path[:0] = [str(HIVSIM / 'malawi'), str(HIVSIM)]
         import malawi
@@ -108,7 +108,7 @@ def check(case):
             del sys.modules['cascade_host'] # EMOD′'s, from here
             from common import swaps
             from common.outputs import Outputs
-            cfg = dict(stop=2010, pairs=dict(hivsim=[0], emod=[0]))
+            cfg = dict(stop=2010, pairs=dict(hivsim=[0], emod=[0]), models=dict(emod='models/emod/v4/components_published.py')) # REF's EMOD table: the files as shipped
             cell = swaps.cells(cfg)[0]
             old = swap.make_sim('condensed', seed=cell['seed'], stop=2010, analyzers=[Outputs(stisim_host.StisimHost)])
             new = swaps.build(dict(D='hivsim', RN='hivsim', V='hivsim', C='emod'), cell, cfg)
