@@ -51,9 +51,10 @@ def fits():
 def alt_fits(variant='no_mphia'):
     """ The fits with the knobs re-optimised under another score (sensitivity.py; provisional, for the secondary arm) """
     f = fits()
-    s = pd.read_csv(OUT / 'sensitivity.csv').query('score_variant == @variant').set_index('key')
-    f['beta'], f['art_uptake'] = f.key.map(s.beta), f.key.map(s.art_uptake)
-    f['score'] = f.key.map(s.emulated_score)
+    s = pd.read_csv(OUT / 'sensitivity.csv').query('score_variant == @variant').set_index(['hybrid', 'key'])
+    idx = pd.MultiIndex.from_arrays([f.hybrid, f.key])
+    f['beta'], f['art_uptake'], f['score'] = (s[c].reindex(idx).to_numpy() for c in ('beta', 'art_uptake', 'emulated_score'))
+    assert f[['beta', 'art_uptake']].notna().all().all()
     return f
 
 
