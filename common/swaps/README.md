@@ -19,7 +19,7 @@ def make_D(pars, ctx):   # one per slot the model fills: D, RN, V, C (and later 
 
 A factory returns `ss.Sim` keywords. The runner calls factories in the canonical slot order (D, R, N, RN, V, S, T, H, C, M; S before T and H, since diseases step in the order given and seeding comes first) and joins the module lists (`demographics`, `networks`, `diseases`, `interventions`, `connectors`, `analyzers`) in that order. Any other keyword (`n_agents`, `start`, `dt`, `total_pop`, ...) can be set by more than one slot only if they agree. It then sets `rand_seed` to the cell's seed and `stop` to the config's, and adds `common.outputs.Outputs(HOST of V's model)` as the last analyzer.
 
-`ctx` has `choice` ({slot: model}), `models` ({model: its factory module}), `pars` ({model: its parameter set for the cell}), `seed`, `stop` and `cell`. A factory that has to fit another model's slot reads `ctx.choice` and does so itself. For example, EMOD's C runs the condensed cascade on `ctx.models[ctx.choice['V']].HOST`. When every slot comes from one model, nothing foreign is inserted. So identity holds by construction if the model's own `make_sim` is `build({slot: model, ...})` or calls the same factories in the same order.
+`ctx` has `choice` ({slot: model}), `models` ({model: its factory module}), `pars` ({model: its parameter set for the cell}), `seed`, `stop`, `cell` and `knobs` (tier 2, below). A factory that has to fit another model's slot reads `ctx.choice` and does so itself. For example, EMOD's C runs the condensed cascade on `ctx.models[ctx.choice['V']].HOST`. When every slot comes from one model, nothing foreign is inserted. So identity holds by construction if the model's own `make_sim` is `build({slot: model, ...})` or calls the same factories in the same order.
 
 For STIsim's HIV, `Outputs` reads sources from Starsim's infection log, so HIVsim's V factory should add `ss.infection_log()` to `analyzers`. It doesn't change the run.
 
@@ -59,12 +59,31 @@ For long runs, detach: `setsid nohup python run.py > log 2>&1 < /dev/null & diso
 ## Store
 
 Under `raw_results/swaps/` (gitignored):
-- `<hybrid id>/hybrid.json`: the choice, stop, model files, code version and pins.
+- `<hybrid id>/hybrid.json`: the choice, stop, model files, code version and pins, the knobs, and for a compensated hybrid its fit.
 - `<hybrid id>/<cell>.csv.gz`: one row per year, from `common.outputs.yearly()`. Runs without `Outputs` store `sim.to_df()` instead. This file is written last, and its existence marks the run done.
 - `<hybrid id>/<cell>.targets.json`: `{tid: value}` for `common/targets.csv` (`common.outputs.measure()`); NaN outside the run.
-- `manifest.csv`: one row per finished run: hybrid id, name, cell, pids, seed, commit, dirty, Starsim and STIsim pins, seconds, and error (empty if it ran). A run that failed has a row but no table, so the next call runs it again.
+- `manifest.csv`: one row per finished run: hybrid id, name, cell, pids, seed, commit, dirty, Starsim and STIsim pins, the knobs (`beta`, `art_uptake`), seconds, and error (empty if it ran). A run that failed has a row but no table, so the next call runs it again.
+- `refit/<hybrid id>.json`: the hybrid's knob fits (below), by the parameter sets of its models; the ID is the hybrid's at the fit's stop, without knobs.
 
-The hybrid ID hashes the choice, the stop year, the model files, the git tree IDs of `models/` and `common/` (plus a hash of their uncommitted changes), and the Starsim and STIsim versions and commits. So a hybrid is rerun when the code it runs changes, but not for commits elsewhere (docs, analyses). The commit is recorded in the manifest.
+The hybrid ID hashes the choice, the stop year, the model files, the git tree IDs of `models/` and `common/` (plus a hash of their uncommitted changes), the Starsim and STIsim versions and commits, and the knobs unless they are all 1 (so uncompensated IDs are as before tier 2). So a hybrid is rerun when the code it runs changes, but not for commits elsewhere (docs, analyses). The commit is recorded in the manifest.
+
+## Knobs and the compensated refit (tier 2, `docs/swap_design.md` §3)
+
+Two knobs (`common/knobs.py`), `beta` (transmission scale) and `art_uptake` (the rates into ART), reach every factory as `ctx.knobs` (`build(..., knobs=)`; all 1 by default, which changes nothing: the identity tests are unchanged). A run's knobs come from `config['knobs'][hybrid name][pair]` (`runner.knobs_of`), or from explicit runs `(choice, cell, knobs)` (`run(config, runs=)`, `load(config, runs=)`; `plan(config)` lists a config's). Each model applies them in the slot that owns them in the hybrid:
+
+| Knob | EMOD′ (`models/emod/v4`) | Optima′ (`models/optima/v4`) | HIVsim (`models/hivsim`) |
+|---|---|---|---|
+| `beta` | T: `EmodT(beta=)` × per-act probability of sexual transmission (also `EmodTOnSti`) | T: `OptimaT(beta=)` × Optima's per-act probabilities. ODE and declared agents (`optima_prime.make_sim(knobs=)`, `agents.make_sim(knobs=)`): `with_knobs()`, `transmfi`/`transmfr`/`transmmi`/`transmmr` × beta | V (`make_H`): `sti.HIV`'s `beta_m2f` × beta |
+| `art_uptake` | C: the condensed table's rates into ART (`common.cascade.params.UPTAKE`: HCT, symptomatic presentation, linkage to ART once staged, immediate ART); other cascades raise | C: Optima's table's testing rates (`hivtest`, `aidstest`; its number on ART is a target). ODE and declared agents with Optima's own cascade: `hivtest`, `aidstest` in the inputs; with a table, as the table's | C: own cascade (numbers on ART as targets), the hazard of general and low-CD4 testing (`malawi.make_testing(uptake=)`); condensed or table cascade, as the table's |
+
+`Params(table, flows, uptake=k)` (or `params.with_uptake(k)`) scales the rows in `UPTAKE` on any host: a probability by its hazard (1 − (1 − p)^k), an interval divided by k, a rate times k.
+
+**Refit** (`common/swaps/refit.py`; analysis 28): for each hybrid and parameter-set pair (pairs sharing the parameter sets of the models in the hybrid share a fit), a 3 × 3 design on the log knobs (0.5–2) with a few seeds (common to all points), run through the runner to 2022; a quadratic in the log knobs per target value; the knobs minimising the score of the emulated values plus a weak prior towards 1, on a grid; then again around the optimum, half as wide (further stages only if it is on the box's edge). The score: `targetfit.score()` on each part of the P3 stopping rule (UNAIDS ART coverage, MPHIA ART coverage and suppression, UNAIDS PLHIV from 2005, survey prevalence by age), averaged over the parts. `refit.refit(config, cores=, seeds=3)` returns the fits; `refit.compensated(config, fits)` gives the config to run them at.
+
+```python
+fits = refit.refit(config, cores=60)                  # ~54 runs per fit, to 2022
+swaps.run(config); swaps.run(refit.compensated(config, fits))   # uncalibrated and compensated
+```
 
 ## Tests
 
@@ -76,6 +95,7 @@ conda run -n hp_rc3 python -m pytest common/swaps/tests -k toy                  
 - EMOD′ endpoint: `build(all EMOD′)` equals `harness.make_sim(cascade=True, condensed=True)`. That covers every result array, both reports' tables, and the outputs' counts and transmission log, to 2005.
 - Trivial swap: C and RN from `emod_b` (EMOD′'s factories under another name) still equal EMOD′.
 - Toy models (`tests/toy_a.py`, `toy_b.py`: SIS on a random network): hybrid lists, a swap for an alias changes nothing while a swap for the other model does, and pool, store, manifest and resume.
+- Tier 2 (`tests/test_refit.py`): the table's uptake scaling, the score against `targetfit.score()`, the emulator and grid finding known knobs, knobs in the store (default knobs keep the ID), and each knob moving EMOD′ and Optima′'s modules.
 
 ## Hybrids of the first path (HIVsim → EMOD′: C, V, RN, D)
 

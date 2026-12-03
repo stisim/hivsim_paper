@@ -66,18 +66,20 @@ def cells(config):
             for i in range(n) for s in range(1, config.get('seeds', 1) + 1)]
 
 
-def build(choice, cell, config, outputs=True):
+def build(choice, cell, config, outputs=True, knobs=None):
     """
     The sim for hybrid `choice` ({slot: model}) in `cell`: each slot's factory, in the canonical order, called as
     `make_<slot>(pars, ctx)` with its model's parameter set for the cell; their sim keywords merged (module lists
     joined, other keywords must agree); `rand_seed` the cell's; `stop` the config's; and with `outputs`, the
-    `common.outputs.Outputs` analyzer last, on the `HOST` of the model of V (or H)
+    `common.outputs.Outputs` analyzer last, on the `HOST` of the model of V (or H). `knobs`: tier 2's
+    (common/knobs.py), as `ctx.knobs` for the factories (default: every knob 1, which changes nothing)
     """
     import starsim as ss
+    from common.knobs import full
     paths = config.get('models', {})
     models = {m: load_model(m, paths.get(m)) for m in sorted(set(choice.values()))} # Sorted: set order varies between processes, and the load order sets sys.path
     pars = {m: models[m].pars(cell['pids'].get(m)) for m in models}
-    ctx = SimpleNamespace(choice=choice, models=models, pars=pars, seed=cell['seed'], stop=config.get('stop'), cell=cell)
+    ctx = SimpleNamespace(choice=choice, models=models, pars=pars, seed=cell['seed'], stop=config.get('stop'), cell=cell, knobs=full(knobs))
     kw = dict(rand_seed=cell['seed'], verbose=0)
     if ctx.stop is not None:
         kw['stop'] = ctx.stop
@@ -139,10 +141,14 @@ def pins():
     return out
 
 
-def hybrid_id(choice, config, version):
-    """ A hybrid's ID: a hash of its choice, the stop year, the model files (by contents, since one can be outside models/), the code and the pins """
+def hybrid_id(choice, config, version, knobs=None):
+    """ A hybrid's ID: a hash of its choice, the stop year, the model files (by contents, since one can be outside models/),
+    the code and the pins, and its tier-2 knobs unless they are all 1 (so uncompensated IDs are as before) """
+    from common.knobs import full, is_default
     files = {m: hashlib.sha1((REPO / f).read_bytes()).hexdigest() for m, f in config.get('models', {}).items()}
     key = dict(choice=name(choice), stop=config.get('stop'), models=files, **version)
+    if not is_default(knobs):
+        key['knobs'] = full(knobs)
     return hashlib.sha1(json.dumps(key, sort_keys=True).encode()).hexdigest()[:12]
 
 
@@ -161,11 +167,11 @@ def save(sim, folder, cell):
     os.replace(t, folder / f'{cell}.csv.gz') # Last: its existence marks the run done
 
 
-def start(choice, cell, config, folder):
+def start(choice, cell, config, folder, knobs=None):
     """ The sim of a run, ready to run. If D's model has `BURNIN` (a year after the sim's start), the run is resumed from
     its burn-in to then, `<folder>/<cell>.burnin.sim`, which is run and saved the first time (swap_design D1). Resumed
     equals continuous exactly (tests/test_resume.py), so this changes no result """
-    sim = build(choice, cell, config)
+    sim = build(choice, cell, config, knobs=knobs)
     year = getattr(load_model(choice['D'], config.get('models', {}).get(choice['D'])), 'BURNIN', None) if 'D' in choice else None
     if year is None:
         return sim
@@ -186,11 +192,12 @@ def start(choice, cell, config, folder):
 
 def run_one(job):
     """ One run in a worker: build (or resume from the burn-in), run, save; returns its manifest row """
-    config, choice, cell, hid, out, meta = job
+    config, choice, cell, hid, out, meta, knobs = job
+    from common.knobs import full
     t0 = time.time()
-    row = dict(hybrid=hid, name=name(choice), cell=cell['cell'], pids=json.dumps(cell['pids']), seed=cell['seed'], **meta)
+    row = dict(hybrid=hid, name=name(choice), cell=cell['cell'], pids=json.dumps(cell['pids']), seed=cell['seed'], **meta, **full(knobs))
     try:
-        sim = start(choice, cell, config, out / hid)
+        sim = start(choice, cell, config, out / hid, knobs)
         sim.run()
         save(sim, out / hid, cell['cell'])
         row['error'] = ''
@@ -201,18 +208,44 @@ def run_one(job):
     return row
 
 
-def run(config, out=OUT, cores=None):
-    """ Run every hybrid in every cell not already stored under `out`; each finished run adds a row to `out/manifest.csv`.
-    Returns the manifest rows of this call """
+def knobs_of(config, choice, cell):
+    """ Tier 2's knobs of a hybrid in a cell: `config['knobs'][name(choice)][cell's pair]` (e.g. its fit, common/swaps/refit.py), else none (all 1) """
+    return config.get('knobs', {}).get(name(choice), {}).get(cell['pair'], {})
+
+
+def plan(config):
+    """ The runs of a config: (choice, cell, knobs) for every hybrid and cell """
+    return [(choice, c, knobs_of(config, choice, c)) for choice in hybrids(config) for c in cells(config)]
+
+
+def append(manifest, row):
+    """ One row onto the manifest; rewritten with the union of the columns if the row has new ones (the knobs, since tier 2) """
+    if manifest.exists():
+        cols = pd.read_csv(manifest, nrows=0).columns
+        if set(row) - set(cols):
+            pd.concat([pd.read_csv(manifest), pd.DataFrame([row])], ignore_index=True).to_csv(manifest, index=False)
+            return
+        pd.DataFrame([row]).reindex(columns=cols).to_csv(manifest, mode='a', header=False, index=False)
+        return
+    pd.DataFrame([row]).to_csv(manifest, index=False)
+
+
+def run(config, out=OUT, cores=None, runs=None):
+    """ Run every hybrid in every cell (or the given `runs`, (choice, cell, knobs)) not already stored under `out`, each
+    at its tier-2 knobs (`knobs_of`); each finished run adds a row to `out/manifest.csv`. Returns the manifest rows of this call """
+    from common.knobs import full
     out = Path(out)
     version = dict(code_version(), **pins())
     meta = dict(commit=git('rev-parse', '--short', 'HEAD'), dirty=version['dirty'], starsim=version['starsim'], stisim=version['stisim'])
-    jobs = []
-    for choice in hybrids(config):
-        hid = hybrid_id(choice, config, version)
+    jobs, seen = [], set()
+    for choice, c, knobs in (plan(config) if runs is None else runs):
+        hid = hybrid_id(choice, config, version, knobs)
         (out / hid).mkdir(parents=True, exist_ok=True)
-        (out / hid / 'hybrid.json').write_text(json.dumps(dict(name=name(choice), choice=choice, stop=config.get('stop'), models=config.get('models', {}), **version), indent=1))
-        jobs += [(config, choice, c, hid, out, meta) for c in cells(config) if not (out / hid / f'{c["cell"]}.csv.gz').exists()]
+        fit = config.get('fits', {}).get(name(choice), {}).get(c['pair']) # The knobs' fit (refit.compensated), stored with the hybrid
+        (out / hid / 'hybrid.json').write_text(json.dumps(dict(name=name(choice), choice=choice, stop=config.get('stop'), models=config.get('models', {}), knobs=full(knobs), **version, **(dict(fit=fit) if fit else {})), indent=1, default=str))
+        if not (out / hid / f'{c["cell"]}.csv.gz').exists() and (hid, c['cell']) not in seen:
+            seen.add((hid, c['cell']))
+            jobs.append((config, choice, c, hid, out, meta, knobs))
     rows = []
     manifest = out / 'manifest.csv'
     if not jobs:
@@ -222,19 +255,21 @@ def run(config, out=OUT, cores=None):
     # OpenMP, if Starsim falls back to it) and can hang
     with contextlib.nullcontext() if cores == 1 else multiprocessing.get_context('forkserver').Pool(cores) as pool:
         for row in map(run_one, jobs) if cores == 1 else pool.imap_unordered(run_one, jobs):
-            pd.DataFrame([row]).to_csv(manifest, mode='a', header=not manifest.exists(), index=False)
+            append(manifest, row)
             rows.append(row)
     return rows
 
 
-def load(config, out=OUT):
-    """ The stored yearly tables of a config's hybrids and cells, as one DataFrame with `hybrid`, `name` and the cell's columns """
+def load(config, out=OUT, runs=None, targets=False):
+    """ The stored yearly tables of a config's hybrids and cells (or of `runs`), as one DataFrame with `hybrid`, `name`,
+    the cell's columns and the knobs; with `targets`, their `{tid: value}` instead, one row per run (tid columns) """
+    from common.knobs import full
     out, version = Path(out), dict(code_version(), **pins())
     dfs = []
-    for choice in hybrids(config):
-        hid = hybrid_id(choice, config, version)
-        for c in cells(config):
-            f = out / hid / f'{c["cell"]}.csv.gz'
-            if f.exists():
-                dfs.append(pd.read_csv(f).assign(hybrid=hid, name=name(choice), cell=c['cell'], pair=c['pair'], seed=c['seed'], **{k: choice[k] for k in choice}))
+    for choice, c, knobs in (plan(config) if runs is None else runs):
+        hid = hybrid_id(choice, config, version, knobs)
+        f = out / hid / f'{c["cell"]}.csv.gz'
+        if f.exists():
+            df = pd.DataFrame([{int(k): v for k, v in json.loads((out / hid / f'{c["cell"]}.targets.json').read_text()).items()}]) if targets else pd.read_csv(f)
+            dfs.append(df.assign(hybrid=hid, name=name(choice), cell=c['cell'], pair=c['pair'], seed=c['seed'], **full(knobs), **{k: choice[k] for k in choice}))
     return pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame()
