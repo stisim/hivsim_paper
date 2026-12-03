@@ -162,14 +162,15 @@ def published(files):
     del events[i]
 
 
-def build_inputs(table, run_number, years=None, network=False, no_hiv=False, nat_hist=False, report_ip=(), transmission=False, inputs=None):
-    """Return {filename: json} for one simulation; inputs: a copy of source/InputFiles to read instead"""
+def build_inputs(table, run_number, years=None, network=False, no_hiv=False, nat_hist=False, report_ip=(), transmission=False, inputs=None, as_published=True):
+    """Return {filename: json} for one simulation; inputs: a copy of source/InputFiles to read instead; as_published:
+    undo Daniel's two fixes in source/InputFiles (the files EMOD′ loads, fixes applied on top by v4/inputs.py)"""
     inputs = Path(inputs) if inputs else orig / 'InputFiles'
     config = json.load(open(inputs / 'Templates' / 'config.json'))
     files = {CAMPAIGN: json.load(open(inputs / 'Templates' / CAMPAIGN))}
     for f in DEMOG:
         files[Path(f).name] = json.load(open(inputs / f))
-    if inputs == orig / 'InputFiles':
+    if as_published and inputs == orig / 'InputFiles':
         published(files)
     cp = config['parameters']
     for key, value in table.items():
@@ -210,12 +211,12 @@ def build_inputs(table, run_number, years=None, network=False, no_hiv=False, nat
 
 
 def run_one(args):
-    pid, table, run_number, years, outdir, network, no_hiv, nat_hist, report_ip, transmission, seed, inputs = args
+    pid, table, run_number, years, outdir, network, no_hiv, nat_hist, report_ip, transmission, seed, inputs, published = args
     simdir = outdir / (f'set{pid:03d}' if seed is None else f'set{pid:03d}_s{seed}')
     if seed is not None:
         run_number = (run_number*10 + seed) % 65536 # As EMOD′'s seeds (analyses 05-06), within EMOD's range
     simdir.mkdir(parents=True, exist_ok=True)
-    for name, obj in build_inputs(table, run_number, years, network, no_hiv, nat_hist, report_ip, transmission, inputs).items():
+    for name, obj in build_inputs(table, run_number, years, network, no_hiv, nat_hist, report_ip, transmission, inputs, published).items():
         json.dump(obj, open(simdir / name, 'w'), indent=1)
     env = dict(os.environ, LD_LIBRARY_PATH=f"{bindir / 'lib'}:{Path.home() / 'miniconda/envs/emod/lib'}",
                UCX_TLS='self,sm,tcp', UCX_NET_DEVICES='lo')  # Azure NIC breaks MPI init otherwise
@@ -238,7 +239,8 @@ def main():
     ap.add_argument('--natural-history', action='store_true', help='campaign reduced to sex work, STI co-infection, traditional circumcision and seeding; report transmissions and HIV deaths')
     ap.add_argument('--transmission', action='store_true', help="Daniel's transmission reports (TransmissionReport, diagnosis and ART events, ReportHIVART), from 1960")
     ap.add_argument('--seeds', type=int, nargs='*', help='run each set with these seeds (Run_Number = (run_number*10 + seed) mod 65536, folders setNNN_sK); default: its own run_number')
-    ap.add_argument('--inputs', help='read model inputs from this copy of source/InputFiles instead, as they are (source/InputFiles itself has Daniel\'s two fixes, which are undone unless given here)')
+    ap.add_argument('--inputs', help='read model inputs from this copy of source/InputFiles instead, as they are (source/InputFiles itself has Daniel\'s two fixes, PR #4)')
+    ap.add_argument('--published', action='store_true', help="undo Daniel's two fixes in source/InputFiles: the files as shipped in PR #1 (analyses 01-17); default is his fixed files, which reproduce the manuscript")
     a = ap.parse_args()
 
     sets = pd.read_csv(orig / 'resampled_parameter_sets_20230424.csv')
@@ -247,7 +249,7 @@ def main():
     meta = ['iteration_number', 'likelihood', 'parameterization_id', 'run_number', 'sim_id']
     pmap = load_param_map()
     outdir = outroot / a.out
-    jobs = [(int(r.parameterization_id), map_sample(r.drop(meta).to_dict(), pmap), r.run_number, a.years, outdir, a.network, a.no_hiv, a.natural_history, a.report_ip, a.transmission, seed, a.inputs)
+    jobs = [(int(r.parameterization_id), map_sample(r.drop(meta).to_dict(), pmap), r.run_number, a.years, outdir, a.network, a.no_hiv, a.natural_history, a.report_ip, a.transmission, seed, a.inputs, a.published)
             for _, r in sets.iterrows() for seed in (a.seeds or [None])]
     with ProcessPoolExecutor(min(a.cores, len(jobs))) as ex:
         for pid, rc, dt in ex.map(run_one, jobs):
