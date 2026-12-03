@@ -35,6 +35,25 @@ def load(reffile=REFFILE):
     return sc.objdict(sc.load(reffile))
 
 
+def with_knobs(ref, beta=1.0, art_uptake=1.0):
+    """
+    Optima's inputs with tier 2's knobs (common/knobs.py; `ref` itself if both are 1), for Optima′ as one disease (ODE
+    or declared agents): `beta` multiplies the per-act transmission probabilities (transmfi, transmfr, transmmi,
+    transmmr, read only by Transmission); `art_uptake` multiplies testing (hivtest, aidstest), since Optima's number on
+    ART is a target. A cascade table (Params) takes `art_uptake` itself (Params.with_uptake)
+    """
+    if beta == 1 and art_uptake == 1:
+        return ref
+    import copy
+    out = sc.objdict(ref)
+    sp = out.simpars = copy.copy(ref.simpars)
+    for k in ('transmfi', 'transmfr', 'transmmi', 'transmmr'):
+        sp[k] = sp[k]*beta
+    for k in ('hivtest', 'aidstest'):
+        sp[k] = np.asarray(sp[k])*art_uptake
+    return out
+
+
 class Regain:
     """ Optima's chance, in a step of 0.2 years, that someone on unsuppressive ART regains suppression: viral load tests (numvlmon) found failing and switched (regainvs), spread over everyone on ART, while the suppressed proportion is not held """
     def __init__(self, ref, number=None):
@@ -592,12 +611,16 @@ def infections_by_source(sim):
     return pd.DataFrame(by, columns=names, index=np.array([d.years for d in r['infection_susreg'].timevec]))
 
 
-def make_sim(ref=None, components=('demography', 'natural_history'), dt=0.02, end=2030, cascade=None, flows=True, **kwargs):
+def make_sim(ref=None, components=('demography', 'natural_history'), dt=0.02, end=2030, cascade=None, flows=True, knobs=None, **kwargs):
     """
     Optima′. With `cascade` (a common/cascade Params, or a CompartmentalCascade), that cascade's rates replace Optima's
-    own, and Optima's rules on levels (the number on ART, proportions held from fix years) are not applied
+    own, and Optima's rules on levels (the number on ART, proportions held from fix years) are not applied. `knobs`:
+    tier 2's (common/knobs.py), as with_knobs(), and `art_uptake` on a Params cascade
     """
-    ref = ref or load()
+    knobs = dict(knobs or {})
+    ref = with_knobs(ref or load(), **knobs)
+    if hasattr(cascade, 'with_uptake'):
+        cascade = cascade.with_uptake(knobs.get('art_uptake', 1.0))
     cx = table_cascade(ref, cascade) if cascade is not None and not isinstance(cascade, CompartmentalCascade) else cascade
     dis, st = make_disease(ref, components, cascade=cx, flows=flows)
     total = ref.raw['people'][:, :, 0].sum()

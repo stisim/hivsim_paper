@@ -33,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 TABLE = REPO / 'common' / 'cascade' / 'tables' / 'malawi_optima_params.csv'
 PMTCT = True # Optima's PMTCT number per person on the host's pregnant women
+PREP = False # No PrEP per person on Optima′'s people (PrEP is a coverage by population in T's force of infection): another model's cascade skips its PrEP numbers here
 N_AGENTS = 100_000 # Agents in 1990 (about 1% of Malawi), as analyses 20-24
 DT = 0.02 # Years, as Optima′ as agents (agents.make_sim)
 START = 1990
@@ -53,6 +54,15 @@ def pars(pid=None):
         sys.path.insert(0, str(REPO))
     from common.cascade.params import Params
     return Params(TABLE)
+
+
+def knob(ctx, name):
+    """ Tier 2's knob `name` from the runner's context (common/knobs.py; 1 without one): `beta` acts in T (OptimaT's
+    per-act probabilities), `art_uptake` in C (the table's testing rates, hivtest and aidstest: Optima's number on ART is a target) """
+    if not getattr(ctx, 'knobs', None):
+        return 1.0
+    from common.knobs import knob as value
+    return value(ctx, name)
 
 
 def host_of(ctx, slot='H'):
@@ -89,7 +99,7 @@ def make_RN(params, ctx):
 def make_T(params, ctx):
     """ Optima's force of infection by population pair """
     import modules as om
-    return dict(diseases=[om.OptimaT(host=host_of(ctx))])
+    return dict(diseases=[om.OptimaT(host=host_of(ctx), beta=knob(ctx, 'beta'))])
 
 
 def make_H(params, ctx):
@@ -118,7 +128,7 @@ def make_C(params, ctx):
     pre = vm.for_cascade(ctx.pars[choice[key]], ctx) if hasattr(vm, 'for_cascade') else {}
     scale = getattr(ctx.models[choice['D']], 'SCALE', None) if 'D' in choice else None
     host = vm.HOST if vm is not None else host_of(ctx)
-    intvs = list(pre.get('interventions', [])) + [TableCascade(params, host, scale=scale, pmtct=PMTCT)]
+    intvs = list(pre.get('interventions', [])) + [TableCascade(params.with_uptake(knob(ctx, 'art_uptake')), host, scale=scale, pmtct=PMTCT)]
     return dict(pre, interventions=intvs)
 
 

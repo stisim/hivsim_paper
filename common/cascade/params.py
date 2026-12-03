@@ -34,6 +34,22 @@ import numpy as np
 import pandas as pd
 
 COLUMNS = ['pathway', 'parameter', 'sex', 'form', 'value', 'default', 'source']
+
+# The rates into ART that `uptake` multiplies (docs/swap_design.md §3, tier 2): testing and linkage to ART in a flow
+# cascade (EMOD's: HCT uptake and testing, presentation with symptoms, linkage once staged); testing only in a cascade
+# whose number on ART is a target (Optima's), which then meets that number by construction. A probability p becomes
+# 1 - (1 - p)^k (its hazard times k), an interval is divided by k, and a rate multiplied by k. ANC and infant testing,
+# losses and pre-ART are left as they are
+UPTAKE = {('hct', 'p_debut'): 'p', ('hct', 'p_uptake'): 'p', ('hct', 'uptake_interval'): 'interval', ('hct', 'test_interval'): 'interval',
+          ('hct', 'p_immediate_art'): 'p', ('symptomatic', 'p_present'): 'p', ('symptomatic', 'p_present_again'): 'p',
+          ('staging', 'p_link_art'): 'p', ('rate', 'hivtest'): 'rate', ('rate', 'aidstest'): 'rate'}
+
+
+def scaled(fn, kind, k):
+    """ A row's function of the year with its rate multiplied by k (UPTAKE's kinds) """
+    if kind == 'p':
+        return lambda year: 1 - (1 - min(max(fn(year), 0), 1))**k
+    return lambda year: fn(year)*k
 OPTIONAL = ['group', 'places', 'per'] # Pathways by group and place in care
 
 
@@ -78,8 +94,10 @@ def by_year(form, value, default=0.0):
 
 
 class Params:
-    """ The table, read: `p(pathway, parameter, year, sex='all')` for values by year, `delay(...)` for delays """
-    def __init__(self, table, flows=None):
+    """ The table, read: `p(pathway, parameter, year, sex='all')` for values by year, `delay(...)` for delays. With
+    `uptake` (default 1, the table as it is), the rates into ART in UPTAKE are multiplied by it """
+    def __init__(self, table, flows=None, uptake=1.0):
+        self.uptake = float(uptake)
         self.table = table if isinstance(table, pd.DataFrame) else pd.read_csv(table)
         self.flows = flows if flows is None or isinstance(flows, pd.DataFrame) else pd.read_csv(flows)
         for c in OPTIONAL:
@@ -94,6 +112,19 @@ class Params:
                 self.records.append(dict(pathway=r.pathway, parameter=r.parameter, sex=r.sex, group=parse_group(r.group), places=text(r.places), per=text(r.per), fn=fn, source=r.source))
             else:
                 self.fns[(r.pathway, r.parameter, r.sex)] = (r.form, r.value, fn)
+        if self.uptake != 1:
+            for key, (form, value, fn) in self.fns.items():
+                kind = UPTAKE.get(key[:2])
+                if kind in ('p', 'rate') and fn is not None:
+                    self.fns[key] = (form, value, scaled(fn, kind, self.uptake))
+            for r in self.records:
+                kind = UPTAKE.get((r['pathway'], r['parameter']))
+                if kind in ('p', 'rate') and r['fn'] is not None:
+                    r['fn'] = scaled(r['fn'], kind, self.uptake)
+
+    def with_uptake(self, uptake):
+        """ The same table with `uptake` (this one if it is 1) """
+        return self if uptake == 1 else Params(self.table, self.flows, uptake=uptake)
 
     def row(self, pathway, parameter, sex='all'):
         key = (pathway, parameter, sex)
@@ -117,4 +148,7 @@ class Params:
     def delay(self, pathway, parameter):
         """ (kind, numbers) of a delay row """
         form, value, _ = self.row(pathway, parameter)
-        return form, [float(x) for x in str(value).split(',')]
+        v = [float(x) for x in str(value).split(',')]
+        if self.uptake != 1 and UPTAKE.get((pathway, parameter)) == 'interval':
+            v = [x/self.uptake for x in v]
+        return form, v

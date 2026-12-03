@@ -411,10 +411,11 @@ class EmodT(ss.Disease):
         inp (objdict): EMOD's inputs for one parameter set, from `inputs.load()`
         net (str): the name of the network
         hiv (str): the name of the H module
+        beta (float): transmission scale, multiplying the per-act probability of sexual transmission (tier 2's knob; 1 changes nothing)
     """
-    def __init__(self, inp, net='emodnet', hiv='hiv', name='emodt', **kwargs):
+    def __init__(self, inp, net='emodnet', hiv='hiv', name='emodt', beta=1.0, **kwargs):
         super().__init__(name=name, **kwargs)
-        self.inp, self.netname, self.hivname = inp, net, hiv
+        self.inp, self.netname, self.hivname, self.beta = inp, net, hiv, beta
         self.define_states(ss.FloatArr('p_act')) # Per-act infectiousness at the start of the step
         return
 
@@ -456,7 +457,7 @@ class EmodT(ss.Disease):
         src = np.where(inf[p1], p1, p2)
         dst = np.where(inf[p1], p2, p1)
         sti = np.maximum(np.where(self.sti.raw[src], h.STI_Coinfection_Transmission_Multiplier, 1), np.where(self.sti.raw[dst], h.STI_Coinfection_Acquisition_Multiplier, 1))
-        return dict(idx=idx, src=src, dst=dst, p=self.p_act.raw[src]*sti, type=e.type[idx], edges=e)
+        return dict(idx=idx, src=src, dst=dst, p=self.p_act.raw[src]*sti*self.beta, type=e.type[idx], edges=e)
 
     def exposures(self, a):
         """ Who is infected by the acts, and by which """
