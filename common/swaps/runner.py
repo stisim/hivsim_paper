@@ -172,7 +172,7 @@ def start(choice, cell, config, folder, knobs=None):
     its burn-in to then, `<folder>/<cell>.burnin.sim`, which is run and saved the first time (swap_design D1). Resumed
     equals continuous exactly (tests/test_resume.py), so this changes no result """
     sim = build(choice, cell, config, knobs=knobs)
-    year = getattr(load_model(choice['D'], config.get('models', {}).get(choice['D'])), 'BURNIN', None) if 'D' in choice else None
+    year = getattr(load_model(choice['D'], config.get('models', {}).get(choice['D'])), 'BURNIN', None) if 'D' in choice and config.get('burnin', True) else None # config['burnin'] False: no burn-in saved (disk)
     if year is None:
         return sim
     import starsim as ss
