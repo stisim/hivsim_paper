@@ -48,8 +48,22 @@ def fits():
     return pd.DataFrame(json.loads((OUT / 'fits.json').read_text()))
 
 
+def alt_fits(variant='no_mphia'):
+    """ The fits with the knobs re-optimised under another score (sensitivity.py; provisional, for the secondary arm) """
+    f = fits()
+    s = pd.read_csv(OUT / 'sensitivity.csv').query('score_variant == @variant').set_index('key')
+    f['beta'], f['art_uptake'] = f.key.map(s.beta), f.key.map(s.art_uptake)
+    f['score'] = f.key.map(s.emulated_score)
+    return f
+
+
+def arms():
+    """ Uncalibrated; compensated (the refit); and compensated with the knobs fitted without the MPHIA part (sensitivity) """
+    return [('uncalibrated', CONFIG), ('compensated', refit.compensated(CONFIG, fits())), ('compensated_no_mphia', refit.compensated(CONFIG, alt_fits()))]
+
+
 def runs(cores=60):
-    for label, cfg in [('uncalibrated', CONFIG), ('compensated', refit.compensated(CONFIG, fits()))]:
+    for label, cfg in arms():
         rows = swaps.run(cfg, cores=cores)
         print(label, len(rows), 'runs,', sum(bool(r['error']) for r in rows), 'errors', flush=True)
 
@@ -110,10 +124,11 @@ def paired(c, a, b, label):
     rows = []
     for yr in YEARS:
         x = {}
-        for arm in ('uncalibrated', 'compensated'):
+        for arm in c.arm.unique():
             g = c[(c.arm == arm) & (c.year == yr)].set_index(['cell', 'hybrid'])
             x[arm] = g.xs(a, level='hybrid')[Q] - g.xs(b, level='hybrid')[Q]
-        x['absorbed'] = x['compensated'] - x['uncalibrated']
+        for arm in [k for k in x if k.startswith('compensated')]:
+            x[arm.replace('compensated', 'absorbed')] = x[arm] - x['uncalibrated']
         for arm, d in x.items():
             for q in Q:
                 m, lo, hi = ci(d[q])
@@ -122,10 +137,9 @@ def paired(c, a, b, label):
 
 
 def tables():
-    comp = refit.compensated(CONFIG, fits())
-    c = pd.concat([cells(CONFIG, 'uncalibrated'), cells(comp, 'compensated')], ignore_index=True)
+    c = pd.concat([cells(cfg, arm) for arm, cfg in arms()], ignore_index=True)
     c.to_csv(OUT / 'cells.csv', index=False)
-    qual = pd.concat([quality(CONFIG, 'uncalibrated'), quality(comp, 'compensated')], ignore_index=True)
+    qual = pd.concat([quality(cfg, arm) for arm, cfg in arms()], ignore_index=True)
     qual.to_csv(OUT / 'quality.csv', index=False)
     levels = c.groupby(['arm', 'hybrid', 'year'])[Q].mean().reset_index()
     levels.to_csv(OUT / 'levels.csv', index=False)
