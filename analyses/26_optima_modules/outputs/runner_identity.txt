@@ -1,0 +1,1 @@
+runner build(D, T, H, S, C = optima) against components.make_sim(), seed 1, 100,000 agents, 1990-1995: 0 results differ []; sexual transmissions logged: 3642 and 3642
