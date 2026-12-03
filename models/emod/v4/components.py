@@ -4,7 +4,7 @@ gives that slot's part of the sim as `ss.Sim` keywords (lists of modules, and th
 parameter set's inputs (`pars(pid)`, i.e. `inputs.load(pid)`). `make_sim()` puts them together in the canonical order;
 `harness.make_sim()` is built on it, and the runner's `build()` calls the same factories.
 
-    ctx: from the runner, `choice`, `models`, `pars`, `seed`, `stop`, `cell`; from make_sim(), also: record (the
+    ctx: from the runner, `choice`, `models`, `pars`, `seed`, `stop`, `cell`, `knobs` (tier 2: knob()); from make_sim(), also: record (the
          network's and HIV's logs; default False), network (R and N), hiv (S, T, H), cascade (C: None, 'interpreted'
          (emod_cascade.py), 'compiled' (compile_campaign.py) or 'condensed' (common/cascade), the default), analyzers
 
@@ -55,6 +55,15 @@ def own(ctx, slot):
     return Path(getattr(ctx.models[choice[slot]], f'make_{slot}').__code__.co_filename).resolve() == Path(__file__).resolve()
 
 
+def knob(ctx, name):
+    """ Tier 2's knob `name` from the runner's context (common/knobs.py; 1 without one): `beta` acts in T (EmodT's per-act
+    probability), `art_uptake` in C (the condensed table's testing and linkage, common.cascade.params.UPTAKE) """
+    if not getattr(ctx, 'knobs', None):
+        return 1.0
+    from common.knobs import knob as value
+    return value(ctx, name)
+
+
 def opt(ctx, key, default):
     """ A make_sim() option; the runner gives none, so the defaults are the full model with the condensed cascade """
     return getattr(ctx, key, default)
@@ -102,10 +111,11 @@ def make_T(inp, ctx):
     """ Transmission: EmodT; on another model's RN (StructuredSexual), EmodTOnSti """
     if not with_hiv(ctx):
         return {}
+    beta = knob(ctx, 'beta') # Tier 2's transmission scale (common/knobs.py)
     if own(ctx, 'RN'):
-        return dict(diseases=[EmodT(inp)])
+        return dict(diseases=[EmodT(inp, beta=beta)])
     from adapters import EmodTOnSti
-    return dict(diseases=[EmodTOnSti(inp)])
+    return dict(diseases=[EmodTOnSti(inp, beta=beta)])
 
 
 def make_H(inp, ctx):
@@ -147,13 +157,15 @@ def make_C(inp, ctx):
     cx = cascade(ctx)
     if not cx:
         return {}
+    if cx == 'condensed':
+        return condensed(inp, ctx)
+    if knob(ctx, 'art_uptake') != 1:
+        raise NotImplementedError(f"Tier 2's ART uptake is defined for the condensed cascade only, not {cx!r}")
     from harness import Snapshots, EmodReport
     if cx == 'compiled':
         from compile_campaign import compile_campaign
         holder, deliveries = compile_campaign(inp)
         intvs = [holder] + deliveries
-    elif cx == 'condensed':
-        return condensed(inp, ctx)
     elif cx == 'interpreted':
         intvs = [EmodCascade(inp)]
     else:
@@ -161,19 +173,34 @@ def make_C(inp, ctx):
     return dict(interventions=intvs, analyzers=[Snapshots(), EmodReport()])
 
 
+def virus_slot(ctx):
+    """ The slot whose model hosts the cascade: V, or H in a hybrid of fine slots """
+    choice = getattr(ctx, 'choice', None) or {}
+    return 'H' if 'H' in choice and 'V' not in choice else 'V'
+
+
+def extract_cascade():
+    """ EMOD′'s extract_cascade.py, by its path (Optima′'s folder, also on the path in a hybrid, has a module of that name) """
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('emod_extract_cascade', Path(__file__).with_name('extract_cascade.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def condensed(inp, ctx):
     """ The condensed cascade with this parameter set's table. On EMOD′'s V, on EmodHost (or, on another model's D,
     adapters.EmodHostOnSti), with EMOD's reports; on another model's V, on that model's HOST, after what its
     `for_cascade()` gives, with the flows summed over EMOD's nodes. On another model's D, the flows' scale (EMOD's
     agents per person) is dropped, so the cascade scales by the sim's """
-    from extract_cascade import extract
     from common.cascade.cascade import condensed_cascade
     from common.cascade.params import Params
-    params, flows = extract(inp)
+    params, flows = extract_cascade().extract(inp)
     if not own(ctx, 'D'):
         params = params[params.pathway != 'flows']
     pre, analyzers = {}, []
-    if own(ctx, 'V'):
+    v = virus_slot(ctx)
+    if own(ctx, v):
         from harness import Snapshots, EmodReport
         analyzers = [Snapshots(), EmodReport()]
         if own(ctx, 'D'):
@@ -182,13 +209,15 @@ def condensed(inp, ctx):
             from adapters import EmodHostOnSti
             host = EmodHostOnSti
     else:
-        vm = ctx.models[ctx.choice['V']]
+        vm = ctx.models[ctx.choice[v]]
         host = vm.HOST
         if hasattr(vm, 'for_cascade'):
-            pre = vm.for_cascade(ctx.pars[ctx.choice['V']], ctx)
+            pre = vm.for_cascade(ctx.pars[ctx.choice[v]], ctx)
+        if not getattr(vm, 'PREP', True): # A host with no PrEP per person (Optima′'s: a coverage by population in its T): EMOD's PrEP numbers are skipped
+            flows = flows[flows.intervention != 'prep']
         keys = [c for c in flows.columns if c not in ('node', 'n')]
         flows = flows.groupby(keys, as_index=False, dropna=False).n.sum().assign(node='all')
-    return join(pre, dict(interventions=condensed_cascade(Params(params, flows), host), analyzers=analyzers))
+    return join(pre, dict(interventions=condensed_cascade(Params(params, flows, uptake=knob(ctx, 'art_uptake')), host), analyzers=analyzers))
 
 
 def make_M(inp, ctx):

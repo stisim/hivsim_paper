@@ -34,20 +34,23 @@ def read(filename, **kwargs):
     return pd.read_csv(path, **kwargs) if path.exists() else None
 
 
-def make_testing(test_scale=1, test_rel_m=1, test_start=2004):
+def make_testing(test_scale=1, test_rel_m=1, test_start=2004, uptake=1):
     """
     HIV testing: general population, people with low CD4, and ANC. General and low-CD4 testing scale up linearly
-    from test_start to 2020, to levels multiplied by test_scale; men's general testing is test_rel_m times women's
+    from test_start to 2020, to levels multiplied by test_scale; men's general testing is test_rel_m times women's.
+    `uptake` (hivsim_paper's tier-2 knob; 1 changes nothing) multiplies the hazard of general and low-CD4 testing:
+    a probability p becomes 1 - (1 - p)^uptake
     """
+    rate = (lambda p: p) if uptake == 1 else (lambda p: 1 - (1 - p)**uptake)
     def scaleup(sim):
         return np.clip((sim.t.now('year') - test_start) / (2020 - test_start), 0, 1)
 
     def general_prob(sim, uids):
         rel = np.where(sim.people.female[uids], 1.0, test_rel_m)
-        return np.minimum(0.1 * test_scale * scaleup(sim) * rel, 1)
+        return rate(np.minimum(0.1 * test_scale * scaleup(sim) * rel, 1))
 
     def low_cd4_prob(sim, uids):
-        return np.full(len(uids), min(0.8 * test_scale * scaleup(sim), 1))
+        return rate(np.full(len(uids), min(0.8 * test_scale * scaleup(sim), 1)))
 
     undiagnosed = lambda sim: ~sim.diseases.hiv.diagnosed & ~sim.interventions.art.on_treatment # ART's states are sti.ART's
     general = sti.HIVTest(name='general_testing', test_prob_data=general_prob, start=1990, eligibility=undiagnosed)

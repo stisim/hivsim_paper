@@ -151,14 +151,18 @@ class CascadeTargets(opp.CascadeTargets):
 
 
 def make_sim(ref=None, components=('demography', 'natural_history', 'transmission', 'cascade', 'treatment', 'mtct'),
-             dt=0.02, end=2030, n_agents=100_000, solver='abm', rand_seed=1, interventions=(), cascade=None, **kwargs):
+             dt=0.02, end=2030, n_agents=100_000, solver='abm', rand_seed=1, interventions=(), cascade=None, knobs=None, **kwargs):
     """
     Optima′ (Optima's own cascade) with the agent versions of its forcing and cascade rules: as agents, or with
     solver='ode' as an ODE; `interventions` run after them. With `cascade` (a common/cascade Params of pathways by rate
     and level), Optima′ takes the table's coverages and leaves its cascade's moves and rules to the agent cascade, which
-    `interventions` should then hold (pathways.TableCascade with host.OptimaHost)
+    `interventions` should then hold (pathways.TableCascade with host.OptimaHost). `knobs`: tier 2's (common/knobs.py),
+    as optima_prime.with_knobs(); a TableCascade given in `interventions` takes `art_uptake` itself (Params.with_uptake)
     """
-    ref = ref or opp.load()
+    knobs = dict(knobs or {})
+    ref = opp.with_knobs(ref or opp.load(), **knobs)
+    if cascade is not None:
+        cascade = cascade.with_uptake(knobs.get('art_uptake', 1.0))
     fp = ForcePopsize(ref) if 'demography' in components and ref.simpars['forcepopsize'] else None
     cx = opp.table_cascade(ref, cascade) if cascade is not None else None
     dis, st = opp.make_disease(ref, components, extra=fp.transitions if fp else None, cascade=cx, table_moves=False)

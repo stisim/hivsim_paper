@@ -320,12 +320,13 @@ class OptimaT(ss.Disease):
     Args:
         host (class): the CascadeHost of H's model (each source's place in care and CD4 band)
         hiv (str): the name of H's module
+        beta (float): transmission scale, multiplying Optima's per-act probabilities (tier 2's knob; 1 changes nothing)
     """
     ROUTE = 4 # The route of its infections in H's log (EMOD's relationship types are 0-3)
 
-    def __init__(self, host=None, hiv='hiv', name='optima_t', seed_offset=2203, **kwargs):
+    def __init__(self, host=None, hiv='hiv', name='optima_t', seed_offset=2203, beta=1.0, **kwargs):
         super().__init__(name=name, **kwargs)
-        self.host_class, self.hivname, self.seed_offset = host, hiv, seed_offset
+        self.host_class, self.hivname, self.seed_offset, self.beta = host, hiv, seed_offset, beta
         return
 
     def init_pre(self, sim):
@@ -335,6 +336,8 @@ class OptimaT(ss.Disease):
         r = ref()
         sp = r.simpars
         self.foi = opp.Transmission(r) # Its arrays: partnerships, acts, per-act probabilities, condoms, susceptibility (alleff), force, inhomo
+        if self.beta != 1:
+            self.foi.trans = self.foi.trans*self.beta
         assert np.all(np.asarray(sp['propemigrate']) == 0), 'Emigration (propemigrate) is not handled'
         self.dxfactor = 1 - sp['effdx']
         self.base = sp['transmfi'] # H's infectiousness() is per act for a man's insertive act (EMOD's Base_Infectivity's sense); Optima's per-act probability by direction is relative to it

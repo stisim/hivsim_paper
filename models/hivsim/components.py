@@ -6,7 +6,7 @@ puts them together in the canonical order; `malawi.make_sim()` and `swap.make_si
 
     pars: the run's parameters (`pars(pid)`), as in swap.BEST: `hiv_*` for sti.HIV, `nw_*` for sti.StructuredSexual,
           and test_scale, test_rel_m, test_start (testing), condom_scale (condoms)
-    ctx:  from the runner, `choice`, `models`, `pars`, `seed`, `stop`, `cell`; from make_sim(), also: n_agents (default
+    ctx:  from the runner, `choice`, `models`, `pars`, `seed`, `stop`, `cell`, `knobs` (tier 2: knob()); from make_sim(), also: n_agents (default
           10,000); `cascade`: 'own' (HIVsim's testing, ART and VMMC; the default) or 'condensed' (the condensed cascade,
           with `params`, by default EMOD's Malawi table), or 'table' (pathways by rate and level, common/cascade/pathways.py,
           with `params`, e.g. Optima's table); `art_mortality`: deaths on ART by EMOD's table (default True; False for STIsim's default)
@@ -59,6 +59,14 @@ def own(ctx, slot):
     return Path(getattr(ctx.models[choice[slot]], f'make_{slot}').__code__.co_filename).resolve() == Path(__file__).resolve()
 
 
+def knob(ctx, name):
+    """ Tier 2's knob `name` from the runner's context (common/knobs.py; 1 without one): `beta` acts in V (sti.HIV's
+    beta_m2f, make_H), `art_uptake` in C (testing: HIVsim's own ART meets its numbers on ART, so its general and low-CD4
+    testing hazards; or the table's rates into ART, common.cascade.params.UPTAKE) """
+    from common.knobs import knob as value
+    return value(ctx, name)
+
+
 def opt(ctx, key, default):
     """ A make_sim() option; the runner gives none, so the defaults are HIVsim Malawi with its own care """
     return getattr(ctx, key, default)
@@ -103,12 +111,14 @@ def make_H(pars, ctx):
     """ Natural history (and, as sti.HIV, transmission and seeding): beta_m2f, the 1985 prevalence by group, the surveys' age groups """
     if not own(ctx, 'S'):
         raise NotImplementedError("Another model's S on HIVsim's V isn't built")
-    hiv = sti.HIV(**{
+    kw = {
         'beta_m2f': 0.01, # To calibrate
         'init_prev_data': malawi.read('init_prev_hiv.csv'),
         'age_bins': [0, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 100], # The surveys' age groups
-    } | sub(pars, 'hiv_'))
-    return dict(diseases=[hiv])
+    } | sub(pars, 'hiv_')
+    if knob(ctx, 'beta') != 1: # Tier 2's transmission scale: T is inside sti.HIV, so it acts here (on beta_m2f; f2m is relative to it)
+        kw['beta_m2f'] = kw['beta_m2f']*knob(ctx, 'beta')
+    return dict(diseases=[sti.HIV(**kw)])
 
 
 def make_S(pars, ctx):
@@ -158,7 +168,7 @@ def make_art(kind, mortality=True):
 def make_C(pars, ctx):
     """ Care cascade and prevention: HIVsim's testing, ART and VMMC (`own`), or the condensed cascade (`condensed`) """
     if opt(ctx, 'cascade', 'own') == 'own':
-        intvs = malawi.make_testing(pars.get('test_scale', 1), pars.get('test_rel_m', 1), pars.get('test_start', 2004)) + [make_art('own', opt(ctx, 'art_mortality', True))]
+        intvs = malawi.make_testing(pars.get('test_scale', 1), pars.get('test_rel_m', 1), pars.get('test_start', 2004), uptake=knob(ctx, 'art_uptake')) + [make_art('own', opt(ctx, 'art_mortality', True))]
         vmmc = malawi.read('vmmc.csv') # Share of men circumcised, by age
         if vmmc is not None:
             intvs.append(sti.VMMC(coverage=vmmc))
@@ -166,10 +176,10 @@ def make_C(pars, ctx):
     import swap
     if opt(ctx, 'cascade', 'own') == 'table': # A cascade of pathways by rate and level (e.g. Optima's: common/cascade/pathways.py)
         from common.cascade.pathways import TableCascade
-        return dict(interventions=for_cascade(pars, ctx)['interventions'] + [TableCascade(opt(ctx, 'params', None), StisimHost)])
+        return dict(interventions=for_cascade(pars, ctx)['interventions'] + [TableCascade(opt(ctx, 'params', None).with_uptake(knob(ctx, 'art_uptake')), StisimHost)])
     from common.cascade.cascade import condensed_cascade
     params = opt(ctx, 'params', None) or swap.emod_table()
-    return dict(interventions=for_cascade(pars, ctx)['interventions'] + condensed_cascade(params, StisimHost))
+    return dict(interventions=for_cascade(pars, ctx)['interventions'] + condensed_cascade(params.with_uptake(knob(ctx, 'art_uptake')), StisimHost))
 
 
 def for_cascade(pars, ctx):
