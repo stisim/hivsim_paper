@@ -818,8 +818,9 @@ class ModulesHost(CascadeHost):
         return men
 
     def start_prep(self, uids, efficacy, days):
-        if len(uids):
-            raise NotImplementedError('Optima′ has no PrEP per person (a coverage by population in its force of infection)')
+        """ Nothing: Optima's PrEP is a coverage by population in its T's force of infection, which reads no PrEP per
+        person, so another model's cascade (EMOD's PrEP flows, analysis 27) gives PrEP that acts on nothing here """
+        return
 
     # Places in care (common/cascade/pathways.py)
     def care_place(self, uids):
