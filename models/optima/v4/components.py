@@ -55,14 +55,31 @@ def pars(pid=None):
     return Params(TABLE)
 
 
+EMOD = REPO / 'models' / 'emod' / 'v4' # EMOD′'s factories' folder
+
+
+def host_for(ctx):
+    """ The CascadeHost when Optima′'s H (or V) is in the hybrid: ModulesHost on Optima′'s D (or without a choice); on
+    EMOD′'s D, on_emod.OptimaHOnEmodHost (EMOD′'s people with OptimaH) """
+    choice = getattr(ctx, 'choice', None) or {}
+    if 'D' not in choice or Path(ctx.models[choice['D']].make_D.__code__.co_filename).resolve().parent == HERE:
+        from modules import ModulesHost
+        return ModulesHost
+    if Path(ctx.models[choice['D']].make_D.__code__.co_filename).resolve().parent == EMOD:
+        from on_emod import OptimaHOnEmodHost
+        return OptimaHOnEmodHost
+    raise NotImplementedError(f"Optima′'s H on {choice['D']}'s D isn't built")
+
+
 def host_of(ctx, slot='H'):
-    """ The CascadeHost of the model filling H (or V) in the hybrid; Optima′'s without a choice """
+    """ The CascadeHost of the model filling H (or V) in the hybrid (its `host_for(ctx)` if it has one, else its
+    HOST); Optima′'s without a choice """
     choice = getattr(ctx, 'choice', None) or {}
     m = choice.get(slot, choice.get('V'))
     if m is None:
-        from modules import ModulesHost
-        return ModulesHost
-    return ctx.models[m].HOST
+        return host_for(ctx)
+    hm = ctx.models[m]
+    return hm.host_for(ctx) if hasattr(hm, 'host_for') else hm.HOST
 
 
 def make_D(params, ctx):
@@ -117,7 +134,7 @@ def make_C(params, ctx):
     vm = ctx.models[choice[key]] if key in choice else None
     pre = vm.for_cascade(ctx.pars[choice[key]], ctx) if hasattr(vm, 'for_cascade') else {}
     scale = getattr(ctx.models[choice['D']], 'SCALE', None) if 'D' in choice else None
-    host = vm.HOST if vm is not None else host_of(ctx)
+    host = host_of(ctx, key)
     intvs = list(pre.get('interventions', [])) + [TableCascade(params, host, scale=scale, pmtct=PMTCT)]
     return dict(pre, interventions=intvs)
 

@@ -219,9 +219,10 @@ class PrEP(CareProduct):
         self.cx.host.start_prep(uids, P.value('prep', 'efficacy'), P.value('prep', 'days'))
 
 
-def each_step():
-    """ Rounds at every step (the models' steps are months), for a delivery to those a function of the sim chooses """
-    return ss.schedule(every=ss.months(1))
+def each_step(every_step=False):
+    """ Rounds at every step, for a delivery to those a function of the sim chooses: monthly (the steps of the models
+    the cascade was built for), or with `every_step`, at every step whatever its length """
+    return ss.schedule() if every_step else ss.schedule(every=ss.months(1))
 
 
 def delay(params, pathway, parameter):
@@ -229,7 +230,7 @@ def delay(params, pathway, parameter):
     return dict(exp_days=lambda: ss.expon(ss.days(v[0])), uniform_days=lambda: ss.uniform(ss.days(v[0]), ss.days(v[1])), days=lambda: ss.days(v[0]))[form]()
 
 
-def condensed_cascade(params, host, testing=None):
+def condensed_cascade(params, host, testing=None, every_step=False):
     """
     The holder and the deliveries of the cascade
 
@@ -238,6 +239,8 @@ def condensed_cascade(params, host, testing=None):
         host (class): the model's `CascadeHost`
         testing (list): further testing pathways, as (name, trigger) with trigger a key of `TRIGGERS`, each with
             `p_test` (and optionally `start`) in the table; a positive test leads to staging
+        every_step (bool): the host's events and the flows at every step, for a model whose steps aren't months
+            (default False: monthly, which is every step in the models with monthly steps)
     """
     P = params
     yearfn = lambda pathway, parameter, sex='all': (lambda sim: sim.interventions.cascade.p(pathway, parameter, sex))
@@ -253,7 +256,7 @@ def condensed_cascade(params, host, testing=None):
 
     # Events of the host
     for key, method in TRIGGERS.items():
-        add(f'cx_ev_{key}', each_step(), lambda sim, m=method: ss.uids(getattr(sim.interventions.cascade.host, m)()), None)
+        add(f'cx_ev_{key}', each_step(every_step), lambda sim, m=method: ss.uids(getattr(sim.interventions.cascade.host, m)()), None)
     to = lambda name, code: SetCare(name + '_p', to=code)
 
     # Routine testing (hct): uptake and the testing loop
@@ -311,6 +314,6 @@ def condensed_cascade(params, host, testing=None):
     add('cx_drop_back', ev('cx_drop') & ~ev('cx_drop_lost') & ~ev('cx_drop_stay'), None, to('cx_drop_back', UPTAKE))
 
     # Prevention: flows of VMMC and PrEP
-    add('cx_vmmc', each_step(), lambda sim: sim.interventions.cascade.flow('vmmc'), Circumcise('cx_vmmc_p'))
-    add('cx_prep', each_step(), lambda sim: sim.interventions.cascade.flow('prep'), PrEP('cx_prep_p'))
+    add('cx_vmmc', each_step(every_step), lambda sim: sim.interventions.cascade.flow('vmmc'), Circumcise('cx_vmmc_p'))
+    add('cx_prep', each_step(every_step), lambda sim: sim.interventions.cascade.flow('prep'), PrEP('cx_prep_p'))
     return [Holder(P, host)] + D
