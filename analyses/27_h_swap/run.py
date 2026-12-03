@@ -43,7 +43,7 @@ def config(direction):
         hyb = dict(own={s: 'emod_shared' for s in ['D', 'RN', 'S', 'T', 'H', 'C']})
     else:
         raise ValueError(direction)
-    return dict(hybrids=list(hyb.values()), arms=list(hyb), pairs={'emod': PIDS}, seeds=SEEDS, stop=END, models=MODELS)
+    return dict(hybrids=list(hyb.values()), arms=list(hyb), pairs={'emod_shared' if direction == 'd15' else 'emod': PIDS}, seeds=SEEDS, stop=END, models=MODELS)
 
 
 def arm_of(config, df):

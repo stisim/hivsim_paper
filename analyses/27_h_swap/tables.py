@@ -260,7 +260,35 @@ def main():
     (OUT / 'checks.txt').write_text('\n'.join(ck) + '\n')
     lines += dl + [''] + ck
     (OUT / 'report.txt').write_text('\n'.join(lines) + '\n')
+    for yr in YEARS:
+        figure(yr)
     print('\n'.join(lines))
+
+
+def figure(year=2020):
+    """ outputs/steps_<year>.png: each step's paired Δ (95% CI) in each direction, for new infections and the four shares """
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    st = pd.read_csv(OUT / 'steps.csv')
+    st = st[(st.year == year) & ~st.conditioned]
+    qs = ['new_infections'] + SHARES
+    names = ['C first', 'H first', 'C second', 'H second', 'C and H']
+    fig, axes = plt.subplots(1, len(qs), figsize=(17, 4), sharey=True)
+    for ax, q in zip(axes, qs):
+        for k, (d, col, lab) in enumerate((('emod', '#1f5fa8', 'into EMOD′'), ('optima', '#c0611a', 'into Optima′'))):
+            r = st[(st.direction == d) & (st.quantity == q)].set_index('step').loc[names]
+            u = 1e3 if q == 'new_infections' else 1
+            y = np.arange(len(names)) + (k - 0.5)*0.3
+            ax.errorbar(r.delta/u, y, xerr=[(r.delta - r.lo)/u, (r.hi - r.delta)/u], fmt='o', color=col, label=lab, ms=4)
+        ax.axvline(0, color='0.6', lw=0.8)
+        ax.set_title('New infections (thousands)' if q == 'new_infections' else q.replace('_', ' ') + ' (points)', fontsize=10)
+    axes[0].set_yticks(range(len(names)), names)
+    axes[0].invert_yaxis()
+    axes[-1].legend(fontsize=8)
+    fig.suptitle(f'Analysis 27, {year}: paired Δ (95% CI over 48 cells) of each step, in each direction')
+    fig.tight_layout()
+    fig.savefig(OUT / f'steps_{year}.png', dpi=120)
 
 
 if __name__ == '__main__':
