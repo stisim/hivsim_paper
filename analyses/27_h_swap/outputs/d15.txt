@@ -1,0 +1,23 @@
+D15: EMOD′ with one stream per HIV module (default, 48 cells) against one shared stream (48 cells), the same cells; years 2000-2024
+
+Per output: mean over years of (separate mean / shared mean − 1) in % (shares: difference in points), its largest |value|, mean z (Welch),
+years with p < 0.05 (of 25; about 1.25 expected by chance) and the smallest p; SD ratio (separate/shared), mean over years, and years with F-test p < 0.05; mean SE in %
+
+output             mean Δ  max |Δ|  mean z   z>0  p<.05   min p SD ratio F p<.05   SE %
+pop                  0.12     0.17    0.27    25   0/25   0.715     0.75   10/25   0.42
+plhiv               -1.80     2.47   -0.65     0   0/25   0.361     1.02    0/25   2.85
+diagnosed           -1.88     2.51   -0.66     0   0/25   0.351     1.02    0/25   2.89
+on_art              -0.12     0.81   -0.14     9   1/25   0.048     1.04    1/25   0.35
+new_infections      -2.47     5.74   -0.85     0   1/25   0.046     1.08    0/25   2.94
+sexual              -2.50     6.19   -0.85     0   1/25   0.032     1.09    0/25   2.95
+hiv_deaths          -1.47     4.85   -0.47     4   0/25   0.118     0.99    0/25   3.33
+undiagnosed         -0.07     1.49   -0.12    10   1/25   0.038     1.04    1/25   0.51
+diagnosed_naive      0.01     0.69   -0.02    11   0/25   0.075     1.04    3/25   0.34
+on_art              -0.12     0.81   -0.14     9   1/25   0.048     1.04    1/25   0.35
+interrupted          0.18     1.19    0.64    17   1/25   0.001     1.06    1/25   0.22
+
+Paired by cell (separate − shared), mean and 95% interval:
+  2020: new_infections -1.1k (-3.0, +0.8); sexual -0.9k (-2.7, +0.9); plhiv -23.1k (-69.8, +23.6); undiagnosed +0.5 (-0.8, +1.7); diagnosed_naive -0.3 (-0.8, +0.2); on_art -0.5 (-1.9, +1.0); interrupted +0.3 (-0.6, +1.2)
+        means, separate / shared: new_infections 38.6k / 39.7k; sexual 36.9k / 37.8k; plhiv 914.5k / 937.7k; undiagnosed 35.7 / 35.3; diagnosed_naive 4.6 / 4.9; on_art 45.5 / 45.9; interrupted 14.2 / 13.9
+  2024: new_infections -1.1k (-3.4, +1.1); sexual -1.1k (-3.3, +1.0); plhiv -23.5k (-71.9, +24.8); undiagnosed -0.6 (-2.0, +0.8); diagnosed_naive -0.1 (-0.6, +0.3); on_art -0.2 (-1.7, +1.2); interrupted +0.9 (-0.2, +2.0)
+        means, separate / shared: new_infections 37.9k / 39.0k; sexual 36.2k / 37.3k; plhiv 959.3k / 982.8k; undiagnosed 31.1 / 31.7; diagnosed_naive 3.0 / 3.1; on_art 49.3 / 49.5; interrupted 16.6 / 15.7
