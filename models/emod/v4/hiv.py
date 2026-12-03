@@ -52,6 +52,7 @@ OFF, RAMP, SUPPRESSED, FAILING = 0, 1, 2, 3 # ART status (HIVInterventionsContai
 WHO_KAPPA, WHO_LAMBDA = np.array([0.9664, 0.9916, 0.9356]), np.array([0.26596, 0.19729, 0.34721])
 CD4_SQ, CD4_LIN, CD4_SAT, CD4_MONTHS = -0.2113, 15.584, 287.3415, 3.073*12 # CD4 reconstitution on ART
 IDEAL_MONTH = 30 # IDEALDAYSPERMONTH
+BAND_CD4 = [(500, np.inf), (500, np.inf), (350, 500), (200, 350), (50, 200), (0, 50)] # CD4 bands (Optima's, common/cascade/rates.BANDS), for seed()
 
 
 def stream(sim, inp, k):
@@ -144,7 +145,7 @@ class EmodH(ss.Disease):
 
     def untreated_timers(self, uids):
         """ InfectionHIV::SetupNonSuppressedDiseaseTimers: a prognosis from the age now, its stages, and WHO-stage shares; returns the prognosis """
-        prog = self.draw_prognosis(self.sim.people.emod_age.raw[uids]/365)
+        prog = self.draw_prognosis(self.age_years(uids))
         acute = np.minimum(self.acute_len, prog)
         aids = np.maximum(np.minimum(self.aids_len, prog - acute), 0)
         self.prognosis[uids] = prog
@@ -201,6 +202,41 @@ class EmodH(ss.Disease):
 
     def cd4(self, uids):
         return self.sqrt_cd4.raw[uids]**2
+
+    def age_years(self, uids):
+        """ Each one's age in years: EMOD's (`people.emod_age`, in days) """
+        return self.sim.people.emod_age.raw[uids]/365
+
+    def seed(self, uids, band):
+        """
+        For another model's S that seeds by CD4 band (Optima's, in 1990): infections as `infect()` starts them (not
+        logged, and not counted as the step's), at a time since infection drawn uniformly among those that put the CD4
+        count in `band` (an index into BAND_CD4: acute, then >500, 350-500, 200-350, 50-200, <50), kept after acute
+        and before the end of the prognosis
+        """
+        uids = ss.uids(uids)
+        uids = uids[~self.infected.raw[uids]]
+        if not len(uids):
+            return
+        self.infected[uids] = True
+        prog = self.untreated_timers(uids)
+        rate = (self.sqrt_death - self.sqrt_post)/prog
+        self.stage[uids] = ACUTE
+        self.cd4_rate[uids] = rate
+        self.draw_symptoms(uids)
+        acute = self.acute_days.raw[uids]
+        if band == 0:
+            lo, hi = np.zeros(len(uids)), acute
+        else:
+            cd4_lo, cd4_hi = BAND_CD4[band]
+            lo = np.clip((np.sqrt(cd4_hi) - self.sqrt_post)/rate, acute, prog) # Days to fall to the band's top (√CD4 falls linearly)
+            hi = np.clip((np.sqrt(cd4_lo) - self.sqrt_post)/rate, lo, prog)
+        d = lo + self.rng.random(len(uids))*(hi - lo)
+        self.days[uids] = d
+        self.sqrt_cd4[uids] = np.maximum(self.sqrt_post + rate*d, self.sqrt_death)
+        self.set_stage(uids)
+        self.year_infected[uids] = self.t.now('year') - d/365
+        return
 
     def prognosis_done(self, uids):
         """ SusceptibilityHIV::GetPrognosisCompletedFraction, from CD4 """
@@ -263,7 +299,7 @@ class EmodH(ss.Disease):
         bin_ = lambda v, b: np.minimum(np.searchsorted(b, v, side='left'), len(b) - 1) # ReportUtilities::GetBinIndex
         on = self.art_days.raw[uids]
         di = bin_(on, dur_bins)
-        ai = bin_(self.sim.people.emod_age.raw[uids]/365, age_bins)
+        ai = bin_(self.age_years(uids), age_bins)
         cd4 = self.cd4(uids)
         ci = bin_(cd4, cd4_bins)
         days = np.full(len(uids), np.inf)
@@ -328,6 +364,10 @@ class EmodH(ss.Disease):
 
     # %% Steps
 
+    def chronic_infectiousness(self):
+        """ The per-act probability of an untreated infection in its chronic (latent) stage: EMOD's Base_Infectivity """
+        return self.inp.hiv.Base_Infectivity
+
     def infectiousness(self, uids):
         """ Per-act transmission probability of infected people before acquisition factors (UpdateInfectiousnessSTI) """
         h = self.inp.hiv
@@ -353,7 +393,7 @@ class EmodH(ss.Disease):
         if len(dead):
             ppl.request_death(dead, cause=self)
             if self.record:
-                self.deaths.append(dict(year=np.full(len(dead), self.t.now('year')), age=ppl.emod_age.raw[dead]/365, female=ppl.female.raw[dead],
+                self.deaths.append(dict(year=np.full(len(dead), self.t.now('year')), age=self.age_years(dead), female=ppl.female.raw[dead],
                                         node=self.node.raw[dead], years_infected=(self.t.now('year') - self.year_infected.raw[dead]), cd4=self.cd4(dead),
                                         on_art=self.on_art(dead)))
         self.dead_uids = dead
@@ -375,8 +415,8 @@ class EmodH(ss.Disease):
         typ = np.full(len(uids), kinds[kind]) if isinstance(kind, str) else kind
         nan = np.full(len(uids), np.nan)
         self.infections.append(dict(year=np.full(len(uids), self.t.now('year')), type=typ, node=self.node.raw[uids], female=ppl.female.raw[uids],
-                                    age=ppl.emod_age.raw[uids]/365, src_stage=nan if src_stage is None else src_stage, src_days=nan if src_days is None else src_days,
-                                    src_age=np.where(src >= 0, ppl.emod_age.raw[np.maximum(src, 0)]/365, np.nan)))
+                                    age=self.age_years(uids), src_stage=nan if src_stage is None else src_stage, src_days=nan if src_days is None else src_days,
+                                    src_age=np.where(src >= 0, self.age_years(np.maximum(src, 0)), np.nan)))
         return
 
     def on_death(self, uids):
@@ -416,6 +456,8 @@ class EmodT(ss.Disease):
         net (str): the name of the network
         hiv (str): the name of the H module
     """
+    RELATIVE = True # Another model's H (analysis 27): its per-act infectiousness relative to its own untreated chronic level (`chronic_infectiousness()`), times EMOD's Base_Infectivity, so the level is T's and H gives its shape by stage and ART. False: per-act as H gives it (the level is H's)
+
     def __init__(self, inp, net='emodnet', hiv='hiv', name='emodt', **kwargs):
         super().__init__(name=name, **kwargs)
         self.inp, self.netname, self.hivname = inp, net, hiv
@@ -492,7 +534,10 @@ class EmodT(ss.Disease):
         ppl = self.sim.people
         self.at_birth()
         inf = ppl.auids[self.hiv.infected.raw[ppl.auids]]
-        self.p_act[inf] = self.hiv.infectiousness(inf)
+        p = self.hiv.infectiousness(inf)
+        if self.RELATIVE and not isinstance(self.hiv, EmodH): # Another model's H: its infectiousness relative to its untreated chronic level, at EMOD's level
+            p = p*self.inp.hiv.Base_Infectivity/self.hiv.chronic_infectiousness()
+        self.p_act[inf] = p
         return
 
     def step(self):

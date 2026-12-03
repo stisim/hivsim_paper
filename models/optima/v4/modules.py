@@ -322,6 +322,7 @@ class OptimaT(ss.Disease):
         hiv (str): the name of H's module
     """
     ROUTE = 4 # The route of its infections in H's log (EMOD's relationship types are 0-3)
+    RELATIVE = True # Another model's H (analysis 27): its infectiousness relative to its own untreated chronic level (`chronic_infectiousness()`), times Optima's, so the level is T's and H gives its shape by stage and ART. False: per act as H gives it, over transmfi (the level is H's)
 
     def __init__(self, host=None, hiv='hiv', name='optima_t', seed_offset=2203, **kwargs):
         super().__init__(name=name, **kwargs)
@@ -338,6 +339,7 @@ class OptimaT(ss.Disease):
         assert np.all(np.asarray(sp['propemigrate']) == 0), 'Emigration (propemigrate) is not handled'
         self.dxfactor = 1 - sp['effdx']
         self.base = sp['transmfi'] # H's infectiousness() is per act for a man's insertive act (EMOD's Base_Infectivity's sense); Optima's per-act probability by direction is relative to it
+        self.chronic = sp['cd4transgt500']*sp['transnorm'] # An untreated chronic infection's infectiousness over transmfi
         self.n_start = 0
         return
 
@@ -360,7 +362,11 @@ class OptimaT(ss.Disease):
             place = np.where(st['on_art'], np.where(st['suppressive'], SVL, USVL), np.where(st['diagnosed'], DX, UNDX))
         place = np.asarray(place)
         band = np.asarray(h.cd4_band(uids))
-        rel = np.asarray(self.hiv.infectiousness(uids), float)/self.base
+        rel = np.asarray(self.hiv.infectiousness(uids), float)
+        if self.RELATIVE and not isinstance(self.hiv, OptimaH): # Another model's H: relative to its untreated chronic level, at Optima's (cd4transgt500 × transnorm over transmfi)
+            rel = rel/self.hiv.chronic_infectiousness()*self.chronic
+        else:
+            rel = rel/self.base
         rel = rel*self.dxfactor**((place != UNDX).astype(int) + np.isin(place, [SVL, USVL]))
         return (place - 1)*NB + band, rel
 
@@ -539,6 +545,10 @@ class OptimaH(ss.Disease):
         b = self.band.raw[uids]
         out = self.base*np.where(b >= 0, self.cd4trans[np.maximum(b, 0)], 0.0)*self.txfactor[self.arm(uids)]
         return np.where(self.infected.raw[uids], out, 0.0)
+
+    def chronic_infectiousness(self):
+        """ The per-act probability of an untreated chronic infection (CD4 > 500): transmfi × cd4transgt500 × transnorm """
+        return self.base*self.cd4trans[1]
 
     def hiv_survival(self, uids):
         """ The chance of surviving HIV in Optima's step of 0.2 years (1 without HIV): Optima applies death first, and other moves to those who survive """

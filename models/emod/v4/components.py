@@ -55,6 +55,24 @@ def own(ctx, slot):
     return Path(getattr(ctx.models[choice[slot]], f'make_{slot}').__code__.co_filename).resolve() == Path(__file__).resolve()
 
 
+OPTIMA = Path(__file__).resolve().parents[2] / 'optima' / 'v4' # Optima′'s factories' folder
+
+
+def on_optima(ctx):
+    """ Whether the hybrid's D is Optima′'s (its factory's code is in Optima′'s folder) """
+    choice = getattr(ctx, 'choice', None)
+    return bool(choice) and 'D' in choice and Path(ctx.models[choice['D']].make_D.__code__.co_filename).resolve().parent == OPTIMA
+
+
+def host_for(ctx):
+    """ The CascadeHost when EMOD′'s H (or V) is in the hybrid: EmodHost; on Optima′'s D, on_optima.EmodHOnOptimaHost
+    (Optima's people with EmodH) """
+    if on_optima(ctx):
+        from on_optima import EmodHOnOptimaHost
+        return EmodHOnOptimaHost
+    return HOST
+
+
 def opt(ctx, key, default):
     """ A make_sim() option; the runner gives none, so the defaults are the full model with the condensed cascade """
     return getattr(ctx, key, default)
@@ -113,6 +131,9 @@ def make_H(inp, ctx):
     Risk and STI flag from that network """
     if not with_hiv(ctx):
         return {}
+    if on_optima(ctx): # Optima′'s people (ages), with Optima's T, S and C reading EmodH through host_for()'s host
+        from on_optima import EmodHOnOptima
+        return dict(diseases=[EmodHOnOptima(inp, record=opt(ctx, 'record', False))])
     hiv = EmodH(inp, record=opt(ctx, 'record', False))
     if own(ctx, 'RN'):
         return dict(diseases=[hiv])
@@ -161,19 +182,41 @@ def make_C(inp, ctx):
     return dict(interventions=intvs, analyzers=[Snapshots(), EmodReport()])
 
 
+def own_module(name):
+    """ This folder's module `name`, by its path (Optima′'s folder has an `extract_cascade` too, and can be first on
+    sys.path in a hybrid) """
+    import sys
+    import importlib.util
+    key = f'emod_{name}'
+    if key not in sys.modules:
+        spec = importlib.util.spec_from_file_location(key, Path(__file__).with_name(f'{name}.py'))
+        sys.modules[key] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[key])
+    return sys.modules[key]
+
+
+def own_h(ctx):
+    """ Whether the hybrid's H is EMOD′'s (given as H, or as part of V) """
+    return own(ctx, 'V') and own(ctx, 'H')
+
+
 def condensed(inp, ctx):
-    """ The condensed cascade with this parameter set's table. On EMOD′'s V, on EmodHost (or, on another model's D,
-    adapters.EmodHostOnSti), with EMOD's reports; on another model's V, on that model's HOST, after what its
-    `for_cascade()` gives, with the flows summed over EMOD's nodes. On another model's D, the flows' scale (EMOD's
-    agents per person) is dropped, so the cascade scales by the sim's """
-    from extract_cascade import extract
+    """ The condensed cascade with this parameter set's table. On EMOD′'s H (or V), on EmodHost (or, on HIVsim's D,
+    adapters.EmodHostOnSti), with EMOD's reports; on another model's H (or V), or Optima′'s D, on the host of H's model (its
+    `host_for(ctx)` if it has one, else its HOST), after what its `for_cascade()` gives, with the flows summed over
+    EMOD's nodes unless D is EMOD′'s. On another model's D, the flows' scale (EMOD's agents per person) is dropped, so
+    the cascade scales by the sim's; and if D's model steps other than monthly (its DT), the host's events and the
+    flows are taken at every step """
+    extract = own_module('extract_cascade').extract
     from common.cascade.cascade import condensed_cascade
     from common.cascade.params import Params
     params, flows = extract(inp)
     if not own(ctx, 'D'):
         params = params[params.pathway != 'flows']
-    pre, analyzers = {}, []
-    if own(ctx, 'V'):
+    pre, analyzers, kw = {}, [], {}
+    if not own(ctx, 'D') and getattr(ctx.models[ctx.choice['D']], 'DT', 1/12) != 1/12:
+        kw['every_step'] = True
+    if own_h(ctx) and not on_optima(ctx):
         from harness import Snapshots, EmodReport
         analyzers = [Snapshots(), EmodReport()]
         if own(ctx, 'D'):
@@ -182,13 +225,15 @@ def condensed(inp, ctx):
             from adapters import EmodHostOnSti
             host = EmodHostOnSti
     else:
-        vm = ctx.models[ctx.choice['V']]
-        host = vm.HOST
+        hm = ctx.choice['V'] if 'V' in ctx.choice else ctx.choice['H']
+        vm = ctx.models[hm]
+        host = vm.host_for(ctx) if hasattr(vm, 'host_for') else vm.HOST
         if hasattr(vm, 'for_cascade'):
-            pre = vm.for_cascade(ctx.pars[ctx.choice['V']], ctx)
-        keys = [c for c in flows.columns if c not in ('node', 'n')]
-        flows = flows.groupby(keys, as_index=False, dropna=False).n.sum().assign(node='all')
-    return join(pre, dict(interventions=condensed_cascade(Params(params, flows), host), analyzers=analyzers))
+            pre = vm.for_cascade(ctx.pars[hm], ctx)
+        if not own(ctx, 'D'):
+            keys = [c for c in flows.columns if c not in ('node', 'n')]
+            flows = flows.groupby(keys, as_index=False, dropna=False).n.sum().assign(node='all')
+    return join(pre, dict(interventions=condensed_cascade(Params(params, flows), host, **kw), analyzers=analyzers))
 
 
 def make_M(inp, ctx):
