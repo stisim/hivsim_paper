@@ -71,7 +71,8 @@ def build(choice, cell, config, outputs=True):
     The sim for hybrid `choice` ({slot: model}) in `cell`: each slot's factory, in the canonical order, called as
     `make_<slot>(pars, ctx)` with its model's parameter set for the cell; their sim keywords merged (module lists
     joined, other keywords must agree); `rand_seed` the cell's; `stop` the config's; and with `outputs`, the
-    `common.outputs.Outputs` analyzer last, on the `HOST` of the model of V (or H)
+    `common.outputs.Outputs` analyzer last, on the host of the model of V (or H): its `host_for(ctx)` if it has one
+    (the host can depend on the hybrid, e.g. on whose D it is), else its `HOST`
     """
     import starsim as ss
     paths = config.get('models', {})
@@ -90,7 +91,8 @@ def build(choice, cell, config, outputs=True):
                 raise ValueError(f'slot {slot} ({m}) sets {k}={v!r}, but it is already {kw[k]!r}')
             else:
                 kw[k] = v
-    host = getattr(models[choice.get('V', choice.get('H'))], 'HOST', None) if outputs else None
+    hm = models[choice.get('V', choice.get('H'))]
+    host = (hm.host_for(ctx) if hasattr(hm, 'host_for') else getattr(hm, 'HOST', None)) if outputs else None
     if host is not None:
         from common.outputs import Outputs
         kw['analyzers'] = kw.get('analyzers', []) + [Outputs(host, scale=getattr(models[choice['D']], 'SCALE', None))]

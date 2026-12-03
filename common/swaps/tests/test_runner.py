@@ -143,3 +143,20 @@ def test_optima_c_on_emod_draws_pmtct():
     eff = sim.diseases.hiv.pmtct.raw
     eff = eff[eff > 0]
     assert len(eff) > 0 and np.allclose(eff, 0.9) # Some women got PMTCT, at Optima's efficacy (EMOD's own PMTCT left with its C)
+
+
+def test_h_swap_hybrids(tmp_path):
+    """ The H step between EMOD′ and Optima′ (analysis 27): Optima's H on EMOD′'s other slots, and EMOD's H on Optima′'s
+    modules, each with its own model's C and the other's, build through the hosts their models give (`host_for`) and
+    run through the pool with HIV spreading and every output finite (catches a gap in the interface between the two H's) """
+    E = dict(D='emod', RN='emod', S='emod', T='emod', H='optima')
+    O = dict(D='optima', S='optima', T='optima', H='emod')
+    hs = [dict(E, C='emod'), dict(E, C='optima'), dict(O, C='optima'), dict(O, C='emod')]
+    cfg = dict(hybrids=hs, pairs=dict(emod=[0]), stop=STOP, models=dict(emod=EMOD, optima='models/optima/v4/components.py'))
+    rows = swaps.run(cfg, out=tmp_path, cores=len(hs))
+    assert len(rows) == 4 and not any(r['error'] for r in rows), [r['error'] for r in rows]
+    y = swaps.load(cfg, out=tmp_path)
+    for col in ('new_infections', 'hiv_deaths', 'plhiv', 'diagnosed'):
+        assert np.isfinite(y[col]).all(), col
+    late = y[y.year == STOP - 1].set_index('name')
+    assert (late.tx_n > 50).all() and (late.diagnosed > 0).all(), late[['tx_n', 'diagnosed']]
