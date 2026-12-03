@@ -28,7 +28,7 @@ OPT = dict(D='optima', S='optima', T='optima', H='optima', C='optima')
 HYBRIDS = dict(emod=E, emod_optC=dict(E, C='optima'), optima=OPT, optima_emodC=dict(OPT, C='emod'))
 LABEL = {swaps.name(h): k for k, h in HYBRIDS.items()}
 CONFIG = dict(hybrids=list(HYBRIDS.values()), pairs=dict(emod=[0, 25, 50], optima=[None]*3), seeds=16, stop=2025,
-              models=dict(emod='models/emod/v4/components.py', optima='models/optima/v4/components.py'))
+              models=dict(emod='models/emod/v4/components.py', optima='models/optima/v4/components.py'), burnin=False) # No burn-ins saved: the disk is full
 FIT_SEEDS = 3
 YEARS = [2020, 2024]
 SHARES = ['undiagnosed', 'diagnosed_naive', 'on_art', 'interrupted'] # Figure 3A (D8): % of sexual transmissions by the source's status
@@ -67,8 +67,8 @@ def ci(x):
 
 def scales():
     """ People per agent: EMOD′'s SCALE; Optima′'s modules, its 1990 population over the agents (as sim.pop_scale) """
-    swaps.load_model('optima', CONFIG['models']['optima'])
-    import modules as om, components as oc # noqa: F401 (Optima′'s folder is on the path)
+    oc = swaps.load_model('optima', CONFIG['models']['optima'])
+    import modules as om # noqa: E402 (Optima′'s folder is on the path)
     return dict(emod=100, optima=om.ref().raw['people'][:, :, 0].sum()/oc.N_AGENTS)
 
 
