@@ -6,3 +6,4 @@ raw_results
 raw_data/
 .claude/
 analyses/26_optima_modules/outputs/runs/
+analyses/27_h_swap/logs/
