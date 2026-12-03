@@ -1,8 +1,9 @@
 """
 Identity: each model's make_sim, rebuilt on its slot factories (models/*/components.py), gives exactly the runs it gave
 before (at REF, the commit before the factories), same seed: every result array and every analyzer's table. And EMOD′'s
-V as three modules (EmodS, EmodT, EmodH) gives exactly the runs of EmodHIV as one module (hiv.py at SPLIT), with every
-cascade, the fixes, and on HIVsim's D and RN (EmodTOnSti), with EMOD's infection and death logs and the outputs' table.
+V as three modules (EmodS, EmodT, EmodH) on one random stream (`shared_stream`, off by default since D15) gives exactly
+the runs of EmodHIV as one module (hiv.py at SPLIT), with every cascade, the fixes, and on HIVsim's D and RN
+(EmodTOnSti), with EMOD's infection and death logs and the outputs' table.
 
     PYTHONPATH=<STIsim rs-v4-art-mortality>:<Starsim rs-nov16> pytest tests/test_components.py -n 8    # env hp_rc3; about 2 minutes on 8 cores
 
@@ -61,6 +62,17 @@ def unsplit(comp, old):
     comp.make_H = make_H
 
 
+def shared_stream(mod, fn='pars'):
+    """ `mod.fn` (the factories' `pars`, or `inputs.load`) giving parameter sets with EmodS, EmodT and EmodH on one
+    random stream (`shared_stream`), as EmodHIV as one module drew, instead of one each (D15) """
+    load = getattr(mod, fn)
+    def shared(*args, **kwargs):
+        inp = load(*args, **kwargs)
+        inp.shared_stream = True
+        return inp
+    setattr(mod, fn, shared)
+
+
 def check(case):
     """ Run one case before and after; print the arrays that differ, and exit 1 if any do """
     sys.path[:0] = [str(repo), str(repo / 'common')]
@@ -73,22 +85,26 @@ def check(case):
             from common import swaps
             choice, cfg = dict(D='hivsim', RN='hivsim', V='emod', C='emod'), dict(stop=2010, pairs=dict(hivsim=[0], emod=[0]), seeds=4)
             cell = swaps.cells(cfg)[3] # Seed 4: HIV takes off by 1995 (it doesn't with seeds 1-3)
-            new = swaps.build(choice, cell, cfg)
             comp = swaps.runner.load_model('emod')
+            shared_stream(comp)
+            new = swaps.build(choice, cell, cfg)
             unsplit(comp, old_hiv)
             old = swaps.build(choice, cell, cfg)
         else:
             kw = dict(seed=3, stop=2010) | SPLIT_CASES[case]
+            shared_stream(components)
             new = harness.make_sim(0, **kw)
             unsplit(components, old_hiv)
             old = harness.make_sim(0, **kw)
     elif case in EMOD_CASES:
         sys.path.insert(0, str(EMOD))
         import harness
+        import inputs
         import emod_cascade
         sys.modules['cascade'] = emod_cascade # Its name at REF
         ref = at_ref(EMOD / 'harness.py')
         kw = dict(seed=3, stop=2010) | EMOD_CASES[case]
+        shared_stream(inputs, 'load') # REF's EmodHIV was one module, on one stream (REF's harness builds today's hiv.py)
         old, new = ref.make_sim(0, **kw), harness.make_sim(0, fixes=(), **kw) # REF's EMOD′ is the files as shipped
     else:
         sys.path[:0] = [str(HIVSIM / 'malawi'), str(HIVSIM)]

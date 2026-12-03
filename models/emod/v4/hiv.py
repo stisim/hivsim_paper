@@ -38,8 +38,10 @@ PMTCT and PrEP (`pmtct`, `pmtct_until`, `prep_eff`, `prep_until`), which the cas
 The modules talk only through H's interface: EmodS and EmodT infect people with `infect(uids, source, route)`, and EmodT
 reads H's `infected`, `on_art()` (the mother's, at birth) and `infectiousness()`; the cascade reads and changes H through
 the host (cascade_host.py: `go_on_art()`, `go_off_art()`, ...); H requests the HIV deaths. EmodH keeps the name `hiv`
-and the infection and death logs (`infections`, `deaths`, and each step's `new_uids`, `sexual` and `dead_uids`). The
-three draw in turn from one random stream (`stream()`), as EMOD does, so EmodS, EmodT and EmodH step in that order.
+and the infection and death logs (`infections`, `deaths`, and each step's `new_uids`, `sexual` and `dead_uids`). Each
+of the three draws from its own random stream (`stream()`; docs/swap_design.md D15), so swapping one for another
+model's doesn't shift the others' draws. With `shared_stream` in the parameter set, they draw in turn from one stream,
+as EMOD does and as EmodHIV did as one module (bit-identical to it); either way EmodS, EmodT and EmodH step in that order.
 """
 import numpy as np
 import pandas as pd
@@ -52,10 +54,12 @@ CD4_SQ, CD4_LIN, CD4_SAT, CD4_MONTHS = -0.2113, 15.584, 287.3415, 3.073*12 # CD4
 IDEAL_MONTH = 30 # IDEALDAYSPERMONTH
 
 
-def stream(sim):
-    """ The random stream EMOD′'s HIV modules draw from in turn (EmodS, EmodT and EmodH, in the order they step), one
-    per sim, as EMOD has one """
-    return sim.__dict__.setdefault('_emod_hiv_rng', np.random.default_rng(sim.pars.rand_seed + 5))
+def stream(sim, inp, k):
+    """ The random stream of EMOD′'s HIV module `k` (0 EmodS, 1 EmodT, 2 EmodH): its own (D15); or, if the parameter
+    set has `shared_stream` (off by default), the one stream per sim the three draw from in turn, as EMOD has one """
+    if inp.get('shared_stream', False):
+        return sim.__dict__.setdefault('_emod_hiv_rng', np.random.default_rng(sim.pars.rand_seed + 5))
+    return np.random.default_rng([sim.pars.rand_seed + 5, k])
 
 
 def people_cofactors(sim):
@@ -99,7 +103,7 @@ class EmodH(ss.Disease):
         self.node = sim.people.add_state(ss.IntArr('node', default=0))
         for st in people_cofactors(sim): # PMTCT and PrEP, which the cascade sets here
             setattr(self, st.name, st)
-        self.rng = stream(sim)
+        self.rng = stream(sim, self.inp, 2)
         self.dt_days = self.t.dt_year*365 # The step in days (EMOD's Simulation_Timestep)
         h = self.inp.hiv
         self.acute_len, self.aids_len = h.Acute_Duration_In_Months*365/12, h.AIDS_Duration_In_Months*365/12
@@ -423,7 +427,7 @@ class EmodT(ss.Disease):
         self.sti = sim.people.add_state(ss.BoolArr('sti', default=False, result=False))
         self.circumcised = sim.people.add_state(ss.BoolArr('circumcised', default=False, result=False))
         self.pmtct, self.pmtct_until, self.prep_until, self.prep_eff = people_cofactors(sim)
-        self.rng = stream(sim)
+        self.rng = stream(sim, self.inp, 1)
         return
 
     @property
@@ -522,7 +526,7 @@ class EmodS(ss.Disease):
         super().init_pre(sim)
         self.node = sim.people.add_state(ss.IntArr('node', default=0))
         self.circumcised = sim.people.add_state(ss.BoolArr('circumcised', default=False, result=False))
-        self.rng = stream(sim)
+        self.rng = stream(sim, self.inp, 0)
         return
 
     @property
