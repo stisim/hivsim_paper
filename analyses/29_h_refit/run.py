@@ -27,6 +27,7 @@ spec = importlib.util.spec_from_file_location('tables27', REPO / 'analyses' / '2
 t27 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(t27) # Analysis 27's tables (its `run` is analysis 27's run.py: the hybrids of each direction)
 r27 = t27.run
+CONFIG27 = r27.config # Analysis 27's, kept: tables point r27.config at each arm's config
 
 OUT = HERE / 'outputs'
 DIRECTIONS = ['emod', 'optima']
@@ -36,7 +37,7 @@ FIT_SEEDS = 3
 
 def base(direction):
     """ Analysis 27's config for a direction (own, C, H, CH), without burn-ins saved (as analysis 28) """
-    return dict(r27.config(direction), burnin=False)
+    return dict(CONFIG27(direction), burnin=False)
 
 
 def combined():
