@@ -37,7 +37,7 @@ Q = ['new_infections', 'sexual'] + SHARES + ['plhiv', 'art_coverage']
 
 def fit(cores=60):
     OUT.mkdir(exist_ok=True)
-    fits = refit.refit(CONFIG, cores=cores, seeds=FIT_SEEDS)
+    fits = refit.refit(CONFIG, cores=cores, seeds=FIT_SEEDS, stages=5) # Up to 5 stages, so no fit stops on its box's edge (3 left two there, 3 Dec)
     fits.insert(0, 'hybrid', fits.name.map(LABEL))
     (OUT / 'fits.json').write_text(json.dumps(fits.to_dict('records'), indent=1, default=float))
     fits.drop(columns=['history']).to_csv(OUT / 'fits.csv', index=False)
@@ -48,19 +48,9 @@ def fits():
     return pd.DataFrame(json.loads((OUT / 'fits.json').read_text()))
 
 
-def alt_fits(variant='no_mphia'):
-    """ The fits with the knobs re-optimised under another score (sensitivity.py; provisional, for the secondary arm) """
-    f = fits()
-    s = pd.read_csv(OUT / 'sensitivity.csv').query('score_variant == @variant').set_index(['hybrid', 'key'])
-    idx = pd.MultiIndex.from_arrays([f.hybrid, f.key])
-    f['beta'], f['art_uptake'], f['score'] = (s[c].reindex(idx).to_numpy() for c in ('beta', 'art_uptake', 'emulated_score'))
-    assert f[['beta', 'art_uptake']].notna().all().all()
-    return f
-
-
 def arms():
-    """ Uncalibrated; compensated (the refit); and compensated with the knobs fitted without the MPHIA part (sensitivity) """
-    return [('uncalibrated', CONFIG), ('compensated', refit.compensated(CONFIG, fits())), ('compensated_no_mphia', refit.compensated(CONFIG, alt_fits()))]
+    """ Uncalibrated, and compensated (the refit) """
+    return [('uncalibrated', CONFIG), ('compensated', refit.compensated(CONFIG, fits()))]
 
 
 def runs(cores=60):
