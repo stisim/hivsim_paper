@@ -648,13 +648,13 @@
   "pairs": [
    0
   ],
-  "beta": 0.978572,
-  "art_uptake": 1.133866,
-  "score": 3.134335259112569,
-  "score_art_unaids": 1.0531,
-  "score_mphia": 4.6901,
-  "score_plhiv": 0.1006,
-  "score_prevalence": 6.6935,
+  "beta": 0.982821,
+  "art_uptake": 1.104773,
+  "score": 2.977929191765245,
+  "score_art_unaids": 0.9641,
+  "score_mphia": 4.6764,
+  "score_plhiv": 0.0482,
+  "score_prevalence": 6.2229,
   "edge": false,
   "stages": 2,
   "runs": 54,
@@ -669,49 +669,49 @@
     ],
     "half": 0.6931471805599453,
     "knobs": {
-     "beta": 0.991373,
-     "art_uptake": 1.178948
+     "beta": 1.0,
+     "art_uptake": 1.158694
     },
-    "score": 2.8971192177561655,
+    "score": 2.8204966609744053,
     "parts": {
-     "art_unaids": 1.1235,
-     "mphia": 4.415,
-     "plhiv": 0.0751,
-     "prevalence": 5.9749
+     "art_unaids": 1.1287,
+     "mphia": 4.4525,
+     "plhiv": 0.0271,
+     "prevalence": 5.6737
     },
     "edge": false,
     "r2": {
-     "art_unaids": 0.9997634444260091,
-     "mphia": 0.9992104844188328,
-     "plhiv": 0.9983419215353817,
-     "prevalence": 0.9989045247698514
+     "art_unaids": 0.9999299201001055,
+     "mphia": 0.9992720606129637,
+     "plhiv": 0.9976687124004737,
+     "prevalence": 0.9984844442664104
     },
     "runs": 27
    },
    {
     "stage": 2,
     "centre": [
-     -0.008664339756999317,
-     0.16462245538298692
+     0.0,
+     0.14729377586898829
     ],
     "half": 0.34657359027997264,
     "knobs": {
-     "beta": 0.978572,
-     "art_uptake": 1.133866
+     "beta": 0.982821,
+     "art_uptake": 1.104773
     },
-    "score": 3.134335259112569,
+    "score": 2.977929191765245,
     "parts": {
-     "art_unaids": 1.0531,
-     "mphia": 4.6901,
-     "plhiv": 0.1006,
-     "prevalence": 6.6935
+     "art_unaids": 0.9641,
+     "mphia": 4.6764,
+     "plhiv": 0.0482,
+     "prevalence": 6.2229
     },
     "edge": false,
     "r2": {
-     "art_unaids": 0.9997742190210841,
-     "mphia": 0.9958824374193535,
-     "plhiv": 0.9990476982565759,
-     "prevalence": 0.9979972285683324
+     "art_unaids": 0.9998502700947378,
+     "mphia": 0.9988282413539407,
+     "plhiv": 0.9998243922824551,
+     "prevalence": 0.9989428336939206
     },
     "runs": 27
    }
@@ -724,13 +724,13 @@
   "pairs": [
    1
   ],
-  "beta": 0.987088,
-  "art_uptake": 1.158694,
-  "score": 3.284314873391335,
-  "score_art_unaids": 1.5641,
-  "score_mphia": 4.8308,
-  "score_plhiv": 0.1076,
-  "score_prevalence": 6.6348,
+  "beta": 0.978572,
+  "art_uptake": 1.119225,
+  "score": 3.0602748546689122,
+  "score_art_unaids": 1.3377,
+  "score_mphia": 4.7406,
+  "score_plhiv": 0.039,
+  "score_prevalence": 6.1239,
   "edge": false,
   "stages": 2,
   "runs": 54,
@@ -745,49 +745,49 @@
     ],
     "half": 0.6931471805599453,
     "knobs": {
-     "beta": 1.0,
-     "art_uptake": 1.199556
+     "beta": 1.008702,
+     "art_uptake": 1.158694
     },
-    "score": 2.9789594694594284,
+    "score": 2.8084525094593027,
     "parts": {
-     "art_unaids": 1.4115,
-     "mphia": 4.5376,
-     "plhiv": 0.0782,
-     "prevalence": 5.8886
+     "art_unaids": 1.4309,
+     "mphia": 4.5698,
+     "plhiv": 0.0223,
+     "prevalence": 5.2108
     },
     "edge": false,
     "r2": {
-     "art_unaids": 0.9997449971539392,
-     "mphia": 0.9993535770414659,
-     "plhiv": 0.9984047377489581,
-     "prevalence": 0.9987651848829896
+     "art_unaids": 0.99979791894262,
+     "mphia": 0.9997077626893145,
+     "plhiv": 0.9977853297793775,
+     "prevalence": 0.9987961535652279
     },
     "runs": 27
    },
    {
     "stage": 2,
     "centre": [
-     0.0,
-     0.18195113489698556
+     0.008664339756999317,
+     0.14729377586898829
     ],
     "half": 0.34657359027997264,
     "knobs": {
-     "beta": 0.987088,
-     "art_uptake": 1.158694
+     "beta": 0.978572,
+     "art_uptake": 1.119225
     },
-    "score": 3.284314873391335,
+    "score": 3.0602748546689122,
     "parts": {
-     "art_unaids": 1.5641,
-     "mphia": 4.8308,
-     "plhiv": 0.1076,
-     "prevalence": 6.6348
+     "art_unaids": 1.3377,
+     "mphia": 4.7406,
+     "plhiv": 0.039,
+     "prevalence": 6.1239
     },
     "edge": false,
     "r2": {
-     "art_unaids": 0.9995424184489299,
-     "mphia": 0.9970891323149107,
-     "plhiv": 0.9995476752588117,
-     "prevalence": 0.9985763112502076
+     "art_unaids": 0.9998469223924538,
+     "mphia": 0.998979321613573,
+     "plhiv": 0.9994543376047096,
+     "prevalence": 0.9982250169836535
     },
     "runs": 27
    }
@@ -800,13 +800,13 @@
   "pairs": [
    2
   ],
-  "beta": 0.965936,
-  "art_uptake": 1.153686,
-  "score": 3.2581179049503413,
-  "score_art_unaids": 1.4254,
-  "score_mphia": 4.6549,
-  "score_plhiv": 0.101,
-  "score_prevalence": 6.8511,
+  "beta": 0.982821,
+  "art_uptake": 1.114387,
+  "score": 3.1651974496678585,
+  "score_art_unaids": 1.2793,
+  "score_mphia": 4.8073,
+  "score_plhiv": 0.0493,
+  "score_prevalence": 6.5249,
   "edge": false,
   "stages": 2,
   "runs": 54,
@@ -822,21 +822,21 @@
     "half": 0.6931471805599453,
     "knobs": {
      "beta": 1.0,
-     "art_uptake": 1.199556
+     "art_uptake": 1.168777
     },
-    "score": 2.9467627899708324,
+    "score": 2.85265158229328,
     "parts": {
-     "art_unaids": 1.4672,
-     "mphia": 4.533,
-     "plhiv": 0.0761,
-     "prevalence": 5.7108
+     "art_unaids": 1.4093,
+     "mphia": 4.6909,
+     "plhiv": 0.0135,
+     "prevalence": 5.297
     },
     "edge": false,
     "r2": {
-     "art_unaids": 0.9996022965786823,
-     "mphia": 0.9979599196682686,
-     "plhiv": 0.9983430917717496,
-     "prevalence": 0.9987378318334129
+     "art_unaids": 0.9999502018346669,
+     "mphia": 0.9998525215676026,
+     "plhiv": 0.9979718441023688,
+     "prevalence": 0.9982879304503078
     },
     "runs": 27
    },
@@ -844,26 +844,26 @@
     "stage": 2,
     "centre": [
      0.0,
-     0.18195113489698556
+     0.1559581156259876
     ],
     "half": 0.34657359027997264,
     "knobs": {
-     "beta": 0.965936,
-     "art_uptake": 1.153686
+     "beta": 0.982821,
+     "art_uptake": 1.114387
     },
-    "score": 3.2581179049503413,
+    "score": 3.1651974496678585,
     "parts": {
-     "art_unaids": 1.4254,
-     "mphia": 4.6549,
-     "plhiv": 0.101,
-     "prevalence": 6.8511
+     "art_unaids": 1.2793,
+     "mphia": 4.8073,
+     "plhiv": 0.0493,
+     "prevalence": 6.5249
     },
     "edge": false,
     "r2": {
-     "art_unaids": 0.9997453800749662,
-     "mphia": 0.9985947024684441,
-     "plhiv": 0.9993559930565594,
-     "prevalence": 0.9982494794580327
+     "art_unaids": 0.999907007983128,
+     "mphia": 0.9986779457366339,
+     "plhiv": 0.9992579062293587,
+     "prevalence": 0.9985385717980598
     },
     "runs": 27
    }

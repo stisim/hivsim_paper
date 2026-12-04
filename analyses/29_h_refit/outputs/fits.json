@@ -1,0 +1,1816 @@
+[
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=emod,C=emod",
+  "key": "{\"emod\": 0}",
+  "pairs": [
+   0
+  ],
+  "beta": 0.881939,
+  "art_uptake": 1.095242,
+  "score": 1.9077036304162378,
+  "score_art_unaids": 0.9791,
+  "score_mphia": 4.3344,
+  "score_plhiv": 0.3413,
+  "score_prevalence": 1.9759,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.878126,
+     "art_uptake": 1.119225
+    },
+    "score": 1.821893775878903,
+    "parts": {
+     "art_unaids": 0.8629,
+     "mphia": 4.0934,
+     "plhiv": 0.3171,
+     "prevalence": 2.0141
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9997935481038608,
+     "mphia": 0.9995316538209293,
+     "plhiv": 0.9999563713423043,
+     "prevalence": 0.9995977522744403
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.12996509635498976,
+     0.11263641684099113
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.881939,
+     "art_uptake": 1.095242
+    },
+    "score": 1.9077036304162378,
+    "parts": {
+     "art_unaids": 0.9791,
+     "mphia": 4.3344,
+     "plhiv": 0.3413,
+     "prevalence": 1.9759
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9998133402490794,
+     "mphia": 0.9993761281688369,
+     "plhiv": 0.9999180372166488,
+     "prevalence": 0.9992045041246065
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=emod,C=emod",
+  "key": "{\"emod\": 25}",
+  "pairs": [
+   1
+  ],
+  "beta": 0.978572,
+  "art_uptake": 1.099997,
+  "score": 2.097794113999517,
+  "score_art_unaids": 1.2154,
+  "score_mphia": 4.7373,
+  "score_plhiv": 0.3303,
+  "score_prevalence": 2.1082,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.974342,
+     "art_uptake": 1.148698
+    },
+    "score": 2.0915471657383278,
+    "parts": {
+     "art_unaids": 1.2728,
+     "mphia": 4.7506,
+     "plhiv": 0.3324,
+     "prevalence": 2.0104
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9999485875822212,
+     "mphia": 0.9991956711500454,
+     "plhiv": 0.9998811842682033,
+     "prevalence": 0.9996285250231723
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.025993019270997952,
+     0.13862943611198897
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.978572,
+     "art_uptake": 1.099997
+    },
+    "score": 2.097794113999517,
+    "parts": {
+     "art_unaids": 1.2154,
+     "mphia": 4.7373,
+     "plhiv": 0.3303,
+     "prevalence": 2.1082
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9998813816577298,
+     "mphia": 0.9989535245732415,
+     "plhiv": 0.9998358213544698,
+     "prevalence": 0.9992124804405953
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=emod,C=emod",
+  "key": "{\"emod\": 50}",
+  "pairs": [
+   2
+  ],
+  "beta": 0.978572,
+  "art_uptake": 1.104773,
+  "score": 2.0272574057934003,
+  "score_art_unaids": 1.2368,
+  "score_mphia": 4.5841,
+  "score_plhiv": 0.2767,
+  "score_prevalence": 2.0114,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.965936,
+     "art_uptake": 1.138789
+    },
+    "score": 1.9517539060014584,
+    "parts": {
+     "art_unaids": 1.2409,
+     "mphia": 4.2759,
+     "plhiv": 0.2897,
+     "prevalence": 2.0005
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9998209008912086,
+     "mphia": 0.9991573813116565,
+     "plhiv": 0.999921697225528,
+     "prevalence": 0.9996775088935587
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.03465735902799727,
+     0.12996509635498976
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.978572,
+     "art_uptake": 1.104773
+    },
+    "score": 2.0272574057934003,
+    "parts": {
+     "art_unaids": 1.2368,
+     "mphia": 4.5841,
+     "plhiv": 0.2767,
+     "prevalence": 2.0114
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9998124531255198,
+     "mphia": 0.9991955176221154,
+     "plhiv": 0.999942670756333,
+     "prevalence": 0.9992732153348283
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=emod,C=optima",
+  "key": "{\"emod\": 0, \"optima\": null}",
+  "pairs": [
+   0
+  ],
+  "beta": 0.791412,
+  "art_uptake": 1.94026,
+  "score": 4.614716921350347,
+  "score_art_unaids": 2.0909,
+  "score_mphia": 13.8514,
+  "score_plhiv": 0.193,
+  "score_prevalence": 2.3236,
+  "edge": false,
+  "stages": 4,
+  "runs": 108,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.771105,
+     "art_uptake": 1.882304
+    },
+    "score": 6.818174284740749,
+    "parts": {
+     "art_unaids": 3.2068,
+     "mphia": 21.565,
+     "plhiv": 0.4598,
+     "prevalence": 2.0411
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9874312194472258,
+     "mphia": 0.9888020019070358,
+     "plhiv": 0.999641064703696,
+     "prevalence": 0.9995464758261732
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.2599301927099795,
+     0.63249680226095
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.801764,
+     "art_uptake": 1.33099
+    },
+    "score": 4.991309039713409,
+    "parts": {
+     "art_unaids": 2.1892,
+     "mphia": 15.3341,
+     "plhiv": 0.2817,
+     "prevalence": 2.1603
+    },
+    "edge": true,
+    "r2": {
+     "art_unaids": 0.9954586322316605,
+     "mphia": 0.9893176344301171,
+     "plhiv": 0.9996371428678732,
+     "prevalence": 0.999129109254643
+    },
+    "runs": 27
+   },
+   {
+    "stage": 3,
+    "centre": [
+     -0.2209406638034826,
+     0.2859232119809773
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.791412,
+     "art_uptake": 1.882304
+    },
+    "score": 4.786680729826649,
+    "parts": {
+     "art_unaids": 2.4901,
+     "mphia": 13.9879,
+     "plhiv": 0.222,
+     "prevalence": 2.4467
+    },
+    "edge": true,
+    "r2": {
+     "art_unaids": 0.9954395686203776,
+     "mphia": 0.9967190007323299,
+     "plhiv": 0.9994256180017075,
+     "prevalence": 0.9988207089476749
+    },
+    "runs": 27
+   },
+   {
+    "stage": 4,
+    "centre": [
+     -0.23393717343898157,
+     0.63249680226095
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.791412,
+     "art_uptake": 1.94026
+    },
+    "score": 4.614716921350347,
+    "parts": {
+     "art_unaids": 2.0909,
+     "mphia": 13.8514,
+     "plhiv": 0.193,
+     "prevalence": 2.3236
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9974682470917974,
+     "mphia": 0.9953591500137111,
+     "plhiv": 0.9998752559974426,
+     "prevalence": 0.9995126124902804
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=emod,C=optima",
+  "key": "{\"emod\": 25, \"optima\": null}",
+  "pairs": [
+   1
+  ],
+  "beta": 0.893475,
+  "art_uptake": 1.82608,
+  "score": 5.18939874754955,
+  "score_art_unaids": 2.9166,
+  "score_mphia": 15.4994,
+  "score_plhiv": 0.2945,
+  "score_prevalence": 2.0471,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.86304,
+     "art_uptake": 1.834008
+    },
+    "score": 5.605631168137819,
+    "parts": {
+     "art_unaids": 2.5603,
+     "mphia": 17.6439,
+     "plhiv": 0.3754,
+     "prevalence": 1.8429
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9937636682926506,
+     "mphia": 0.9970778895146105,
+     "plhiv": 0.9996458545990647,
+     "prevalence": 0.9995397386865227
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.1472937758689884,
+     0.6065037829899521
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.893475,
+     "art_uptake": 1.82608
+    },
+    "score": 5.18939874754955,
+    "parts": {
+     "art_unaids": 2.9166,
+     "mphia": 15.4994,
+     "plhiv": 0.2945,
+     "prevalence": 2.0471
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9964112621759018,
+     "mphia": 0.9958898670823586,
+     "plhiv": 0.9995266221753106,
+     "prevalence": 0.9991776991456711
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=emod,C=optima",
+  "key": "{\"emod\": 50, \"optima\": null}",
+  "pairs": [
+   2
+  ],
+  "beta": 0.90125,
+  "art_uptake": 1.638641,
+  "score": 5.582506070943776,
+  "score_art_unaids": 3.3342,
+  "score_mphia": 16.7994,
+  "score_plhiv": 0.3566,
+  "score_prevalence": 1.8399,
+  "edge": false,
+  "stages": 4,
+  "runs": 108,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.82645,
+     "art_uptake": 1.377928
+    },
+    "score": 5.897635424861471,
+    "parts": {
+     "art_unaids": 2.1667,
+     "mphia": 19.1178,
+     "plhiv": 0.442,
+     "prevalence": 1.864
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9886930375119329,
+     "mphia": 0.9953894142320225,
+     "plhiv": 0.9998491964167235,
+     "prevalence": 0.9995558634081685
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.19061547465398498,
+     0.32058057100897475
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.878126,
+     "art_uptake": 1.948684
+    },
+    "score": 5.689160904388361,
+    "parts": {
+     "art_unaids": 3.5178,
+     "mphia": 16.9565,
+     "plhiv": 0.2494,
+     "prevalence": 2.033
+    },
+    "edge": true,
+    "r2": {
+     "art_unaids": 0.9945738062234891,
+     "mphia": 0.9917576708539725,
+     "plhiv": 0.9997882401691743,
+     "prevalence": 0.9994108825907029
+    },
+    "runs": 27
+   },
+   {
+    "stage": 3,
+    "centre": [
+     -0.12996509635498976,
+     0.6671541612889473
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.87433,
+     "art_uptake": 1.377928
+    },
+    "score": 4.6506439917940865,
+    "parts": {
+     "art_unaids": 1.642,
+     "mphia": 14.7739,
+     "plhiv": 0.2906,
+     "prevalence": 1.8961
+    },
+    "edge": true,
+    "r2": {
+     "art_unaids": 0.998759260743284,
+     "mphia": 0.9967797158174396,
+     "plhiv": 0.9996769853208387,
+     "prevalence": 0.999130294829645
+    },
+    "runs": 27
+   },
+   {
+    "stage": 4,
+    "centre": [
+     -0.13429726623348942,
+     0.3205805710089747
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.90125,
+     "art_uptake": 1.638641
+    },
+    "score": 5.582506070943776,
+    "parts": {
+     "art_unaids": 3.3342,
+     "mphia": 16.7994,
+     "plhiv": 0.3566,
+     "prevalence": 1.8399
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9961529616184381,
+     "mphia": 0.9947194176457421,
+     "plhiv": 0.999941936796889,
+     "prevalence": 0.9993296888486489
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=optima,C=emod",
+  "key": "{\"emod\": 0, \"optima\": null}",
+  "pairs": [
+   0
+  ],
+  "beta": 1.143733,
+  "art_uptake": 1.03079,
+  "score": 1.7398652754409192,
+  "score_art_unaids": 0.6017,
+  "score_mphia": 3.9881,
+  "score_plhiv": 0.1346,
+  "score_prevalence": 2.2351,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.168777,
+     "art_uptake": 1.044274
+    },
+    "score": 1.748544952931709,
+    "parts": {
+     "art_unaids": 0.6906,
+     "mphia": 3.8982,
+     "plhiv": 0.1332,
+     "prevalence": 2.2722
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9997373936669445,
+     "mphia": 0.9948961947811996,
+     "plhiv": 0.9997001835911088,
+     "prevalence": 0.9991509863131962
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.1559581156259876,
+     0.04332169878499659
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 1.143733,
+     "art_uptake": 1.03079
+    },
+    "score": 1.7398652754409192,
+    "parts": {
+     "art_unaids": 0.6017,
+     "mphia": 3.9881,
+     "plhiv": 0.1346,
+     "prevalence": 2.2351
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9999182472029844,
+     "mphia": 0.9967605415967709,
+     "plhiv": 0.9996673928902163,
+     "prevalence": 0.9993338299601253
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=optima,C=emod",
+  "key": "{\"emod\": 25, \"optima\": null}",
+  "pairs": [
+   1
+  ],
+  "beta": 1.348401,
+  "art_uptake": 1.053361,
+  "score": 1.9299044872296323,
+  "score_art_unaids": 0.8015,
+  "score_mphia": 4.1791,
+  "score_plhiv": 0.1627,
+  "score_prevalence": 2.5762,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.414214,
+     "art_uptake": 1.053361
+    },
+    "score": 1.862195320301602,
+    "parts": {
+     "art_unaids": 0.9347,
+     "mphia": 4.011,
+     "plhiv": 0.1642,
+     "prevalence": 2.3388
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9989699099538603,
+     "mphia": 0.9982524312438401,
+     "plhiv": 0.9999247559780924,
+     "prevalence": 0.9991544863354326
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.3465735902799726,
+     0.051986038541995905
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 1.348401,
+     "art_uptake": 1.053361
+    },
+    "score": 1.9299044872296323,
+    "parts": {
+     "art_unaids": 0.8015,
+     "mphia": 4.1791,
+     "plhiv": 0.1627,
+     "prevalence": 2.5762
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9998657298033933,
+     "mphia": 0.9984374602292921,
+     "plhiv": 0.9999063431884948,
+     "prevalence": 0.9992527412637434
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=optima,C=emod",
+  "key": "{\"emod\": 50, \"optima\": null}",
+  "pairs": [
+   2
+  ],
+  "beta": 1.29684,
+  "art_uptake": 1.053361,
+  "score": 1.9541819689481716,
+  "score_art_unaids": 0.8324,
+  "score_mphia": 4.3341,
+  "score_plhiv": 0.2115,
+  "score_prevalence": 2.4388,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.377928,
+     "art_uptake": 1.0811
+    },
+    "score": 1.7554875651385728,
+    "parts": {
+     "art_unaids": 0.9579,
+     "mphia": 3.7897,
+     "plhiv": 0.1553,
+     "prevalence": 2.119
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9997207702599318,
+     "mphia": 0.9964120427017802,
+     "plhiv": 0.9999772192505653,
+     "prevalence": 0.9990864930955147
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.32058057100897475,
+     0.07797905781299386
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 1.29684,
+     "art_uptake": 1.053361
+    },
+    "score": 1.9541819689481716,
+    "parts": {
+     "art_unaids": 0.8324,
+     "mphia": 4.3341,
+     "plhiv": 0.2115,
+     "prevalence": 2.4388
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.999780757886745,
+     "mphia": 0.9988768204436788,
+     "plhiv": 0.9998983379672636,
+     "prevalence": 0.9994315726160174
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=optima,C=optima",
+  "key": "{\"emod\": 0, \"optima\": null}",
+  "pairs": [
+   0
+  ],
+  "beta": 1.090508,
+  "art_uptake": 1.61049,
+  "score": 2.235019094341201,
+  "score_art_unaids": 1.9773,
+  "score_mphia": 3.4374,
+  "score_plhiv": 0.3701,
+  "score_prevalence": 3.1553,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.099997,
+     "art_uptake": 2.0
+    },
+    "score": 2.5274436448722724,
+    "parts": {
+     "art_unaids": 3.4928,
+     "mphia": 3.2412,
+     "plhiv": 0.3445,
+     "prevalence": 3.0313
+    },
+    "edge": true,
+    "r2": {
+     "art_unaids": 0.9849725566818182,
+     "mphia": 0.9846363535280027,
+     "plhiv": 0.9997586599946076,
+     "prevalence": 0.9995439539115274
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.09530773732699249,
+     0.6931471805599453
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.090508,
+     "art_uptake": 1.61049
+    },
+    "score": 2.235019094341201,
+    "parts": {
+     "art_unaids": 1.9773,
+     "mphia": 3.4374,
+     "plhiv": 0.3701,
+     "prevalence": 3.1553
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9984838439145971,
+     "mphia": 0.9987215579921928,
+     "plhiv": 0.999312706865546,
+     "prevalence": 0.9992404986963448
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=optima,C=optima",
+  "key": "{\"emod\": 25, \"optima\": null}",
+  "pairs": [
+   1
+  ],
+  "beta": 1.274561,
+  "art_uptake": 2.171587,
+  "score": 2.2862194223106553,
+  "score_art_unaids": 2.0351,
+  "score_mphia": 3.6306,
+  "score_plhiv": 0.5616,
+  "score_prevalence": 2.9176,
+  "edge": false,
+  "stages": 3,
+  "runs": 81,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.263565,
+     "art_uptake": 1.451455
+    },
+    "score": 4.757488204862519,
+    "parts": {
+     "art_unaids": 6.087,
+     "mphia": 7.8984,
+     "plhiv": 1.0438,
+     "prevalence": 4.0008
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.979936829163008,
+     "mphia": 0.9821232993632818,
+     "plhiv": 0.9999425254069889,
+     "prevalence": 0.9997112772266409
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.23393717343898146,
+     0.37256660955097065
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 1.354256,
+     "art_uptake": 2.052668
+    },
+    "score": 2.5521055206065193,
+    "parts": {
+     "art_unaids": 3.7811,
+     "mphia": 3.2623,
+     "plhiv": 0.5407,
+     "prevalence": 2.6242
+    },
+    "edge": true,
+    "r2": {
+     "art_unaids": 0.9961976539817561,
+     "mphia": 0.9972005509625694,
+     "plhiv": 0.9993554963552291,
+     "prevalence": 0.9989823557487099
+    },
+    "runs": 27
+   },
+   {
+    "stage": 3,
+    "centre": [
+     0.30325189149497606,
+     0.7191401998309432
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 1.274561,
+     "art_uptake": 2.171587
+    },
+    "score": 2.2862194223106553,
+    "parts": {
+     "art_unaids": 2.0351,
+     "mphia": 3.6306,
+     "plhiv": 0.5616,
+     "prevalence": 2.9176
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9991187050816903,
+     "mphia": 0.9993218453771601,
+     "plhiv": 0.9997658910057885,
+     "prevalence": 0.999514341571127
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=emod,RN=emod,S=emod,T=emod,H=optima,C=optima",
+  "key": "{\"emod\": 50, \"optima\": null}",
+  "pairs": [
+   2
+  ],
+  "beta": 1.189207,
+  "art_uptake": 1.810327,
+  "score": 1.792298629033003,
+  "score_art_unaids": 1.399,
+  "score_mphia": 2.5366,
+  "score_plhiv": 0.3823,
+  "score_prevalence": 2.8513,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.220523,
+     "art_uptake": 1.898684
+    },
+    "score": 3.9749001651457467,
+    "parts": {
+     "art_unaids": 5.8503,
+     "mphia": 6.0567,
+     "plhiv": 0.6532,
+     "prevalence": 3.3393
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9753961475523965,
+     "mphia": 0.9784559462681741,
+     "plhiv": 0.9997568746249165,
+     "prevalence": 0.999507538970992
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.1992798144109842,
+     0.6411611420179494
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 1.189207,
+     "art_uptake": 1.810327
+    },
+    "score": 1.792298629033003,
+    "parts": {
+     "art_unaids": 1.399,
+     "mphia": 2.5366,
+     "plhiv": 0.3823,
+     "prevalence": 2.8513
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9966919117667403,
+     "mphia": 0.9987504723190155,
+     "plhiv": 0.9987459627362599,
+     "prevalence": 0.9984010549945306
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=optima,C=optima",
+  "key": "{\"optima\": null}",
+  "pairs": [
+   0,
+   1,
+   2
+  ],
+  "beta": 0.965936,
+  "art_uptake": 1.733575,
+  "score": 2.1430632428564453,
+  "score_art_unaids": 1.492,
+  "score_mphia": 0.9028,
+  "score_plhiv": 0.0797,
+  "score_prevalence": 6.0978,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.957603,
+     "art_uptake": 1.389918
+    },
+    "score": 2.4671894894557846,
+    "parts": {
+     "art_unaids": 1.6025,
+     "mphia": 2.0668,
+     "plhiv": 0.1996,
+     "prevalence": 5.9999
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9966285204082175,
+     "mphia": 0.9972444714410464,
+     "plhiv": 0.9999303133052773,
+     "prevalence": 0.999850137098945
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.04332169878499659,
+     0.32924491076597395
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.965936,
+     "art_uptake": 1.733575
+    },
+    "score": 2.1430632428564453,
+    "parts": {
+     "art_unaids": 1.492,
+     "mphia": 0.9028,
+     "plhiv": 0.0797,
+     "prevalence": 6.0978
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9992895251802518,
+     "mphia": 0.9985287173341857,
+     "plhiv": 0.999801507597474,
+     "prevalence": 0.9991155653110753
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=optima,C=emod",
+  "key": "{\"emod\": 0, \"optima\": null}",
+  "pairs": [
+   0
+  ],
+  "beta": 0.982821,
+  "art_uptake": 1.104773,
+  "score": 2.977929191765245,
+  "score_art_unaids": 0.9641,
+  "score_mphia": 4.6764,
+  "score_plhiv": 0.0482,
+  "score_prevalence": 6.2229,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.0,
+     "art_uptake": 1.158694
+    },
+    "score": 2.8204966609744053,
+    "parts": {
+     "art_unaids": 1.1287,
+     "mphia": 4.4525,
+     "plhiv": 0.0271,
+     "prevalence": 5.6737
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9999299201001055,
+     "mphia": 0.9992720606129637,
+     "plhiv": 0.9976687124004737,
+     "prevalence": 0.9984844442664104
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.0,
+     0.14729377586898829
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.982821,
+     "art_uptake": 1.104773
+    },
+    "score": 2.977929191765245,
+    "parts": {
+     "art_unaids": 0.9641,
+     "mphia": 4.6764,
+     "plhiv": 0.0482,
+     "prevalence": 6.2229
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9998502700947378,
+     "mphia": 0.9988282413539407,
+     "plhiv": 0.9998243922824551,
+     "prevalence": 0.9989428336939206
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=optima,C=emod",
+  "key": "{\"emod\": 25, \"optima\": null}",
+  "pairs": [
+   1
+  ],
+  "beta": 0.978572,
+  "art_uptake": 1.119225,
+  "score": 3.0602748546689122,
+  "score_art_unaids": 1.3377,
+  "score_mphia": 4.7406,
+  "score_plhiv": 0.039,
+  "score_prevalence": 6.1239,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.008702,
+     "art_uptake": 1.158694
+    },
+    "score": 2.8084525094593027,
+    "parts": {
+     "art_unaids": 1.4309,
+     "mphia": 4.5698,
+     "plhiv": 0.0223,
+     "prevalence": 5.2108
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.99979791894262,
+     "mphia": 0.9997077626893145,
+     "plhiv": 0.9977853297793775,
+     "prevalence": 0.9987961535652279
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.008664339756999317,
+     0.14729377586898829
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.978572,
+     "art_uptake": 1.119225
+    },
+    "score": 3.0602748546689122,
+    "parts": {
+     "art_unaids": 1.3377,
+     "mphia": 4.7406,
+     "plhiv": 0.039,
+     "prevalence": 6.1239
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9998469223924538,
+     "mphia": 0.998979321613573,
+     "plhiv": 0.9994543376047096,
+     "prevalence": 0.9982250169836535
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=optima,C=emod",
+  "key": "{\"emod\": 50, \"optima\": null}",
+  "pairs": [
+   2
+  ],
+  "beta": 0.982821,
+  "art_uptake": 1.114387,
+  "score": 3.1651974496678585,
+  "score_art_unaids": 1.2793,
+  "score_mphia": 4.8073,
+  "score_plhiv": 0.0493,
+  "score_prevalence": 6.5249,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.0,
+     "art_uptake": 1.168777
+    },
+    "score": 2.85265158229328,
+    "parts": {
+     "art_unaids": 1.4093,
+     "mphia": 4.6909,
+     "plhiv": 0.0135,
+     "prevalence": 5.297
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9999502018346669,
+     "mphia": 0.9998525215676026,
+     "plhiv": 0.9979718441023688,
+     "prevalence": 0.9982879304503078
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.0,
+     0.1559581156259876
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.982821,
+     "art_uptake": 1.114387
+    },
+    "score": 3.1651974496678585,
+    "parts": {
+     "art_unaids": 1.2793,
+     "mphia": 4.8073,
+     "plhiv": 0.0493,
+     "prevalence": 6.5249
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.999907007983128,
+     "mphia": 0.9986779457366339,
+     "plhiv": 0.9992579062293587,
+     "prevalence": 0.9985385717980598
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=emod,C=optima",
+  "key": "{\"emod\": 0, \"optima\": null}",
+  "pairs": [
+   0
+  ],
+  "beta": 0.90125,
+  "art_uptake": 2.079519,
+  "score": 7.602631310129054,
+  "score_art_unaids": 5.515,
+  "score_mphia": 17.4546,
+  "score_plhiv": 0.861,
+  "score_prevalence": 6.5798,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.917004,
+     "art_uptake": 1.802501
+    },
+    "score": 8.658823218070983,
+    "parts": {
+     "art_unaids": 3.9342,
+     "mphia": 23.1311,
+     "plhiv": 1.0364,
+     "prevalence": 6.5336
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9965971782707175,
+     "mphia": 0.996660921053835,
+     "plhiv": 0.9999771380651715,
+     "prevalence": 0.9999111070089601
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.08664339756999317,
+     0.5891751034759535
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.90125,
+     "art_uptake": 2.079519
+    },
+    "score": 7.602631310129054,
+    "parts": {
+     "art_unaids": 5.515,
+     "mphia": 17.4546,
+     "plhiv": 0.861,
+     "prevalence": 6.5798
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9992456472084081,
+     "mphia": 0.9993217010845541,
+     "plhiv": 0.9999506987180307,
+     "prevalence": 0.999500713466771
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=emod,C=optima",
+  "key": "{\"emod\": 25, \"optima\": null}",
+  "pairs": [
+   1
+  ],
+  "beta": 0.91304,
+  "art_uptake": 2.378414,
+  "score": 7.484455093195372,
+  "score_art_unaids": 5.9394,
+  "score_mphia": 16.5643,
+  "score_plhiv": 0.7995,
+  "score_prevalence": 6.6346,
+  "edge": false,
+  "stages": 3,
+  "runs": 81,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.917004,
+     "art_uptake": 1.652901
+    },
+    "score": 8.771281660179946,
+    "parts": {
+     "art_unaids": 3.9155,
+     "mphia": 23.3798,
+     "plhiv": 1.0907,
+     "prevalence": 6.699
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9963549134820575,
+     "mphia": 0.9963614614899552,
+     "plhiv": 0.9999812475597285,
+     "prevalence": 0.9999174932375943
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.08664339756999317,
+     0.5025317059059603
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.909093,
+     "art_uptake": 2.337554
+    },
+    "score": 8.066149396598018,
+    "parts": {
+     "art_unaids": 6.0691,
+     "mphia": 18.5947,
+     "plhiv": 0.8551,
+     "prevalence": 6.7456
+    },
+    "edge": true,
+    "r2": {
+     "art_unaids": 0.9990427905211823,
+     "mphia": 0.9982984776353667,
+     "plhiv": 0.9999063289097503,
+     "prevalence": 0.999536762665213
+    },
+    "runs": 27
+   },
+   {
+    "stage": 3,
+    "centre": [
+     -0.09530773732699249,
+     0.8491052961859329
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.91304,
+     "art_uptake": 2.378414
+    },
+    "score": 7.484455093195372,
+    "parts": {
+     "art_unaids": 5.9394,
+     "mphia": 16.5643,
+     "plhiv": 0.7995,
+     "prevalence": 6.6346
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9993554362015025,
+     "mphia": 0.9992360775731504,
+     "plhiv": 0.9999246183886465,
+     "prevalence": 0.9995603060839451
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=emod,C=optima",
+  "key": "{\"emod\": 50, \"optima\": null}",
+  "pairs": [
+   2
+  ],
+  "beta": 0.905163,
+  "art_uptake": 2.209546,
+  "score": 8.31042987965392,
+  "score_art_unaids": 6.5584,
+  "score_mphia": 18.5757,
+  "score_plhiv": 0.9283,
+  "score_prevalence": 7.1794,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 0.909093,
+     "art_uptake": 1.882304
+    },
+    "score": 9.100355647361267,
+    "parts": {
+     "art_unaids": 4.2661,
+     "mphia": 23.8444,
+     "plhiv": 1.2594,
+     "prevalence": 7.0315
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9971085053918367,
+     "mphia": 0.9973978711923894,
+     "plhiv": 0.9999839420779205,
+     "prevalence": 0.9999017975450958
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     -0.09530773732699249,
+     0.63249680226095
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 0.905163,
+     "art_uptake": 2.209546
+    },
+    "score": 8.31042987965392,
+    "parts": {
+     "art_unaids": 6.5584,
+     "mphia": 18.5757,
+     "plhiv": 0.9283,
+     "prevalence": 7.1794
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9992367440748142,
+     "mphia": 0.9994031394699774,
+     "plhiv": 0.9999829694422147,
+     "prevalence": 0.9995489947579648
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=emod,C=emod",
+  "key": "{\"emod\": 0, \"optima\": null}",
+  "pairs": [
+   0
+  ],
+  "beta": 1.013081,
+  "art_uptake": 1.209994,
+  "score": 3.9128118019482585,
+  "score_art_unaids": 2.087,
+  "score_mphia": 5.8164,
+  "score_plhiv": 0.2871,
+  "score_prevalence": 7.4608,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.01748,
+     "art_uptake": 1.263565
+    },
+    "score": 3.696011744081389,
+    "parts": {
+     "art_unaids": 2.033,
+     "mphia": 5.4238,
+     "plhiv": 0.2645,
+     "prevalence": 7.0628
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9994779699395209,
+     "mphia": 0.9964056147509354,
+     "plhiv": 0.9986890390914117,
+     "prevalence": 0.9989814462099096
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.017328679513998635,
+     0.23393717343898146
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 1.013081,
+     "art_uptake": 1.209994
+    },
+    "score": 3.9128118019482585,
+    "parts": {
+     "art_unaids": 2.087,
+     "mphia": 5.8164,
+     "plhiv": 0.2871,
+     "prevalence": 7.4608
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9994302534086803,
+     "mphia": 0.9977968843899204,
+     "plhiv": 0.9994988307223165,
+     "prevalence": 0.9989881158094286
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=emod,C=emod",
+  "key": "{\"emod\": 25, \"optima\": null}",
+  "pairs": [
+   1
+  ],
+  "beta": 1.013081,
+  "art_uptake": 1.220523,
+  "score": 4.105523537318442,
+  "score_art_unaids": 2.5263,
+  "score_mphia": 5.8612,
+  "score_plhiv": 0.29,
+  "score_prevalence": 7.7446,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.008702,
+     "art_uptake": 1.263565
+    },
+    "score": 3.732954240363756,
+    "parts": {
+     "art_unaids": 2.2421,
+     "mphia": 5.5976,
+     "plhiv": 0.2859,
+     "prevalence": 6.8062
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9997180060644759,
+     "mphia": 0.9991155778518945,
+     "plhiv": 0.9981561552665816,
+     "prevalence": 0.9988067573076247
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.008664339756999317,
+     0.23393717343898146
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 1.013081,
+     "art_uptake": 1.220523
+    },
+    "score": 4.105523537318442,
+    "parts": {
+     "art_unaids": 2.5263,
+     "mphia": 5.8612,
+     "plhiv": 0.29,
+     "prevalence": 7.7446
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9998552257034987,
+     "mphia": 0.9973042018309137,
+     "plhiv": 0.9996092093482679,
+     "prevalence": 0.9987180244369593
+    },
+    "runs": 27
+   }
+  ]
+ },
+ {
+  "name": "D=optima,S=optima,T=optima,H=emod,C=emod",
+  "key": "{\"emod\": 50, \"optima\": null}",
+  "pairs": [
+   2
+  ],
+  "beta": 1.013081,
+  "art_uptake": 1.209994,
+  "score": 3.9979753575557355,
+  "score_art_unaids": 2.4581,
+  "score_mphia": 5.7904,
+  "score_plhiv": 0.3099,
+  "score_prevalence": 7.4335,
+  "edge": false,
+  "stages": 2,
+  "runs": 54,
+  "seeds": 3,
+  "stop": 2022,
+  "history": [
+   {
+    "stage": 1,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "half": 0.6931471805599453,
+    "knobs": {
+     "beta": 1.01748,
+     "art_uptake": 1.274561
+    },
+    "score": 3.8209020470375803,
+    "parts": {
+     "art_unaids": 2.3944,
+     "mphia": 5.669,
+     "plhiv": 0.306,
+     "prevalence": 6.9142
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.999373627801508,
+     "mphia": 0.997303136608554,
+     "plhiv": 0.9987769922645391,
+     "prevalence": 0.9992856686306147
+    },
+    "runs": 27
+   },
+   {
+    "stage": 2,
+    "centre": [
+     0.017328679513998635,
+     0.24260151319598078
+    ],
+    "half": 0.34657359027997264,
+    "knobs": {
+     "beta": 1.013081,
+     "art_uptake": 1.209994
+    },
+    "score": 3.9979753575557355,
+    "parts": {
+     "art_unaids": 2.4581,
+     "mphia": 5.7904,
+     "plhiv": 0.3099,
+     "prevalence": 7.4335
+    },
+    "edge": false,
+    "r2": {
+     "art_unaids": 0.9998670719848628,
+     "mphia": 0.9981674875154176,
+     "plhiv": 0.9993042601537703,
+     "prevalence": 0.9985912241905954
+    },
+    "runs": 27
+   }
+  ]
+ }
+]

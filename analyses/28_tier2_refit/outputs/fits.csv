@@ -6,6 +6,6 @@ emod_optC,"D=emod,RN=emod,V=emod,C=optima","{""emod"": 0, ""optima"": null}",[0]
 emod_optC,"D=emod,RN=emod,V=emod,C=optima","{""emod"": 25, ""optima"": null}",[1],0.893475,1.82608,5.18939874754955,2.9166,15.4994,0.2945,2.0471,False,2,54,3,2022
 emod_optC,"D=emod,RN=emod,V=emod,C=optima","{""emod"": 50, ""optima"": null}",[2],0.90125,1.638641,5.582506070943776,3.3342,16.7994,0.3566,1.8399,False,4,108,3,2022
 optima,"D=optima,S=optima,T=optima,H=optima,C=optima","{""optima"": null}","[0, 1, 2]",0.965936,1.733575,2.1430632428564453,1.492,0.9028,0.0797,6.0978,False,2,54,3,2022
-optima_emodC,"D=optima,S=optima,T=optima,H=optima,C=emod","{""emod"": 0, ""optima"": null}",[0],0.978572,1.133866,3.134335259112569,1.0531,4.6901,0.1006,6.6935,False,2,54,3,2022
-optima_emodC,"D=optima,S=optima,T=optima,H=optima,C=emod","{""emod"": 25, ""optima"": null}",[1],0.987088,1.158694,3.284314873391335,1.5641,4.8308,0.1076,6.6348,False,2,54,3,2022
-optima_emodC,"D=optima,S=optima,T=optima,H=optima,C=emod","{""emod"": 50, ""optima"": null}",[2],0.965936,1.153686,3.2581179049503413,1.4254,4.6549,0.101,6.8511,False,2,54,3,2022
+optima_emodC,"D=optima,S=optima,T=optima,H=optima,C=emod","{""emod"": 0, ""optima"": null}",[0],0.982821,1.104773,2.977929191765245,0.9641,4.6764,0.0482,6.2229,False,2,54,3,2022
+optima_emodC,"D=optima,S=optima,T=optima,H=optima,C=emod","{""emod"": 25, ""optima"": null}",[1],0.978572,1.119225,3.0602748546689122,1.3377,4.7406,0.039,6.1239,False,2,54,3,2022
+optima_emodC,"D=optima,S=optima,T=optima,H=optima,C=emod","{""emod"": 50, ""optima"": null}",[2],0.982821,1.114387,3.1651974496678585,1.2793,4.8073,0.0493,6.5249,False,2,54,3,2022
