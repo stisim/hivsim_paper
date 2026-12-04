@@ -36,13 +36,13 @@ import pandas as pd
 COLUMNS = ['pathway', 'parameter', 'sex', 'form', 'value', 'default', 'source']
 
 # The rates into ART that `uptake` multiplies (docs/swap_design.md §3, tier 2): testing and linkage to ART in a flow
-# cascade (EMOD's: HCT uptake and testing, presentation with symptoms, linkage once staged); testing only in a cascade
-# whose number on ART is a target (Optima's), which then meets that number by construction. A probability p becomes
-# 1 - (1 - p)^k (its hazard times k), an interval is divided by k, and a rate multiplied by k. ANC and infant testing,
-# losses and pre-ART are left as they are
+# cascade (EMOD's: HCT uptake and testing, ANC testing, presentation with symptoms, linkage once staged); testing only
+# in a cascade whose number on ART is a target (Optima's), which then meets that number by construction. A probability
+# p becomes 1 - (1 - p)^k (its hazard times k), an interval is divided by k, and a rate multiplied by k. Infant
+# testing, losses and pre-ART are left as they are
 UPTAKE = {('hct', 'p_debut'): 'p', ('hct', 'p_uptake'): 'p', ('hct', 'uptake_interval'): 'interval', ('hct', 'test_interval'): 'interval',
           ('hct', 'p_immediate_art'): 'p', ('symptomatic', 'p_present'): 'p', ('symptomatic', 'p_present_again'): 'p',
-          ('staging', 'p_link_art'): 'p', ('rate', 'hivtest'): 'rate', ('rate', 'aidstest'): 'rate'}
+          ('staging', 'p_link_art'): 'p', ('anc', 'p_test'): 'p', ('rate', 'hivtest'): 'rate', ('rate', 'aidstest'): 'rate'}
 
 
 def scaled(fn, kind, k):

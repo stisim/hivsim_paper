@@ -10,7 +10,8 @@ agents.py), with the same rates: Optima's probability per step of 0.2 years divi
   the counts at the start of the step, departures, and arrivals that are copies of residents of the population, of
   the same kind: without HIV, with HIV not on ART); Optima's births with mother-to-child transmission and PMTCT
   (optima_prime.Births: Optima's births have no mothers, so these read the mothers' places in care by population
-  through the host); then ageing and risk transfers, in the declared order.
+  through the host); then ageing and risk transfers, in the declared order. With `pregnancy` (on when the cascade
+  isn't Optima's, so another model's cascade has pregnancies to act on), also a pregnancy record per woman (below).
 - `OptimaT`: Optima's force of infection by population pair (optima_prime.Transmission), from the counts at the start
   of the step: each source is the infected agents of a population in one place in care and CD4 band, with the sum of
   their `infectiousness()` (H's, per act, over Optima's per-act base) times Optima's `effdx` factor (T's, once for the
@@ -96,17 +97,35 @@ class OptimaDR(ss.Demographics):
 
     Args:
         host (class): the CascadeHost of H's model (who has HIV, who is on ART, and the mothers' places in care)
+        pregnancy (bool): a pregnancy record per woman, for another model's cascade (ANC testing, eligibility in
+            pregnancy, PMTCT, infant testing). Optima has no pregnancies, only births per woman by population and year,
+            so a woman not pregnant conceives at a hazard r/(1 − r·GESTATION) (r her population's births per woman per
+            year; pregnancies a year then match Optima's births a year), from her own random stream, and is pregnant
+            for GESTATION. Births stay Optima's (aggregate, no mothers), except for PMTCT: instead of Optima's numpmtct
+            share × its PMTCT efficacy, the mean efficacy of the cascade's PMTCT (`start_pmtct`) among pregnant women
+            who are diagnosed and not on ART; mothers on ART keep Optima's MTCT. Infected births to diagnosed mothers
+            aren't diagnosed here (Optima's birth_dx is its cascade's); `six_weeks_old` gives each step's births six
+            weeks on. Off (the default), nothing of this runs, and Optima′ is as before
     """
-    def __init__(self, host, name='optima_dr', seed_offset=2401, **kwargs):
+    GESTATION = 280/365 # Years
+    TWELVE_WEEKS = 12*7/365
+    SIX_WEEKS = 6*7/365
+
+    def __init__(self, host, pregnancy=False, name='optima_dr', seed_offset=2401, **kwargs):
         super().__init__(name=name, **kwargs)
-        self.host_class, self.seed_offset = host, seed_offset
-        self.debuts = self.born = ss.uids()
+        self.host_class, self.seed_offset, self.pregnancy = host, seed_offset, pregnancy
+        self.debuts = self.born = self.twelve_weeks = self.six_weeks = ss.uids()
+        self.born_by_ti = {}
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
         self.optima_pop = sim.people.add_state(ss.IntArr('optima_pop', default=-1))
         self.rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
+        if self.pregnancy:
+            for name in ('conceived', 'preg_until', 'pmtct_eff', 'pmtct_until'): # Years (pmtct_eff: efficacy)
+                setattr(self, name, sim.people.add_state(ss.FloatArr(name, default=np.nan)))
+            self.preg_rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset + 1)
         r = ref()
         sp = r.simpars
         pl.check(r)
@@ -217,8 +236,11 @@ class OptimaDR(ss.Demographics):
         ppl.request_death(au[die], cause=self)
         ppl.request_removal(au[go & ~die])
 
+        if self.pregnancy:
+            self.step_pregnancy(au, pop, year, dt)
+
         # Births, with mother-to-child transmission (optima_prime.Births), from the start of the step
-        amounts = self.births(pop, cls, dx, year, scale)
+        amounts = self.births(pop, cls, dx, year, scale, au)
         kids = []
         for amount in amounts:
             n = self.rng.poisson(np.maximum(amount, 0)*dt/scale)
@@ -228,9 +250,12 @@ class OptimaDR(ss.Demographics):
         infected = ss.uids(np.concatenate(kids[1:]))
         if len(infected):
             dis.infect(infected, source=-1, route='birth')
-            if len(kids[2]):
+            if len(kids[2]) and not self.pregnancy:
                 self.host.test(kids[2]) # Infected at birth to a diagnosed mother: diagnosed (Optima's birth_dx)
         self.born = ss.uids(np.concatenate(kids))
+        if self.pregnancy: # Births six weeks on (by step: newborns' ages are drawn within the 0-5 band)
+            self.born_by_ti[ti] = self.born
+            self.six_weeks = self.born_by_ti.pop(ti - int(round(self.SIX_WEEKS/dt)), ss.uids())
 
         # Arrivals (population forcing): copies of residents at the start of the step, of the population and class
         for c in (0, 1):
@@ -273,7 +298,32 @@ class OptimaDR(ss.Demographics):
         leave = -np.log1p(np.maximum(np.minimum(delta, 0)/np.maximum(y0, 1e-9), -1 + 1e-9))/dt
         return arrive, leave
 
-    def births(self, pop, cls, dx, year, scale):
+    def step_pregnancy(self, au, pop, year, dt):
+        """ Deliveries, then conceptions among women not pregnant (from the start of the step), and who reaches 12 weeks this step """
+        preg_until = self.preg_until.raw[au]
+        done = au[preg_until <= year]
+        self.preg_until[done] = np.nan
+        self.conceived[done] = np.nan
+        r = at(self.rates, year, self.tvec).sum(axis=1)[pop]
+        open_ = np.isnan(preg_until) | (preg_until <= year)
+        h = r/np.maximum(1 - r*self.GESTATION, 1e-9)
+        new = au[open_ & (r > 0) & (self.preg_rng.random(len(au)) < -np.expm1(-h*dt))]
+        self.conceived[new] = year
+        self.preg_until[new] = year + self.GESTATION
+        c = self.conceived.raw[au]
+        self.twelve_weeks = au[(c + self.TWELVE_WEEKS > year - 1e-9) & (c + self.TWELVE_WEEKS <= year + dt - 1e-9)]
+        return
+
+    def pmtct_share(self, au, cls, dx, year):
+        """ Mean PMTCT efficacy among pregnant women who are diagnosed and not on ART (0 if none are) """
+        preg = self.preg_until.raw[au] > year
+        who = au[preg & dx & (cls == 1)]
+        if not len(who):
+            return 0.0
+        e = np.where(self.pmtct_until.raw[who] > year, self.pmtct_eff.raw[who], 0.0)
+        return float(np.nan_to_num(e).mean())
+
+    def births(self, pop, cls, dx, year, scale, au=None):
         """ Births per year into each population (optima_prime.Births, projects before 2.12.0): without HIV, with HIV to undiagnosed mothers, and with HIV to diagnosed mothers; from each agent's population, class and diagnosis at the start of the step """
         total = np.bincount(pop, minlength=NP)*scale
         undx = np.bincount(pop[(cls == 1) & ~dx], minlength=NP)*scale
@@ -286,7 +336,11 @@ class OptimaDR(ss.Demographics):
         effmtct, pmtcteff = at(self.effmtct, year, self.tvec), at(self.pmtcteff, year, self.tvec)
         births = rates.T @ total
         mtctundx = rates.T @ undx*effmtct
-        mtctdx = rates.T @ alldx*(proppmtct*pmtcteff + (1 - proppmtct)*effmtct) + rates.T @ alltx*pmtcteff # Mothers on ART count as both on treatment and eligible for PMTCT, as in Optima
+        if self.pregnancy: # The cascade's PMTCT per mother (see the class docstring), in place of numpmtct's share × Optima's PMTCT
+            dxterm = effmtct*(1 - self.pmtct_share(au, cls, dx, year))
+        else:
+            dxterm = proppmtct*pmtcteff + (1 - proppmtct)*effmtct
+        mtctdx = rates.T @ alldx*dxterm + rates.T @ alltx*pmtcteff # Mothers on ART count as both on treatment and eligible for PMTCT, as in Optima
         return births - mtctundx - mtctdx, mtctundx, mtctdx
 
     def hiv_survival(self, uids):
@@ -302,7 +356,8 @@ class OptimaDR(ss.Demographics):
         self.set_people(new)
         return new
 
-    SKIP = {'uid', 'slot', 'parent', 'alive', 'ti_dead', 'ti_removed', 'scale', 'cause_of_death', 'age', 'female', 'optima_pop'}
+    SKIP = {'uid', 'slot', 'parent', 'alive', 'ti_dead', 'ti_removed', 'scale', 'cause_of_death', 'age', 'female', 'optima_pop',
+            'conceived', 'preg_until', 'pmtct_eff', 'pmtct_until'} # Arrivals aren't pregnant
 
     def clone(self, new, donors):
         """ New agents as copies of others: every array of the people and modules but Starsim's own and the population's """
@@ -752,8 +807,15 @@ class ModulesHost(CascadeHost):
     def female(self, uids):
         return self.ppl.female.raw[uids]
 
+    @property
+    def d(self):
+        d = modules(self.sim)[0]
+        return d if d is not None and getattr(d, 'pregnancy', False) else None
+
     def pregnant(self, uids):
-        return np.zeros(len(uids), bool)
+        if self.d is None:
+            return np.zeros(len(uids), bool)
+        return self.d.preg_until.raw[uids] > self.d.year()
 
     def post_debut(self, uids):
         return self.ppl.age.raw[uids] >= 15
@@ -773,10 +835,10 @@ class ModulesHost(CascadeHost):
         return self.dis.newly_symptomatic
 
     def twelve_weeks_pregnant(self):
-        return ss.uids()
+        return self.d.twelve_weeks if self.d is not None else ss.uids()
 
     def six_weeks_old(self):
-        return ss.uids()
+        return self.d.six_weeks if self.d is not None else ss.uids()
 
     # HIV
     def infected(self, uids):
@@ -811,8 +873,13 @@ class ModulesHost(CascadeHost):
         self.dis.stop_art(uids)
 
     def start_pmtct(self, uids, efficacy, days):
-        if len(uids):
-            raise NotImplementedError('Optima′ has no PMTCT per mother (its births have no mothers)')
+        """ PMTCT per woman, read by D's births (OptimaDR with `pregnancy`) """
+        if not len(uids):
+            return
+        if self.d is None:
+            raise NotImplementedError('Optima′ has no PMTCT per mother without its pregnancy record (OptimaDR(pregnancy=True))')
+        self.d.pmtct_eff[uids] = efficacy
+        self.d.pmtct_until[uids] = self.d.year() + days/365
 
     def circumcise(self, uids):
         uids = ss.uids(uids)

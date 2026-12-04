@@ -92,10 +92,16 @@ def host_of(ctx, slot='H'):
 
 
 def make_D(params, ctx):
-    """ Optima's demography and populations (D and R) """
+    """ Optima's demography and populations (D and R), with a pregnancy record when C is another model's """
     import modules as om
     total = om.ref().raw['people'][:, :, 0].sum()
-    return dict(n_agents=getattr(ctx, 'n_agents', N_AGENTS), start=START, dt=DT, total_pop=total, demographics=[om.OptimaDR(host_of(ctx))])
+    return dict(n_agents=getattr(ctx, 'n_agents', N_AGENTS), start=START, dt=DT, total_pop=total, demographics=[om.OptimaDR(host_of(ctx), pregnancy=foreign_c(ctx))])
+
+
+def foreign_c(ctx):
+    """ Whether the hybrid's C is another model's (then Optima's D keeps a pregnancy record for it: OptimaDR's `pregnancy`) """
+    choice = getattr(ctx, 'choice', None) or {}
+    return 'C' in choice and Path(ctx.models[choice['C']].make_C.__code__.co_filename).resolve().parent != HERE
 
 
 def make_R(params, ctx):

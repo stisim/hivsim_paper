@@ -131,3 +131,30 @@ def test_runner_endpoint():
     b = oc.make_sim(seed=cell['seed'], stop=1993).run()
     assert swaps.differences(a, b) == []
     assert len(a.analyzers.outputs.df) > 0
+
+
+def test_pregnancy_for_emod_cascade():
+    """ EMOD's C on Optima′'s modules: Optima's D keeps a pregnancy record (off with Optima's own C), with pregnancies a
+    year near Optima's births a year, and EMOD's ANC testing giving PMTCT per woman (catches a host that drops the
+    pregnancy events, which left EMOD's ANC and PMTCT out of this hybrid) """
+    import starsim as ss
+    from common import swaps
+    cfg = dict(stop=2003, pairs=dict(emod=[0], optima=[None]), models=dict(emod='models/emod/v4/components.py', optima='models/optima/v4/components.py'))
+    cell = swaps.cells(cfg)[0]
+    opt = dict(D='optima', S='optima', T='optima', H='optima')
+    assert not swaps.build(dict(opt, C='optima'), cell, cfg).init().demographics.optima_dr.pregnancy
+    sim = swaps.build(dict(opt, C='emod'), cell, cfg)
+    counts = dict(twelve=0, born=0, pmtct=0)
+
+    class Count(ss.Analyzer):
+        def step(self):
+            d = self.sim.demographics.optima_dr
+            if d.year() >= 1992: # After the first gestation
+                counts['twelve'] += len(d.twelve_weeks)
+                counts['born'] += len(d.born)
+            counts['pmtct'] = max(counts['pmtct'], int((d.pmtct_until.raw[self.sim.people.auids] > d.year()).sum()))
+
+    sim.pars.analyzers = list(sim.pars.analyzers) + [Count()]
+    sim.run()
+    assert abs(counts['twelve']/counts['born'] - 1) < 0.05, counts
+    assert counts['pmtct'] > 0, counts

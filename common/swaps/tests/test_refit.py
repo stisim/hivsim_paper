@@ -25,7 +25,7 @@ TOY = dict(models=dict(a='common/swaps/tests/toy_a.py', b='common/swaps/tests/to
 
 def test_uptake_scales_rates_into_art():
     """ Params(uptake=k): probabilities into ART by their hazard, intervals divided, Optima's testing rates multiplied;
-    nothing else moves (catches a row scaled the wrong way, or a loss or an ANC row scaled) """
+    ANC testing scaled too (decided 3 Dec); nothing else moves (catches a row scaled the wrong way, or a loss or infant testing scaled) """
     E = Params(TABLES / 'malawi_emod_set000_params.csv')
     E2 = E.with_uptake(2)
     assert E.with_uptake(1) is E
@@ -33,7 +33,8 @@ def test_uptake_scales_rates_into_art():
         assert np.isclose(E2.p('hct', 'p_uptake', y), 1 - (1 - E.p('hct', 'p_uptake', y))**2)
         assert np.isclose(E2.p('staging', 'p_link_art', y, 'f'), 1 - (1 - E.p('staging', 'p_link_art', y, 'f'))**2)
         assert E2.p('staging', 'p_lost', y) == E.p('staging', 'p_lost', y)
-        assert E2.p('anc', 'p_test', y) == E.p('anc', 'p_test', y)
+        assert np.isclose(E2.p('anc', 'p_test', y), 1 - (1 - E.p('anc', 'p_test', y))**2)
+        assert E2.p('infant', 'p_test', y) == E.p('infant', 'p_test', y)
     assert np.allclose(E2.delay('hct', 'test_interval')[1], np.array(E.delay('hct', 'test_interval')[1])/2)
     assert E2.delay('art', 'dropout_delay') == E.delay('art', 'dropout_delay')
     O = Params(TABLES / 'malawi_optima_params.csv')
