@@ -1,0 +1,93 @@
+"""
+EMOD′'s H (`hiv.EmodH`) on Optima′'s modules (D with R, T, S and C from models/optima/v4/modules.py): the H step from
+EMOD into Optima′ (analysis 27). components.make_H gives `EmodHOnOptima` and components.host_for() gives
+`EmodHOnOptimaHost` when EMOD′'s H is on Optima's D.
+
+- `EmodHOnOptima`: EmodH with each one's age from the people's `age` (Optima's D gives each agent an age fixed
+  within its population's band) instead of EMOD's `emod_age`; nothing else changes. Its random stream is its own
+  (D15), its step EMOD's in days (`dt_days`, 7.3 days at Optima′'s step of 0.02 years).
+- `EmodHOnOptimaHost`: Optima′'s host (`modules.ModulesHost`: Optima's populations, events, and the cascade's order,
+  which doesn't see those dying in the step, D16) with the HIV side of EMOD′'s (`cascade_host.EmodHost`): tests
+  record a diagnosis in EmodH; ART starts and stops are EmodH's `go_on_art()` (with EMOD's ART mortality tables by
+  arm and sex) and `go_off_art()`; CD4 and WHO stage are EmodH's. EmodH keeps no place in care, so `care_place()` is
+  None: Optima's table cascade keeps care and lost in its own record (as on EmodHost), and Optima's T reads the
+  diagnosed, on ART and arm from `cascade_stage()`. Linkage and loss by Optima's S (its state in 1990) go into that
+  record (`people.cx_place`) where the table cascade has one. CD4 bands come from EmodH's CD4 count (no acute
+  band), as on EmodHost. `switch_arm` changes nothing, as on EmodHost (analysis 23's provisional decision 5, D14).
+  `rate_scale()` is D's background survival only (EmodH has no `hiv_survival()`, so 1 for H's part).
+"""
+import numpy as np
+import starsim as ss
+from hiv import EmodH
+from cascade_host import art_tables
+from common.cascade.interface import CascadeHost
+from common.cascade.pathways import CARE, LOST
+from modules import ModulesHost, bg_survival
+
+
+class EmodHOnOptima(EmodH):
+    """ EmodH on Optima's people: ages from `people.age` """
+    def age_years(self, uids):
+        return self.sim.people.age.raw[uids]
+
+
+class EmodHOnOptimaHost(ModulesHost):
+    """ ModulesHost with EmodH as the HIV: see the module docstring """
+    def __init__(self, sim):
+        super().__init__(sim)
+        self.hiv = self.dis
+        self.tables = art_tables(self.dis.inp.events)
+        self.ppl.add_state(ss.IntArr('arm', default=0)) # The arm of the last ART start, as EmodHost (idempotent)
+        return
+
+    # HIV
+    def test(self, uids):
+        h = self.dis
+        pos = h.infected.raw[uids].copy()
+        h.ever_tested[uids] = True
+        h.last_test[uids] = self.sim.t.now('year')
+        h.diagnosed[uids[pos]] = True
+        return pos
+
+    def cd4(self, uids):
+        return np.where(self.dis.infected.raw[uids], self.dis.cd4(uids), np.inf)
+
+    def who_stage(self, uids):
+        return np.where(self.dis.infected.raw[uids], self.dis.who_stage(uids), 1.0)
+
+    def start_art(self, uids, arm):
+        uids = ss.uids(uids)
+        for sex, mask in (('f', self.ppl.female.raw[uids]), ('m', ~self.ppl.female.raw[uids])):
+            t = self.tables[(arm, sex)]
+            self.dis.go_on_art(uids[mask], t, t['ART_Multiplier_On_Transmission_Prob_Per_Act'], t['Days_To_Achieve_Viral_Suppression'])
+        self.ppl.arm[uids] = 1 if arm == 'suppressive' else 2
+
+    def stop_art(self, uids):
+        self.dis.go_off_art(ss.uids(uids))
+
+    # Places in care: the table cascade's record
+    def care_place(self, uids):
+        return None
+
+    def cd4_band(self, uids):
+        return CascadeHost.cd4_band(self, uids)
+
+    def rate_scale(self, uids):
+        return bg_survival(self.sim, uids)
+
+    def record(self, uids, place):
+        if 'cx_place' in self.ppl.states:
+            self.ppl.cx_place[ss.uids(uids)] = place
+
+    def link_to_care(self, uids):
+        self.record(uids, CARE)
+
+    def lose_from_care(self, uids):
+        self.record(uids, LOST)
+
+    def switch_arm(self, uids, arm):
+        return
+
+    # Measurement
+    def cascade_stage(self, uids):
+        return dict(diagnosed=self.dis.diagnosed.raw[uids], on_art=self.dis.on_art(uids), suppressive=self.ppl.arm.raw[uids] == 1)
