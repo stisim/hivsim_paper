@@ -33,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 TABLE = REPO / 'common' / 'cascade' / 'tables' / 'malawi_optima_params.csv'
 PMTCT = True # Optima's PMTCT number per person on the host's pregnant women
+PREGNANCY = None # Optima's D's pregnancy record (OptimaDR's `pregnancy`): None, when C is another model's (decided 3 Dec, A-i); True, always (A-ii: Optima's own C then gives PMTCT per woman too)
 N_AGENTS = 100_000 # Agents in 1990 (about 1% of Malawi), as analyses 20-24
 DT = 0.02 # Years, as Optima′ as agents (agents.make_sim)
 START = 1990
@@ -95,7 +96,7 @@ def make_D(params, ctx):
     """ Optima's demography and populations (D and R), with a pregnancy record when C is another model's """
     import modules as om
     total = om.ref().raw['people'][:, :, 0].sum()
-    return dict(n_agents=getattr(ctx, 'n_agents', N_AGENTS), start=START, dt=DT, total_pop=total, demographics=[om.OptimaDR(host_of(ctx), pregnancy=foreign_c(ctx))])
+    return dict(n_agents=getattr(ctx, 'n_agents', N_AGENTS), start=START, dt=DT, total_pop=total, demographics=[om.OptimaDR(host_of(ctx), pregnancy=foreign_c(ctx) if PREGNANCY is None else PREGNANCY, infant_dx=not foreign_c(ctx))])
 
 
 def foreign_c(ctx):
