@@ -106,14 +106,16 @@ class OptimaDR(ss.Demographics):
             who are diagnosed and not on ART; mothers on ART keep Optima's MTCT. Infected births to diagnosed mothers
             aren't diagnosed here (Optima's birth_dx is its cascade's); `six_weeks_old` gives each step's births six
             weeks on. Off (the default), nothing of this runs, and Optima′ is as before
+        infant_dx (bool): diagnose infected births to diagnosed mothers (Optima's birth_dx); default: without `pregnancy`
     """
     GESTATION = 280/365 # Years
     TWELVE_WEEKS = 12*7/365
     SIX_WEEKS = 6*7/365
 
-    def __init__(self, host, pregnancy=False, name='optima_dr', seed_offset=2401, **kwargs):
+    def __init__(self, host, pregnancy=False, infant_dx=None, name='optima_dr', seed_offset=2401, **kwargs):
         super().__init__(name=name, **kwargs)
         self.host_class, self.seed_offset, self.pregnancy = host, seed_offset, pregnancy
+        self.infant_dx = not pregnancy if infant_dx is None else infant_dx
         self.debuts = self.born = self.twelve_weeks = self.six_weeks = ss.uids()
         self.born_by_ti = {}
         return
@@ -250,7 +252,7 @@ class OptimaDR(ss.Demographics):
         infected = ss.uids(np.concatenate(kids[1:]))
         if len(infected):
             dis.infect(infected, source=-1, route='birth')
-            if len(kids[2]) and not self.pregnancy:
+            if len(kids[2]) and self.infant_dx:
                 self.host.test(kids[2]) # Infected at birth to a diagnosed mother: diagnosed (Optima's birth_dx)
         self.born = ss.uids(np.concatenate(kids))
         if self.pregnancy: # Births six weeks on (by step: newborns' ages are drawn within the 0-5 band)
