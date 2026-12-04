@@ -1,0 +1,237 @@
+Fitted knobs (refit: emulated score at the fit)
+         hybrid      pairs   beta  art_uptake  score  score_art_unaids  score_mphia  score_plhiv  score_prevalence   edge  stages  runs  seeds  stop
+0          emod        [0]  0.882       1.095  1.908             0.979        4.334        0.341             1.976  False       2    54      3  2022
+1          emod        [1]  0.979       1.100  2.098             1.215        4.737        0.330             2.108  False       2    54      3  2022
+2          emod        [2]  0.979       1.105  2.027             1.237        4.584        0.277             2.011  False       2    54      3  2022
+3     emod_optC        [0]  0.791       1.940  4.615             2.091       13.851        0.193             2.324  False       4   108      3  2022
+4     emod_optC        [1]  0.893       1.826  5.189             2.917       15.499        0.294             2.047  False       2    54      3  2022
+5     emod_optC        [2]  0.901       1.639  5.583             3.334       16.799        0.357             1.840  False       4   108      3  2022
+6        optima  [0, 1, 2]  0.966       1.734  2.143             1.492        0.903        0.080             6.098  False       2    54      3  2022
+7  optima_emodC        [0]  0.979       1.134  3.134             1.053        4.690        0.101             6.694  False       2    54      3  2022
+8  optima_emodC        [1]  0.987       1.159  3.284             1.564        4.831        0.108             6.635  False       2    54      3  2022
+9  optima_emodC        [2]  0.966       1.154  3.258             1.425        4.655        0.101             6.851  False       2    54      3  2022
+
+Fit quality (16-seed means at the knobs)
+             arm        hybrid  pair   beta  art_uptake  seeds  score  score_art_unaids  score_mphia  score_plhiv  score_prevalence  art_unaids_within_10pts  mphia_within_ci  plhiv_within_1_5
+0   uncalibrated          emod     0  1.000       1.000     16  2.234             0.409        5.987        0.539             2.001                     True                2              True
+1   uncalibrated          emod     1  1.000       1.000     16  2.389             0.488        6.592        0.177             2.300                     True                2              True
+2   uncalibrated          emod     2  1.000       1.000     16  2.357             0.485        6.565        0.251             2.127                     True                2              True
+3   uncalibrated     emod_optC     0  1.000       1.000     16  7.539             2.001       24.514        0.040             3.601                    False                0              True
+4   uncalibrated     emod_optC     1  1.000       1.000     16  7.486             1.425       23.366        0.147             5.004                    False                0              True
+5   uncalibrated     emod_optC     2  1.000       1.000     16  6.977             1.300       22.552        0.095             3.963                    False                0              True
+6   uncalibrated  optima_emodC     0  1.000       1.000     16  3.621             0.662        6.107        0.289             7.427                     True                2              True
+7   uncalibrated  optima_emodC     1  1.000       1.000     16  3.798             0.874        6.531        0.282             7.506                     True                2              True
+8   uncalibrated  optima_emodC     2  1.000       1.000     16  3.778             0.889        6.640        0.274             7.312                     True                2              True
+9   uncalibrated        optima     0  1.000       1.000     16  2.835             0.758        3.629        0.075             6.878                     True                2              True
+10  uncalibrated        optima     1  1.000       1.000     16  2.884             0.760        3.776        0.085             6.916                     True                2              True
+11  uncalibrated        optima     2  1.000       1.000     16  2.952             0.772        3.884        0.089             7.061                     True                2              True
+12   compensated          emod     0  0.882       1.095     16  2.385             0.987        4.185        1.294             3.075                     True                2              True
+13   compensated          emod     1  0.979       1.100     16  2.052             1.144        4.615        0.398             2.052                     True                2              True
+14   compensated          emod     2  0.979       1.105     16  2.042             1.187        4.493        0.438             2.049                     True                2              True
+15   compensated     emod_optC     0  0.791       1.940     16  6.085             6.024       13.771        1.126             3.420                    False                2              True
+16   compensated     emod_optC     1  0.893       1.826     16  5.237             3.326       14.868        0.567             2.188                    False                2              True
+17   compensated     emod_optC     2  0.901       1.639     16  5.335             3.019       15.780        0.508             2.033                    False                2              True
+18   compensated  optima_emodC     0  0.979       1.134     16  3.088             1.002        4.697        0.113             6.539                     True                2              True
+19   compensated  optima_emodC     1  0.987       1.159     16  3.240             1.467        4.708        0.129             6.657                     True                2              True
+20   compensated  optima_emodC     2  0.966       1.154     16  3.133             1.382        4.525        0.099             6.527                     True                2              True
+21   compensated        optima     0  0.966       1.734     16  2.095             1.554        0.544        0.102             6.179                     True                4              True
+22   compensated        optima     1  0.966       1.734     16  2.050             1.510        0.579        0.101             6.011                     True                4              True
+23   compensated        optima     2  0.966       1.734     16  2.054             1.366        0.540        0.081             6.227                     True                4              True
+
+Levels (means over cells)
+             arm        hybrid  year  new_infections   sexual  undiagnosed  diagnosed_naive  on_art  interrupted      plhiv  art_coverage
+0    compensated          emod  2020         33270.8  31675.0         30.6              3.8    50.1         15.5   846939.6          82.4
+1    compensated          emod  2024         32964.6  31618.8         27.8              2.0    52.8         17.4   880441.7          85.1
+2    compensated     emod_optC  2020         35508.3  33662.5         30.0             21.0    44.7          4.3   879756.2          81.7
+3    compensated     emod_optC  2024         36997.9  35287.5         30.4             18.7    47.4          3.6   931700.0          83.3
+4    compensated        optima  2020         21911.4  18491.4         26.1             48.4    16.5          8.9   998997.6          85.6
+5    compensated        optima  2024         17742.2  14727.5         26.8             40.0    23.3          9.9  1015318.9          89.9
+6    compensated  optima_emodC  2020         41066.6  23185.3         24.0              8.7    33.4         33.8  1137982.0          79.5
+7    compensated  optima_emodC  2024         38065.8  21669.0         21.5              4.8    35.0         38.7  1214274.6          81.4
+8   uncalibrated          emod  2020         38570.8  36870.8         35.7              4.6    45.5         14.2   914531.2          79.9
+9   uncalibrated          emod  2024         37872.9  36218.8         31.1              3.0    49.3         16.6   959297.9          83.3
+10  uncalibrated     emod_optC  2020         54335.4  50485.4         38.4             22.4    35.9          3.3  1124193.8          73.5
+11  uncalibrated     emod_optC  2024         57929.2  54135.4         39.8             20.4    37.0          2.8  1211356.2          75.4
+12  uncalibrated        optima  2020         35297.6  30267.8         41.0             41.6    12.0          5.4  1128876.4          78.4
+13  uncalibrated        optima  2024         30325.5  26184.0         38.9             38.6    16.3          6.3  1173128.6          83.8
+14  uncalibrated  optima_emodC  2020         48186.9  27986.5         29.1             13.1    30.4         27.4  1233421.8          77.1
+15  uncalibrated  optima_emodC  2024         44597.9  26088.6         24.6              7.2    33.5         34.8  1326107.2          79.8
+
+Paired deltas
+                comparison  year           arm         quantity      delta         lo         hi  cells
+0    Optima's C into EMOD′  2020  uncalibrated   new_infections   15764.58   13462.50   18066.66     48
+1    Optima's C into EMOD′  2020  uncalibrated           sexual   13614.58   11487.48   15741.69     48
+2    Optima's C into EMOD′  2020  uncalibrated      undiagnosed       2.70       1.38       4.02     48
+3    Optima's C into EMOD′  2020  uncalibrated  diagnosed_naive      17.79      16.52      19.05     48
+4    Optima's C into EMOD′  2020  uncalibrated           on_art      -9.60     -11.28      -7.91     48
+5    Optima's C into EMOD′  2020  uncalibrated      interrupted     -10.89     -11.44     -10.34     48
+6    Optima's C into EMOD′  2020  uncalibrated            plhiv  209662.50  191532.36  227792.64     48
+7    Optima's C into EMOD′  2020  uncalibrated     art_coverage      -6.36      -7.50      -5.22     48
+8    Optima's C into EMOD′  2020   compensated   new_infections    2237.50     725.55    3749.45     48
+9    Optima's C into EMOD′  2020   compensated           sexual    1987.50     448.64    3526.36     48
+10   Optima's C into EMOD′  2020   compensated      undiagnosed      -0.61      -1.96       0.73     48
+11   Optima's C into EMOD′  2020   compensated  diagnosed_naive      17.15      16.44      17.85     48
+12   Optima's C into EMOD′  2020   compensated           on_art      -5.36      -6.71      -4.00     48
+13   Optima's C into EMOD′  2020   compensated      interrupted     -11.18     -12.00     -10.36     48
+14   Optima's C into EMOD′  2020   compensated            plhiv   32816.67    4048.73   61584.60     48
+15   Optima's C into EMOD′  2020   compensated     art_coverage      -0.73      -1.05      -0.41     48
+16   Optima's C into EMOD′  2020      absorbed   new_infections  -13527.08  -16083.29  -10970.88     48
+17   Optima's C into EMOD′  2020      absorbed           sexual  -11627.08  -14091.71   -9162.46     48
+18   Optima's C into EMOD′  2020      absorbed      undiagnosed      -3.31      -5.16      -1.46     48
+19   Optima's C into EMOD′  2020      absorbed  diagnosed_naive      -0.64      -2.16       0.88     48
+20   Optima's C into EMOD′  2020      absorbed           on_art       4.24       2.12       6.36     48
+21   Optima's C into EMOD′  2020      absorbed      interrupted      -0.29      -1.31       0.73     48
+22   Optima's C into EMOD′  2020      absorbed            plhiv -176845.83 -212007.84 -141683.83     48
+23   Optima's C into EMOD′  2020      absorbed     art_coverage       5.64       4.45       6.82     48
+24   Optima's C into EMOD′  2024  uncalibrated   new_infections   20056.25   17426.46   22686.04     48
+25   Optima's C into EMOD′  2024  uncalibrated           sexual   17916.67   15508.45   20324.88     48
+26   Optima's C into EMOD′  2024  uncalibrated      undiagnosed       8.75       7.42      10.08     48
+27   Optima's C into EMOD′  2024  uncalibrated  diagnosed_naive      17.43      15.93      18.93     48
+28   Optima's C into EMOD′  2024  uncalibrated           on_art     -12.36     -14.25     -10.46     48
+29   Optima's C into EMOD′  2024  uncalibrated      interrupted     -13.82     -14.59     -13.06     48
+30   Optima's C into EMOD′  2024  uncalibrated            plhiv  252058.33  232124.96  271991.71     48
+31   Optima's C into EMOD′  2024  uncalibrated     art_coverage      -7.90      -9.14      -6.66     48
+32   Optima's C into EMOD′  2024   compensated   new_infections    4033.33    2469.20    5597.46     48
+33   Optima's C into EMOD′  2024   compensated           sexual    3668.75    2213.54    5123.96     48
+34   Optima's C into EMOD′  2024   compensated      undiagnosed       2.54       1.23       3.85     48
+35   Optima's C into EMOD′  2024   compensated  diagnosed_naive      16.68      16.04      17.32     48
+36   Optima's C into EMOD′  2024   compensated           on_art      -5.37      -6.80      -3.93     48
+37   Optima's C into EMOD′  2024   compensated      interrupted     -13.85     -14.65     -13.06     48
+38   Optima's C into EMOD′  2024   compensated            plhiv   51258.33   21839.43   80677.23     48
+39   Optima's C into EMOD′  2024   compensated     art_coverage      -1.74      -2.07      -1.41     48
+40   Optima's C into EMOD′  2024      absorbed   new_infections  -16022.92  -19079.61  -12966.22     48
+41   Optima's C into EMOD′  2024      absorbed           sexual  -14247.92  -17063.33  -11432.51     48
+42   Optima's C into EMOD′  2024      absorbed      undiagnosed      -6.21      -8.00      -4.41     48
+43   Optima's C into EMOD′  2024      absorbed  diagnosed_naive      -0.75      -2.39       0.89     48
+44   Optima's C into EMOD′  2024      absorbed           on_art       6.99       4.52       9.46     48
+45   Optima's C into EMOD′  2024      absorbed      interrupted      -0.03      -0.97       0.90     48
+46   Optima's C into EMOD′  2024      absorbed            plhiv -200800.00 -237317.27 -164282.73     48
+47   Optima's C into EMOD′  2024      absorbed     art_coverage       6.16       4.85       7.47     48
+48   EMOD's C into Optima′  2020  uncalibrated   new_infections   12889.32   11736.33   14042.30     48
+49   EMOD's C into Optima′  2020  uncalibrated           sexual   -2281.37   -3284.52   -1278.21     48
+50   EMOD's C into Optima′  2020  uncalibrated      undiagnosed     -11.89     -13.30     -10.49     48
+51   EMOD's C into Optima′  2020  uncalibrated  diagnosed_naive     -28.47     -30.07     -26.87     48
+52   EMOD's C into Optima′  2020  uncalibrated           on_art      18.41      17.23      19.59     48
+53   EMOD's C into Optima′  2020  uncalibrated      interrupted      21.96      20.92      22.99     48
+54   EMOD's C into Optima′  2020  uncalibrated            plhiv  104545.36   93505.81  115584.90     48
+55   EMOD's C into Optima′  2020  uncalibrated     art_coverage      -1.33      -1.70      -0.96     48
+56   EMOD's C into Optima′  2020   compensated   new_infections   19155.12   18309.88   20000.37     48
+57   EMOD's C into Optima′  2020   compensated           sexual    4693.89    3988.29    5399.49     48
+58   EMOD's C into Optima′  2020   compensated      undiagnosed      -2.10      -3.73      -0.47     48
+59   EMOD's C into Optima′  2020   compensated  diagnosed_naive     -39.69     -41.23     -38.15     48
+60   EMOD's C into Optima′  2020   compensated           on_art      16.88      15.58      18.19     48
+61   EMOD's C into Optima′  2020   compensated      interrupted      24.91      23.54      26.28     48
+62   EMOD's C into Optima′  2020   compensated            plhiv  138984.44  128078.84  149890.03     48
+63   EMOD's C into Optima′  2020   compensated     art_coverage      -6.10      -6.27      -5.92     48
+64   EMOD's C into Optima′  2020      absorbed   new_infections    6265.81    4761.76    7769.85     48
+65   EMOD's C into Optima′  2020      absorbed           sexual    6975.25    5650.14    8300.37     48
+66   EMOD's C into Optima′  2020      absorbed      undiagnosed       9.79       7.70      11.88     48
+67   EMOD's C into Optima′  2020      absorbed  diagnosed_naive     -11.22     -13.07      -9.37     48
+68   EMOD's C into Optima′  2020      absorbed           on_art      -1.53      -2.99      -0.06     48
+69   EMOD's C into Optima′  2020      absorbed      interrupted       2.96       1.34       4.58     48
+70   EMOD's C into Optima′  2020      absorbed            plhiv   34439.08   19170.88   49707.28     48
+71   EMOD's C into Optima′  2020      absorbed     art_coverage      -4.76      -5.17      -4.36     48
+72   EMOD's C into Optima′  2024  uncalibrated   new_infections   14272.44   12904.02   15640.87     48
+73   EMOD's C into Optima′  2024  uncalibrated           sexual     -95.39   -1321.53    1130.75     48
+74   EMOD's C into Optima′  2024  uncalibrated      undiagnosed     -14.32     -15.55     -13.08     48
+75   EMOD's C into Optima′  2024  uncalibrated  diagnosed_naive     -31.34     -32.62     -30.06     48
+76   EMOD's C into Optima′  2024  uncalibrated           on_art      17.20      15.96      18.43     48
+77   EMOD's C into Optima′  2024  uncalibrated      interrupted      28.46      27.41      29.51     48
+78   EMOD's C into Optima′  2024  uncalibrated            plhiv  152978.67  139978.30  165979.03     48
+79   EMOD's C into Optima′  2024  uncalibrated     art_coverage      -4.00      -4.49      -3.52     48
+80   EMOD's C into Optima′  2024   compensated   new_infections   20323.63   19483.87   21163.38     48
+81   EMOD's C into Optima′  2024   compensated           sexual    6941.47    6284.65    7598.30     48
+82   EMOD's C into Optima′  2024   compensated      undiagnosed      -5.32      -6.98      -3.65     48
+83   EMOD's C into Optima′  2024   compensated  diagnosed_naive     -35.12     -36.69     -33.55     48
+84   EMOD's C into Optima′  2024   compensated           on_art      11.65      10.21      13.08     48
+85   EMOD's C into Optima′  2024   compensated      interrupted      28.79      27.33      30.26     48
+86   EMOD's C into Optima′  2024   compensated            plhiv  198955.73  187243.05  210668.40     48
+87   EMOD's C into Optima′  2024   compensated     art_coverage      -8.46      -8.64      -8.28     48
+88   EMOD's C into Optima′  2024      absorbed   new_infections    6051.18    4476.39    7625.98     48
+89   EMOD's C into Optima′  2024      absorbed           sexual    7036.86    5707.45    8366.27     48
+90   EMOD's C into Optima′  2024      absorbed      undiagnosed       9.00       6.60      11.39     48
+91   EMOD's C into Optima′  2024      absorbed  diagnosed_naive      -3.78      -5.92      -1.65     48
+92   EMOD's C into Optima′  2024      absorbed           on_art      -5.55      -7.30      -3.79     48
+93   EMOD's C into Optima′  2024      absorbed      interrupted       0.33      -1.56       2.22     48
+94   EMOD's C into Optima′  2024      absorbed            plhiv   45977.06   29197.29   62756.84     48
+95   EMOD's C into Optima′  2024      absorbed     art_coverage      -4.46      -4.95      -3.97     48
+96    Gap: Optima′ − EMOD′  2020  uncalibrated   new_infections   -3273.26   -5408.52   -1138.01     48
+97    Gap: Optima′ − EMOD′  2020  uncalibrated           sexual   -6603.00   -8609.14   -4596.86     48
+98    Gap: Optima′ − EMOD′  2020  uncalibrated      undiagnosed       5.27       3.93       6.61     48
+99    Gap: Optima′ − EMOD′  2020  uncalibrated  diagnosed_naive      36.97      35.74      38.19     48
+100   Gap: Optima′ − EMOD′  2020  uncalibrated           on_art     -33.50     -34.81     -32.19     48
+101   Gap: Optima′ − EMOD′  2020  uncalibrated      interrupted      -8.73      -9.47      -8.00     48
+102   Gap: Optima′ − EMOD′  2020  uncalibrated            plhiv  214345.18  176132.07  252558.29     48
+103   Gap: Optima′ − EMOD′  2020  uncalibrated     art_coverage      -1.46      -1.83      -1.09     48
+104   Gap: Optima′ − EMOD′  2020   compensated   new_infections  -11359.39  -13010.07   -9708.71     48
+105   Gap: Optima′ − EMOD′  2020   compensated           sexual  -13183.62  -14750.22  -11617.02     48
+106   Gap: Optima′ − EMOD′  2020   compensated      undiagnosed      -4.53      -6.31      -2.76     48
+107   Gap: Optima′ − EMOD′  2020   compensated  diagnosed_naive      44.62      43.34      45.90     48
+108   Gap: Optima′ − EMOD′  2020   compensated           on_art     -33.54     -34.87     -32.22     48
+109   Gap: Optima′ − EMOD′  2020   compensated      interrupted      -6.55      -7.60      -5.49     48
+110   Gap: Optima′ − EMOD′  2020   compensated            plhiv  152058.00  116774.25  187341.75     48
+111   Gap: Optima′ − EMOD′  2020   compensated     art_coverage       3.19       2.97       3.42     48
+112   Gap: Optima′ − EMOD′  2020      absorbed   new_infections   -8086.13   -9834.34   -6337.92     48
+113   Gap: Optima′ − EMOD′  2020      absorbed           sexual   -6580.62   -8259.61   -4901.64     48
+114   Gap: Optima′ − EMOD′  2020      absorbed      undiagnosed      -9.81     -12.18      -7.43     48
+115   Gap: Optima′ − EMOD′  2020      absorbed  diagnosed_naive       7.66       6.30       9.02     48
+116   Gap: Optima′ − EMOD′  2020      absorbed           on_art      -0.04      -1.93       1.85     48
+117   Gap: Optima′ − EMOD′  2020      absorbed      interrupted       2.19       0.89       3.48     48
+118   Gap: Optima′ − EMOD′  2020      absorbed            plhiv  -62287.18  -84306.25  -40268.11     48
+119   Gap: Optima′ − EMOD′  2020      absorbed     art_coverage       4.66       4.22       5.10     48
+120   Gap: Optima′ − EMOD′  2024  uncalibrated   new_infections   -7547.45   -9464.21   -5630.69     48
+121   Gap: Optima′ − EMOD′  2024  uncalibrated           sexual  -10034.72  -11821.90   -8247.53     48
+122   Gap: Optima′ − EMOD′  2024  uncalibrated      undiagnosed       7.79       6.31       9.27     48
+123   Gap: Optima′ − EMOD′  2024  uncalibrated  diagnosed_naive      35.54      34.50      36.58     48
+124   Gap: Optima′ − EMOD′  2024  uncalibrated           on_art     -33.05     -34.32     -31.77     48
+125   Gap: Optima′ − EMOD′  2024  uncalibrated      interrupted     -10.28     -11.19      -9.38     48
+126   Gap: Optima′ − EMOD′  2024  uncalibrated            plhiv  213830.64  173258.76  254402.53     48
+127   Gap: Optima′ − EMOD′  2024  uncalibrated     art_coverage       0.44      -0.06       0.94     48
+128   Gap: Optima′ − EMOD′  2024   compensated   new_infections  -15222.40  -16866.97  -13577.82     48
+129   Gap: Optima′ − EMOD′  2024   compensated           sexual  -16891.22  -18494.74  -15287.71     48
+130   Gap: Optima′ − EMOD′  2024   compensated      undiagnosed      -0.99      -2.64       0.67     48
+131   Gap: Optima′ − EMOD′  2024   compensated  diagnosed_naive      37.96      36.56      39.37     48
+132   Gap: Optima′ − EMOD′  2024   compensated           on_art     -29.46     -30.96     -27.95     48
+133   Gap: Optima′ − EMOD′  2024   compensated      interrupted      -7.52      -8.65      -6.39     48
+134   Gap: Optima′ − EMOD′  2024   compensated            plhiv  134877.22   97993.04  171761.40     48
+135   Gap: Optima′ − EMOD′  2024   compensated     art_coverage       4.80       4.61       5.00     48
+136   Gap: Optima′ − EMOD′  2024      absorbed   new_infections   -7674.95   -9609.60   -5740.30     48
+137   Gap: Optima′ − EMOD′  2024      absorbed           sexual   -6856.51   -8621.26   -5091.76     48
+138   Gap: Optima′ − EMOD′  2024      absorbed      undiagnosed      -8.78     -11.06      -6.49     48
+139   Gap: Optima′ − EMOD′  2024      absorbed  diagnosed_naive       2.42       0.54       4.30     48
+140   Gap: Optima′ − EMOD′  2024      absorbed           on_art       3.59       1.44       5.74     48
+141   Gap: Optima′ − EMOD′  2024      absorbed      interrupted       2.77       1.42       4.11     48
+142   Gap: Optima′ − EMOD′  2024      absorbed            plhiv  -78953.43 -103296.90  -54609.95     48
+143   Gap: Optima′ − EMOD′  2024      absorbed     art_coverage       4.36       3.82       4.91     48
+144          Refit of emod  2020         refit   new_infections   -5300.00   -6592.37   -4007.63     48
+145          Refit of emod  2020         refit           sexual   -5195.83   -6473.19   -3918.47     48
+146          Refit of emod  2020         refit      undiagnosed      -5.11      -6.48      -3.74     48
+147          Refit of emod  2020         refit  diagnosed_naive      -0.79      -1.20      -0.37     48
+148          Refit of emod  2020         refit           on_art       4.60       3.17       6.03     48
+149          Refit of emod  2020         refit      interrupted       1.30       0.36       2.24     48
+150          Refit of emod  2020         refit            plhiv  -67591.67  -87408.78  -47774.56     48
+151          Refit of emod  2020         refit     art_coverage       2.57       2.35       2.78     48
+152          Refit of emod  2024         refit   new_infections   -4908.33   -6460.94   -3355.72     48
+153          Refit of emod  2024         refit           sexual   -4600.00   -6057.95   -3142.05     48
+154          Refit of emod  2024         refit      undiagnosed      -3.27      -4.56      -1.97     48
+155          Refit of emod  2024         refit  diagnosed_naive      -1.02      -1.42      -0.61     48
+156          Refit of emod  2024         refit           on_art       3.45       2.18       4.71     48
+157          Refit of emod  2024         refit      interrupted       0.84      -0.06       1.73     48
+158          Refit of emod  2024         refit            plhiv  -78856.25 -100278.54  -57433.96     48
+159          Refit of emod  2024         refit     art_coverage       1.73       1.51       1.95     48
+160        Refit of optima  2020         refit   new_infections  -13386.13  -14356.14  -12416.12     48
+161        Refit of optima  2020         refit           sexual  -11776.46  -12692.86  -10860.05     48
+162        Refit of optima  2020         refit      undiagnosed     -14.92     -16.51     -13.33     48
+163        Refit of optima  2020         refit  diagnosed_naive       6.87       5.51       8.23     48
+164        Refit of optima  2020         refit           on_art       4.56       3.57       5.56     48
+165        Refit of optima  2020         refit      interrupted       3.49       2.61       4.36     48
+166        Refit of optima  2020         refit            plhiv -129878.85 -138618.01 -121139.68     48
+167        Refit of optima  2020         refit     art_coverage       7.22       6.86       7.59     48
+168        Refit of optima  2024         refit   new_infections  -12583.28  -13652.57  -11514.00     48
+169        Refit of optima  2024         refit           sexual  -11456.51  -12423.35  -10489.67     48
+170        Refit of optima  2024         refit      undiagnosed     -12.04     -13.90     -10.18     48
+171        Refit of optima  2024         refit  diagnosed_naive       1.40      -0.53       3.34     48
+172        Refit of optima  2024         refit           on_art       7.04       5.56       8.52     48
+173        Refit of optima  2024         refit      interrupted       3.60       2.59       4.62     48
+174        Refit of optima  2024         refit            plhiv -157809.68 -167580.80 -148038.55     48
+175        Refit of optima  2024         refit     art_coverage       6.09       5.63       6.55     48
