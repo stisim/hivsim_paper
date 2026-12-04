@@ -158,3 +158,30 @@ def test_pregnancy_for_emod_cascade():
     sim.run()
     assert abs(counts['twelve']/counts['born'] - 1) < 0.05, counts
     assert counts['pmtct'] > 0, counts
+
+
+def test_pmtct_share_per_woman():
+    """ A-ii (components.PREGNANCY = True): Optima's own C draws its PMTCT number per pregnant woman, and D's births read
+    the mean efficacy among those past their 12-week visit, which once numpmtct covers every diagnosed pregnancy (2010
+    on) is near Optima's own share × efficacy, 0.9 (catches averaging over pregnancies before the visit: about 0.6) """
+    import starsim as ss
+    oc = optima_components()
+    oc.PREGNANCY = True
+    try:
+        sim = oc.make_sim(seed=1, stop=2012)
+    finally:
+        oc.PREGNANCY = None
+    got = []
+
+    class Share(ss.Analyzer):
+        def step(self):
+            d = self.sim.demographics.optima_dr
+            if d.year() >= 2010:
+                au = self.sim.people.auids
+                cls, dx = d.places(au)
+                got.append(d.pmtct_share(au, cls, dx, d.year()))
+
+    sim.pars.analyzers = list(sim.pars.analyzers) + [Share()]
+    sim.run()
+    assert sim.demographics.optima_dr.pregnancy
+    assert 0.8 < np.mean(got) <= 0.9, np.mean(got)

@@ -103,7 +103,7 @@ class OptimaDR(ss.Demographics):
             year; pregnancies a year then match Optima's births a year), from her own random stream, and is pregnant
             for GESTATION. Births stay Optima's (aggregate, no mothers), except for PMTCT: instead of Optima's numpmtct
             share × its PMTCT efficacy, the mean efficacy of the cascade's PMTCT (`start_pmtct`) among pregnant women
-            who are diagnosed and not on ART; mothers on ART keep Optima's MTCT. Infected births to diagnosed mothers
+            past 12 weeks who are diagnosed and not on ART; mothers on ART keep Optima's MTCT. Infected births to diagnosed mothers
             aren't diagnosed here (Optima's birth_dx is its cascade's); `six_weeks_old` gives each step's births six
             weeks on. Off (the default), nothing of this runs, and Optima′ is as before
         infant_dx (bool): diagnose infected births to diagnosed mothers (Optima's birth_dx); default: without `pregnancy`
@@ -317,8 +317,9 @@ class OptimaDR(ss.Demographics):
         return
 
     def pmtct_share(self, au, cls, dx, year):
-        """ Mean PMTCT efficacy among pregnant women who are diagnosed and not on ART (0 if none are) """
-        preg = self.preg_until.raw[au] > year
+        """ Mean PMTCT efficacy among pregnant women past their first ANC visit (12 weeks) who are diagnosed and not on
+        ART (0 if none are): the status pregnancies have at delivery (those before the visit can't have PMTCT yet) """
+        preg = (self.preg_until.raw[au] > year) & (self.conceived.raw[au] + self.TWELVE_WEEKS <= year)
         who = au[preg & dx & (cls == 1)]
         if not len(who):
             return 0.0
