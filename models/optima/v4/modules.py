@@ -103,7 +103,8 @@ class OptimaDR(ss.Demographics):
             year; pregnancies a year then match Optima's births a year), from her own random stream, and is pregnant
             for GESTATION. Births stay Optima's (aggregate, no mothers), except for PMTCT: instead of Optima's numpmtct
             share × its PMTCT efficacy, the mean efficacy of the cascade's PMTCT (`start_pmtct`) among pregnant women
-            past 12 weeks who are diagnosed and not on ART; mothers on ART keep Optima's MTCT. Infected births to diagnosed mothers
+            past 12 weeks who are diagnosed and not on ART, for diagnosed mothers not on ART; mothers on ART keep
+            Optima's MTCT at full PMTCT coverage (2 × pmtcteff, its double count), whatever the cascade. Infected births to diagnosed mothers
             aren't diagnosed here (Optima's birth_dx is its cascade's); `six_weeks_old` gives each step's births six
             weeks on. Off (the default), nothing of this runs, and Optima′ is as before
         infant_dx (bool): diagnose infected births to diagnosed mothers (Optima's birth_dx); default: without `pregnancy`
@@ -339,11 +340,10 @@ class OptimaDR(ss.Demographics):
         effmtct, pmtcteff = at(self.effmtct, year, self.tvec), at(self.pmtcteff, year, self.tvec)
         births = rates.T @ total
         mtctundx = rates.T @ undx*effmtct
-        if self.pregnancy: # The cascade's PMTCT per mother (see the class docstring), in place of numpmtct's share × Optima's PMTCT
-            dxterm = effmtct*(1 - self.pmtct_share(au, cls, dx, year))
+        if self.pregnancy: # The cascade's PMTCT per mother for the diagnosed not on ART (see the class docstring); mothers on ART keep Optima's MTCT at full PMTCT coverage (its double count: 2 × pmtcteff)
+            mtctdx = rates.T @ (alldx - alltx)*effmtct*(1 - self.pmtct_share(au, cls, dx, year)) + rates.T @ alltx*2*pmtcteff
         else:
-            dxterm = proppmtct*pmtcteff + (1 - proppmtct)*effmtct
-        mtctdx = rates.T @ alldx*dxterm + rates.T @ alltx*pmtcteff # Mothers on ART count as both on treatment and eligible for PMTCT, as in Optima
+            mtctdx = rates.T @ alldx*(proppmtct*pmtcteff + (1 - proppmtct)*effmtct) + rates.T @ alltx*pmtcteff # Mothers on ART count as both on treatment and eligible for PMTCT, as in Optima
         return births - mtctundx - mtctdx, mtctundx, mtctdx
 
     def hiv_survival(self, uids):

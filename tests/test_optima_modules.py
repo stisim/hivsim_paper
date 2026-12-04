@@ -185,3 +185,21 @@ def test_pmtct_share_per_woman():
     sim.run()
     assert sim.demographics.optima_dr.pregnancy
     assert 0.8 < np.mean(got) <= 0.9, np.mean(got)
+
+
+def test_births_keep_optima_mtct_on_art():
+    """ With the pregnancy record, mothers on ART keep Optima's MTCT whatever the cascade's PMTCT, as Optima's own births
+    give them once numpmtct covers every diagnosed pregnancy (2 × pmtcteff); the cascade's PMTCT only acts on diagnosed
+    mothers not on ART (catches mothers on ART losing their protection when the cascade gives no PMTCT, e.g. Option B+) """
+    optima_components()
+    import modules as om, optima_prime as opp
+    d = om.OptimaDR.__new__(om.OptimaDR)
+    b = opp.Births(om.ref())
+    d.rates, d.effmtct, d.pmtcteff, d.numpmtct, d.tvec = b.rates, b.effmtct, b.pmtcteff, b.numpmtct, om.ref().simpars['tvec']
+    mother = int(np.flatnonzero(om.at(d.rates, 2015, d.tvec).sum(axis=1))[0])
+    pop, cls, dx = np.full(10, mother), np.full(10, 2), np.ones(10, bool) # Ten diagnosed mothers, all on ART
+    d.pregnancy = False
+    _, _, optima = d.births(pop, cls, dx, 2015, 1.0)
+    d.pregnancy, d.pmtct_share = True, lambda *a: 0.0 # The cascade gives no PMTCT
+    _, _, record = d.births(pop, cls, dx, 2015, 1.0)
+    assert np.allclose(record, optima) and optima.sum() > 0
