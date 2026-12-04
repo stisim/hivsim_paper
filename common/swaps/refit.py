@@ -14,7 +14,8 @@ by another around it; at most `stages`.
 Score (provisional): `targetfit.score()` (mean squared distance in units of each target's sd) for each part of the
 stopping rule, then the mean over the parts, so each part weighs the same whatever its number of rows:
 - `art_unaids`: UNAIDS ART coverage 2010-2021, sd from ±10 points (the rule's tolerance) as a 95% interval;
-- `mphia`: MPHIA 2020-21 ART coverage and viral suppression among PLHIV by sex, their 95% intervals;
+- `mphia`: MPHIA 2020-21 ART coverage and viral suppression among PLHIV by sex, sd from ±10 points as UNAIDS's (their
+  own intervals, about 1 point as an sd, would let these four rows decide the fit);
 - `plhiv`: UNAIDS PLHIV from 2005, sd from a factor of 1.5 (the rule's) as a 95% interval;
 - `prevalence`: survey prevalence by age and sex (DHS 2004, 2010, 2015-16; MPHIA 2015-16, 2020-21), their intervals.
 
@@ -45,7 +46,7 @@ def targets():
     part[(t.target == 'plhiv') & (t.year >= 2005)] = 'plhiv'
     part[(t.target == 'prevalence') & (t.group == 'all')] = 'prevalence'
     t = t.assign(part=part)[part != ''].copy()
-    a = t.part == 'art_unaids'
+    a = t.part.isin(['art_unaids', 'mphia'])
     t.loc[a, 'lower'], t.loc[a, 'upper'] = t.value[a] - 0.1, t.value[a] + 0.1
     p = t.part == 'plhiv'
     t.loc[p, 'lower'], t.loc[p, 'upper'] = t.value[p]/1.5, t.value[p]*1.5
