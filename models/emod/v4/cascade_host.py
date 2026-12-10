@@ -49,7 +49,7 @@ class EmodHost(CascadeHost):
         return self.ppl.emod_age.raw[uids]/365 >= self.sim.networks.emodnet.debut.raw[uids]
 
     def dying(self, uids):
-        return np.isin(uids, self.hiv.dead_uids)
+        return self.ppl.ti_dead.raw[uids] <= self.sim.ti # From any cause, as on the other hosts (background deaths are requested in D's step, HIV deaths in H's, both before C)
 
     def node(self, uids):
         return self.ppl.node.raw[uids] + 1

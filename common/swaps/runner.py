@@ -240,12 +240,17 @@ def run(config, out=OUT, cores=None, runs=None):
     version = dict(code_version(), **pins())
     meta = dict(commit=git('rev-parse', '--short', 'HEAD'), dirty=version['dirty'], starsim=version['starsim'], stisim=version['stisim'])
     jobs, seen = [], set()
+    stored = pd.read_csv(out / 'manifest.csv', usecols=['hybrid', 'cell', 'pids']) if (out / 'manifest.csv').exists() else None
     for choice, c, knobs in (plan(config) if runs is None else runs):
         hid = hybrid_id(choice, config, version, knobs)
         (out / hid).mkdir(parents=True, exist_ok=True)
         fit = config.get('fits', {}).get(name(choice), {}).get(c['pair']) # The knobs' fit (refit.compensated), stored with the hybrid
         (out / hid / 'hybrid.json').write_text(json.dumps(dict(name=name(choice), choice=choice, stop=config.get('stop'), models=config.get('models', {}), knobs=full(knobs), **version, **(dict(fit=fit) if fit else {})), indent=1, default=str))
-        if not (out / hid / f'{c["cell"]}.csv.gz').exists() and (hid, c['cell']) not in seen:
+        done = (out / hid / f'{c["cell"]}.csv.gz').exists()
+        if done and stored is not None: # A stored run is reused only if it ran this cell's parameter sets (a cell is named by pair and seed, not by its sets)
+            pids = stored.pids[(stored.hybrid == hid) & (stored.cell == c['cell'])]
+            assert all(json.loads(p) == c['pids'] for p in pids), f'{name(choice)} {c["cell"]}: stored under {out / hid} with other parameter sets ({pids.iloc[0]}, not {c["pids"]}); use another output folder'
+        if not done and (hid, c['cell']) not in seen:
             seen.add((hid, c['cell']))
             jobs.append((config, choice, c, hid, out, meta, knobs))
     rows = []

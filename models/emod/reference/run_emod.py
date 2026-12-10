@@ -101,11 +101,34 @@ def strip_markers(obj):
             strip_markers(v)
 
 
+DELAYS = dict(FIXED_DURATION=('CONSTANT_DISTRIBUTION', dict(Delay_Period='Delay_Period_Constant')),
+              EXPONENTIAL_DURATION=('EXPONENTIAL_DISTRIBUTION', dict(Delay_Period='Delay_Period_Exponential')),
+              UNIFORM_DURATION=('UNIFORM_DISTRIBUTION', {}),
+              WEIBULL_DURATION=('WEIBULL_DISTRIBUTION', dict(Delay_Period_Scale='Delay_Period_Lambda', Delay_Period_Shape='Delay_Period_Kappa')))
+
+
+NO_EVENT_OR_CONFIG = {'HIVPiecewiseByYearAndSexDiagnostic', 'HIVSigmoidByYearAndSexDiagnostic', 'HIVARTStagingCD4AgnosticDiagnostic', 'HIVARTStagingByCD4Diagnostic', 'PropertyValueChanger'}
+
+
 def to_v237(obj):
-    """Changes needed for the emod-hiv 2.37 binary; each one leaves the model unchanged."""
+    """Changes needed for the emod-hiv 2.37 binary; each one leaves the model unchanged. The last four are for the
+    older schema of the 2023 campaign (analysis 30), as the EMOD team's own update of that file (MWI_MIHPSA f0177e9, 571cc7e, e6bbd42)"""
     if isinstance(obj, dict):
         if 'Days_To_Diagnosis' in obj:  # removed in 2.37; 0 (no delay) everywhere in this campaign
             assert obj.pop('Days_To_Diagnosis') == 0
+        for k in ('Event_Or_Config', 'Event_Or_Config '):  # only events are supported, by the classes that no longer take it (a misspelt key is ignored by EMOD)
+            if k in obj and (obj.get('class') in NO_EVENT_OR_CONFIG or k.endswith(' ')):
+                assert obj.pop(k) == 'Event'
+        if 'Delay_Distribution' in obj:  # <X>_DURATION with Delay_Period... -> Delay_Period_Distribution <X>_DISTRIBUTION
+            dist, names = DELAYS[obj.pop('Delay_Distribution')]
+            obj['Delay_Period_Distribution'] = dist
+            for a, b in names.items():
+                obj[b] = obj.pop(a)
+        if obj.get('Trigger_Condition_List') == ['HIVSymptomatic']:  # the built-in event's later name
+            obj['Trigger_Condition_List'] = ['NewlySymptomatic']
+        if obj.get('class') == 'HIVRandomChoice' and isinstance(obj.get('Choices'), dict):  # {event: probability} -> two lists
+            choices = obj.pop('Choices')
+            obj['Choice_Names'], obj['Choice_Probabilities'] = list(choices), list(choices.values())
         for v in obj.values():
             to_v237(v)
     elif isinstance(obj, list):
@@ -206,6 +229,10 @@ def build_inputs(table, run_number, years=None, network=False, no_hiv=False, nat
         camp['Events'] = [e for e in camp['Events'] if e['Event_Coordinator_Config'].get('Intervention_Config', {}).get('class') != 'OutbreakIndividual']
     if years is not None:
         cp['Simulation_Duration'] = round((years - cp['Base_Year']) * 365)
+    ips = {ip['Property'] for f in files.values() for n in ([f.get('Defaults', {})] + f.get('Nodes', [])) for ip in n.get('IndividualProperties', [])}
+    for k in ('Report_HIV_ByAgeAndGender_Collect_IP_Data', 'Report_Event_Recorder_Individual_Properties'): # Report only the properties the demographics define (the 2023 files have no ARTStatus; output only)
+        if k in cp:
+            cp[k] = [ip for ip in cp[k] if ip in ips]
     files['config.json'] = config
     return files
 

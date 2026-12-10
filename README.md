@@ -17,6 +17,11 @@ This repository holds the work for decomposing disagreement between HIV models. 
 | [docs/core_question.md](docs/core_question.md) | The core question (9 Nov): decompose EMOD vs Optima in Bansi-Matharu 2025 Figure 3A (Malawi): new infections and their sources by treatment status |
 | [docs/swap_design.md](docs/swap_design.md) | Design of the component swaps (P5): components and interfaces, swap paths, attribution, calibration and endpoint identity, runner, first milestone |
 | [docs/status_2026-11-09.md](docs/status_2026-11-09.md) | Status at the end of sprint 3: analyses 11–15, fixes found, decisions pending |
+| [docs/status_2026-11-16.md](docs/status_2026-11-16.md) | Status on 16 Nov: decisions D11–D14, the H step design |
+| [docs/status_2026-12-03.md](docs/status_2026-12-03.md) | Status on 3 Dec: the H and C steps, the tier-2 refit |
+| [docs/pregnancy_options_2026-12-03.md](docs/pregnancy_options_2026-12-03.md) | Pregnancies on Optima′'s people under another model's cascade: options (A-i decided 3 Dec) |
+| [docs/components.md](docs/components.md) | How each model is split into parts (P4 proposal, 7 Dec): the parts, Optima's path to a network, where the models differ, decisions needed |
+| [docs/components_reference.md](docs/components_reference.md) | Code-level detail behind components.md: every slot, interface and crossing, with file and line references |
 | [analyses/](analyses/) | Every result, numbered, each with a README (before running) and a SUMMARY (after) |
 | [docs/prompts.md](docs/prompts.md) | Agent prompt plan (P0–P5), human checkpoints, decisions, notes on Starsim v4, and a record of prompts run |
 

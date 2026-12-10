@@ -11,6 +11,7 @@ Each case runs in its own process (`python tests/test_components.py <case>`), si
 same name (as they were at REF: cascade_host, and EMOD's cascade against common/cascade).
 """
 import sys
+import json
 import types
 import subprocess
 from pathlib import Path
@@ -154,3 +155,19 @@ def test_identity(case):
 
 if __name__ == '__main__':
     check(sys.argv[1])
+
+
+def test_store_pids(tmp_path):
+    """ A run stored under a hybrid's ID is not reused for a cell with other parameter sets (cells are named by pair and seed) """
+    import pandas as pd
+    from common import swaps
+    config = dict(hybrids=[dict(D='emod', RN='emod', V='emod', C='emod')], pairs=dict(emod=[0]), seeds=1, stop=1990)
+    choice, cell, knobs = swaps.runner.plan(config)[0]
+    hid = swaps.runner.hybrid_id(choice, config, dict(swaps.runner.code_version(), **swaps.runner.pins()), knobs)
+    (tmp_path / hid).mkdir()
+    (tmp_path / hid / f'{cell["cell"]}.csv.gz').write_text('')
+    pd.DataFrame([dict(hybrid=hid, cell=cell['cell'], pids=json.dumps(dict(emod=25)))]).to_csv(tmp_path / 'manifest.csv', index=False)
+    with pytest.raises(AssertionError, match='other parameter sets'):
+        swaps.runner.run(config, out=tmp_path)
+    pd.DataFrame([dict(hybrid=hid, cell=cell['cell'], pids=json.dumps(dict(emod=0)))]).to_csv(tmp_path / 'manifest.csv', index=False)
+    assert swaps.runner.run(config, out=tmp_path) == [] # Same sets: reused, nothing run
