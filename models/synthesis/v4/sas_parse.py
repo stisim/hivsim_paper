@@ -16,10 +16,10 @@ SAS rules applied:
   its first ``;``. For ``%sample`` that is the ``randvar = rand('uniform');``
   [text removed from history]
   ``%sample_uniform`` it is the macro's own leading comment, so the draw runs in
-  full. ``in_star_comment`` flags these calls; ``pars.py`` and the design note
+  full. ``in_star_comment`` flags these calls; ``synth_pars.py`` and the design note
   discuss the cases found.
 
-Used by ``pars.py``'s tests to check the hand-built prior against the source,
+Used by ``synth_pars.py``'s tests to check the hand-built prior against the source,
 and as an audit tool:  python -I sas_parse.py <file.sas> [first_line last_line]
 """
 

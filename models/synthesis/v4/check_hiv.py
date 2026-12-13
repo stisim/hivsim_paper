@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import starsim as ss
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from hiv import SynthHIV # noqa: E402
+from synth_hiv import SynthHIV # noqa: E402
 
 START = 2000
 

@@ -1,5 +1,5 @@
 """
-Synthesis′ H (models/synthesis/v4/hiv.py) on a cohort with no network.
+Synthesis′ H (models/synthesis/v4/synth_hiv.py) on a cohort with no network.
 
     pytest tests/test_synthesis_hiv.py    # env hp_v4; seconds
 """

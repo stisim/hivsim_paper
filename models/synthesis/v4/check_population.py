@@ -16,7 +16,7 @@ import starsim as ss
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import components # noqa: E402
-from population import ac_rate # noqa: E402
+from synth_population import ac_rate # noqa: E402
 
 DATA = HERE.parents[2] / 'models' / 'hivsim' / 'malawi' / 'data'
 EDGES = np.r_[15:70:5, 200] # 15-19 ... 60-64, 65+
@@ -64,7 +64,7 @@ class Record(ss.Analyzer):
 
 
 def run(seed):
-    sim = components.make_sim(network='stub', seed=seed, analyzers=[Record()], verbose=0)
+    sim = components.make_sim(network='stub', transmission=False, hiv=False, cascade=False, seed=seed, analyzers=[Record()], verbose=0)
     sim.run()
     return sim
 

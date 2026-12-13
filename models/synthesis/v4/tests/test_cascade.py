@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import starsim as ss
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cascade import SynthCascade
+from synth_cascade import SynthCascade
 
 HIGH, LOW = 1500.0, 50.0 # CD4 of even and odd agents
 

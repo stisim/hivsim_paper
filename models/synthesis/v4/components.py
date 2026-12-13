@@ -2,15 +2,16 @@
 Synthesis′ assembled (docs/synthesis/core_interfaces.md): `make_sim()` puts together whichever of its modules exist
 in this folder, at dt = 0.25 years, Malawi from 1984.
 
-- Population (population.py): `SynthPop`, and `SynthConception` (its pregnancy step, run after the networks).
-- Network (network.py, `SynthPartners`), transmission (transmission.py, `SynthT`), disease (hiv.py, `SynthHIV`) and
-  cascade (cascade.py, `SynthCascade`): each slot is `None` (default: the module if its file is there, else left out),
+- Population (synth_population.py): `SynthPop`, and `SynthConception` (its pregnancy step, run after the networks).
+- Network (synth_network.py, `SynthPartners`), transmission (synth_transmission.py, `SynthT`), disease (synth_hiv.py,
+  `SynthHIV`) and cascade (synth_cascade.py, `SynthCascade`): each slot is `None` (default: the module if its file is there, else left out),
   False (left out), True (required), a module instance, or for the network 'stub' (`StubPartners`: partner states
   only, for running the population alone). Each module is made as `Cls(pars=pars)` and put in the `ss.Sim` keyword
   for its type.
-- Parameters: `pars.sample(rng)` if pars.py is there, else `population.sample_pop_pars(rng)`; `pars` given overrides them.
+- Parameters: `synth_pars.sample(rng)` if synth_pars.py is there, else `synth_population.sample_pop_pars(rng)`; `pars` given overrides them.
 
-The folder goes on sys.path and the modules are imported flat, as the other models' are.
+The folder goes on sys.path and the modules are imported flat, as the other models' are; their names start with
+`synth_` so they don't clash with EMOD′'s or Optima′'s (hiv.py, network.py, ...) on the swap runner's path.
 """
 import sys
 import importlib
@@ -21,11 +22,11 @@ import starsim as ss
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
-from population import SynthPop, SynthConception, sample_pop_pars # noqa: E402
+from synth_population import SynthPop, SynthConception, sample_pop_pars # noqa: E402
 
 DT = 0.25 # Years: Synthesis's 3-month step
-SLOTS = dict(network=('network', 'SynthPartners'), transmission=('transmission', 'SynthT'), hiv=('hiv', 'SynthHIV'),
-             cascade=('cascade', 'SynthCascade'))
+SLOTS = dict(network=('synth_network', 'SynthPartners'), transmission=('synth_transmission', 'SynthT'), hiv=('synth_hiv', 'SynthHIV'),
+             cascade=('synth_cascade', 'SynthCascade'))
 KINDS = [(ss.Demographics, 'demographics'), (ss.Network, 'networks'), (ss.Disease, 'diseases'),
          (ss.Intervention, 'interventions'), (ss.Connector, 'connectors'), (ss.Analyzer, 'analyzers')]
 
@@ -60,10 +61,10 @@ class StubPartners(ss.Network):
 
 
 def sample_pars(seed=0):
-    """ One run's parameters: pars.sample() if pars.py is there, else the population's own draw """
+    """ One run's parameters: synth_pars.sample() if synth_pars.py is there, else the population's own draw """
     rng = np.random.default_rng(seed)
-    if (HERE / 'pars.py').exists():
-        return importlib.import_module('pars').sample(rng)
+    if (HERE / 'synth_pars.py').exists():
+        return importlib.import_module('synth_pars').sample(rng)
     return sample_pop_pars(rng)
 
 

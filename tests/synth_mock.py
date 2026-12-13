@@ -89,7 +89,7 @@ class MockHIV(ss.Disease):
 
 def make_sim(n=20_000, mode='proportional', seed=1, start=1990, steps=40, net_pars=None, t_pars=None, hiv=None, expected=False, analyzers=(), **kw):
     """ A sim of the network and transmission parts over a mock disease, people of fixed ages 0–75 """
-    import network as sn, transmission as stm
+    import synth_network as sn, synth_transmission as stm
     net = sn.SynthPartners(pars=net_pars, mode=mode, **kw)
     t = stm.SynthT(pars=t_pars, expected=expected)
     ppl = ss.People(n, age_data=ss.uniform(0, 75))

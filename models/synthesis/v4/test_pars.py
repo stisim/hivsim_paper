@@ -1,4 +1,4 @@
-"""Tests for Synthesis′ pars.py against the SAS source it transcribes."""
+"""Tests for Synthesis′ synth_pars.py against the SAS source it transcribes."""
 
 import os
 import sys
@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.dirname(__file__))
-import pars  # noqa: E402
+import synth_pars as pars  # noqa: E402
 import sas_parse  # noqa: E402
 
 EXT = os.path.expanduser('~/ext/synthesis_figshare')

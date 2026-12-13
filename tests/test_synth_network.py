@@ -1,5 +1,5 @@
 """
-Synthesis′ network and transmission (models/synthesis/v4/network.py, transmission.py) over a mock disease
+Synthesis′ network and transmission (models/synthesis/v4/synth_network.py, synth_transmission.py) over a mock disease
 (tests/synth_mock.py): new partners follow Synthesis's transition matrices, step by step and in their stationary
 shares; new partners' age bands follow the mixing matrix; in proportional mode the infections per step are
 Synthesis's expected number; and traced mode (partners as agents) matches proportional mode in distribution.
@@ -10,7 +10,7 @@ import numpy as np
 import scipy.stats as st
 import starsim as ss
 from synth_mock import make_sim, MockHIV
-import network as sn
+import synth_network as sn
 
 
 def chain(sex, rred, trans):

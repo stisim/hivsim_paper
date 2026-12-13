@@ -38,7 +38,7 @@ import numpy as np
 import pandas as pd
 import scipy.stats as st
 import starsim as ss
-from network import DEFAULTS as NET_DEFAULTS, band5
+from synth_network import DEFAULTS as NET_DEFAULTS, band5
 
 DEFAULTS = dict(
     tr_rate_primary=0.16, tr_rate_undetec_vl=0.0, fold_tr=1.0, fold_tr_newp=0.7,
