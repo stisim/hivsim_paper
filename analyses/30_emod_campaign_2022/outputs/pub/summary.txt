@@ -1,0 +1,11 @@
+258 runs, 129 distinct sets (250 of the 250), seeds per set: {2: 129}
+2020 new infections 15-64, all 250 (weighted by copies): median 33,394, mean 33,120, 5-95% 23,228-43,533; distinct sets unweighted median 33,289; per-run median 32,811 (5-95% 22,062-44,632)
+2024 new infections 15-64, all 250 (weighted by copies): median 32,758, mean 32,992, 5-95% 22,822-45,114; distinct sets unweighted median 33,210; per-run median 32,329 (5-95% 20,840-45,737)
+Share of sets (weighted) with 2024 total <= 30,582: 0.42
+Spearman(2024 total, fit_total) = -0.48 (p = 9.8e-09)
+Spearman(2024 total, fit_Prevalence) = -0.48 (p = 9.9e-09)
+Spearman(2024 total, fit_ARTCoverage) = -0.01 (p = 0.94)
+Spearman(2024 total, fit_OnART) = 0.12 (p = 0.18)
+Spearman(2024 total, fit_Population) = 0.04 (p = 0.67)
+Spearman(2024 total, daniel_lik) = 0.07 (p = 0.46)
+Spearman(fixed-model fit, Daniel likelihood) = 0.50 (p = 2.2e-09)

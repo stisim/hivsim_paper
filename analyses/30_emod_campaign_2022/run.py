@@ -53,7 +53,7 @@ def reduce(cores):
     folders = sorted(f for f in RUNS.glob('set*_s*') if (f / 'output' / 'InsetChart.json').exists()) # Written at the end of a run
     with Pool(cores) as pool:
         res = pd.DataFrame(pool.map(one, folders))
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     res.to_csv(out / 'runs.csv', index=False)
     print(f'{len(res)} runs, {res.pid.nunique()} sets')
 
