@@ -1,5 +1,7 @@
 # 27: The H step (natural history and ART biology) between EMOD′ and Optima′, both ways, with C+H — summary
 
+*Direction 2 (into Optima′) is superseded by analysis 29's uncalibrated arm, which has Optima′'s pregnancy record and its fixes (2b4397d, 60a6a73): e.g. C first +2.0k → −1.5k, Shapley C −10.2k → −14.4k, Shapley H +39.6k → +38.8k. Direction 1 is unchanged.*
+
 **Answer:**
 - **New infections: natural history (H) has a large effect, in the same direction in both hosts.** EMOD's H gives far more infections than Optima's: −24k (−61%) when Optima's H goes into EMOD′, and +52k (+147%) when EMOD's H goes into Optima′, in 2020.
   - Each effect is 7–16 times the gap in totals between our two ends (−3.3k).
