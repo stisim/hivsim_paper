@@ -99,26 +99,29 @@ def test_newp_matrices_and_age_bands():
         assert np.all(np.abs(z) < 4.5), (sx, np.round(z, 1))
 
 
-# Busy, with prevalence higher among those with new partners at the start and many in primary infection, so that the
+# Busy, with prevalence higher, and primary infection more common, among the most active at the start, so that the
 # cap, the activity weighting and the jitter's order matter
 PARS = dict(newp_factor=2, sex_beh_trans_matrix_m=9, sex_beh_trans_matrix_w=9)
 TPARS = dict(fold_tr_newp=0.3, fold_change_w=1.5, fold_change_yw=3, fold_change_sti=2)
 
 
 def mock():
-    return MockHIV(prev=0.3, prev_active=0.8, bands=(0.2, 0.1, 0.15, 0.15, 0.1, 0.3))
+    return MockHIV(prev=0.3, prev_active=0.8, bands=(0.2, 0.1, 0.15, 0.15, 0.1, 0.3), bands_active=(0.05, 0.05, 0.1, 0.1, 0.1, 0.6))
 
 
 def test_expected_infections_proportional():
     """ Proportional mode on a fixed population: infections over 40 steps equal the sum of each step's expected number
     by Synthesis's formula, 1 − E[(1 − r)^nip] with nip = min(Poisson(newp·p), newp), then the long-term partner
-    (catches a missing cap at newp, infected partners not tried in turn, the jitter applied before fold_tr_newp) """
+    (catches a missing cap at newp, infected partners not tried in turn, the jitter applied before fold_tr_newp); and
+    nobody is infected twice in a step (catches the long-term partner tried after a new partner has infected) """
     obs, exp = np.zeros(2), np.zeros(2)
     for seed in (1, 2, 3):
         sim = make_sim(n=80_000, steps=40, hiv=mock(), expected=True, net_pars=PARS, t_pars=TPARS, seed=seed)
         sim.run()
         t = sim.diseases.synth_t
-        obs += np.bincount(t.log().route, minlength=2)
+        L = t.log()
+        assert not L.duplicated(['ti', 'uid']).any()
+        obs += np.bincount(L.route, minlength=2)
         exp += np.sum(t.expected, 0)
     assert np.all(exp > 1000)
     z = (obs - exp)/np.sqrt(exp)
@@ -129,11 +132,12 @@ def test_traced_matches_proportional():
     """ Traced mode (partners real agents from the activity-weighted pool in the chosen band, the source that agent)
     matches proportional mode in distribution: in each mode, infections by new partners and by the long-term partner
     equal Synthesis's expected numbers on the same people (runs differ more than that, as the network's balancing
-    drifts); with the same seeds (so, on the fixed mock, the same behaviour), the sources' VL bands and cascade status
-    have the same distribution in the two modes (the mock's cascade is independent of activity, so Synthesis's
-    weighting by all partners doesn't matter); and each traced source is an
-    agent with HIV of the opposite sex in the person's chosen band (catches partners drawn uniformly instead of by
-    newp, from the wrong sex or band, or the Poisson cap lost) """
+    drifts); with the same seeds (so, on the fixed mock, the same behaviour), the sources' VL bands have the same
+    distribution in the two modes, and their cascade status nearly so (Synthesis weights the cascade shares by all
+    partners, np = ep + newp, and traced sources are weighted by newp, which in one population differ by a point or two
+    even though the mock's cascade is independent of activity); and each traced source is an agent with HIV of the
+    [text removed from history]
+    [text removed from history]
     import pandas as pd
     logs = {}
     for mode, seeds in (('proportional', (11, 12, 13)), ('traced', (11, 12, 13))):
@@ -149,11 +153,12 @@ def test_traced_matches_proportional():
         z = (obs - exp)/np.sqrt(exp)
         assert np.all(np.abs(z) < 3.5), (mode, obs, exp)
     P, T = pd.concat(logs['proportional']), pd.concat(logs['traced'])
-    for col in ('vl_source', 'category'):
-        tab = np.array([np.bincount(X[X.route == 0][col], minlength=7) for X in (P, T)])
-        tab = tab[:, tab.sum(0) > 0]
-        p = st.chi2_contingency(tab)[1]
-        assert p > 1e-3, (col, tab)
+    tab = np.array([np.bincount(X[X.route == 0].vl_source, minlength=7) for X in (P, T)])
+    tab = tab[:, tab.sum(0) > 0]
+    assert st.chi2_contingency(tab)[1] > 1e-3, tab
+    for a, b in zip(logs['proportional'], logs['traced']):
+        sa, sb = [np.bincount(X[X.route == 0].category, minlength=4)/(X.route == 0).sum() for X in (a, b)]
+        assert np.abs(sa - sb).max() < 0.04, (sa, sb)
     # Sources are real: with HIV, opposite sex, in the band; new partners only
     ppl, net = sim.people, sim.networks.synth_partners
     last = logs['traced'][-1]

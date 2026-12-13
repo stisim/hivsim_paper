@@ -2,8 +2,8 @@
 A minimal stand-in for Synthesis′'s disease (`hiv`, docs/synthesis/core_interfaces.md) for testing the network and
 transmission parts: the contract's states (`infected`, `vl`, `primary`, `onart`, `naive`, and `registd`, which in
 Synthesis′ is the cascade's) and methods (`vl_band`, `infectiousness`, `infect`), with no natural history. People
-15–64 start infected with a given prevalence (`prev_active` for those with 4 or more new partners then, if given), a VL band
-drawn from `bands`, diagnosed and on ART with given shares.
+15–64 start infected with a given prevalence, a VL band drawn from `bands`, diagnosed and on ART with given shares;
+those with 4 or more new partners then, if `prev_active` is given, with that prevalence and VL bands `bands_active`.
 With `fixed=True`, `infect()` only counts, so the population (and its prevalence) stays as it started.
 """
 import sys
@@ -19,8 +19,9 @@ VL_MID = np.array([2.0, 3.2, 4.2, 5.2, 6.0]) # A log10 VL inside each band 1–5
 
 
 class MockHIV(ss.Disease):
-    def __init__(self, prev=0.15, prev_active=None, bands=(0.3, 0.1, 0.2, 0.2, 0.15, 0.05), p_diag=0.5, p_art=0.6, fixed=True, name='hiv', seed_offset=3301, **kwargs):
+    def __init__(self, prev=0.15, prev_active=None, bands=(0.3, 0.1, 0.2, 0.2, 0.15, 0.05), bands_active=None, p_diag=0.5, p_art=0.6, fixed=True, name='hiv', seed_offset=3301, **kwargs):
         super().__init__(name=name, **kwargs)
+        self.bands_active = np.array(bands_active if bands_active is not None else bands)
         self.prev, self.prev_active, self.bands, self.p_diag, self.p_art, self.fixed, self.seed_offset = prev, prev_active, np.array(bands), p_diag, p_art, fixed, seed_offset
         self.define_states(
             ss.BoolArr('infected', default=False), ss.FloatArr('vl'), ss.BoolArr('primary', default=False),
@@ -40,11 +41,14 @@ class MockHIV(ss.Disease):
         au = ppl.auids
         age = ppl.age.raw[au]
         p = np.full(len(au), self.prev)
+        active = np.zeros(len(au), bool)
         if self.prev_active is not None:
-            p[self.sim.networks.synth_partners.newp.raw[au] >= 4] = self.prev_active
-        u = au[(age >= 15) & (age < 65) & (rng.random(len(au)) < p)]
+            active = self.sim.networks.synth_partners.newp.raw[au] >= 4
+            p[active] = self.prev_active
+        inf = (age >= 15) & (age < 65) & (rng.random(len(au)) < p)
+        u, act = au[inf], active[inf]
         self.infected[u] = True
-        b = 1 + rng.choice(6, size=len(u), p=self.bands/self.bands.sum())
+        b = 1 + np.where(act, rng.choice(6, size=len(u), p=self.bands_active/self.bands_active.sum()), rng.choice(6, size=len(u), p=self.bands/self.bands.sum()))
         self.primary[u] = b == 6
         self.vl[u] = np.where(b == 6, 6.0, VL_MID[np.minimum(b, 5) - 1])
         reg = rng.random(len(u)) < self.p_diag
