@@ -68,7 +68,7 @@ def declared(seed, n=N_AGENTS, stop=STOP, wholestep=False):
     intvs = [TableCascade(P, H.OptimaHost, pmtct=oc.PMTCT), H.OptimaTracker()]
     sim = ag.make_sim(n_agents=n, rand_seed=seed, end=stop, cascade=P, interventions=intvs, analyzers=[BandPlace(H.OptimaHost), Outputs(H.OptimaHost)])
     if wholestep: # Rates over whole steps for those in a state at the step's start, as code does (by default, arrivals during a step face the rest of it)
-        sim.pars.solver = ss.solvers.abm(step='wholestep')
+        sim.pars.solver = ss.solvers.abm(stepping='wholestep')
     return sim
 
 
@@ -101,7 +101,7 @@ def run_one(arm, seed, n=N_AGENTS, stop=STOP):
     if arm == 'modules_seedying': # Diagnostic: the cascade sees those dying or leaving in the step as the declared engine's interventions do (not flagged until the step's end)
         import modules as om
         om.ModulesHost.dying = lambda self, uids: np.zeros(len(uids), bool)
-    if arm == 'modules_wholestep': # Diagnostic: H's rates over whole steps only, for those in a band at the step's start (as the declared engine's step='wholestep')
+    if arm == 'modules_wholestep': # Diagnostic: H's rates over whole steps only, for those in a band at the step's start (as the declared engine's stepping='wholestep')
         import modules as om
         om.OptimaH.MIDSTEP = False
     sim = declared(seed, n, stop, wholestep=arm == 'declared_wholestep') if arm.startswith('declared') else modules(seed, n, stop)
