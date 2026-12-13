@@ -123,23 +123,27 @@ ADH_PATTERNS = {
     7: ([0.30, 0.60, 0.70, 1], [(0.10, 0.20), (0.60, 0.20), (0.70, 0.06), (0.90, 0.05)]),
 }
 
-# Regimens as codes: the Malawi first lines by year and the second lines (L2686-2688, L9382-9400, L9698-9737)
+# Regimens as codes, shared with the cascade (synth_cascade.REGIMENS; core_interfaces.md): the Malawi first lines by
+# year (L2686-2688, L9382-9400) and the second lines the cascade chooses (L9662-9790)
 REGIMENS = {
     0: (),
-    1: ('zdv', '3tc', 'efa'),  # first line before 2010.5
-    2: ('ten', '3tc', 'efa'),  # first line 2010.5-2019.5
-    3: ('ten', '3tc', 'dol'),  # TLD: reg_option 120 from 2019.5 (104 from 2021), flr = 2
-    4: ('ten', '3tc', 'taz'),  # second line after failing a ZDV-based NNRTI regimen, before 2018.75 (ATV/r)
-    5: ('zdv', '3tc', 'taz'),  # second line after failing a TDF-based NNRTI regimen, before 2018.75; or after failing TLD
-    6: ('zdv', '3tc', 'dol'),  # second line after failing an NNRTI regimen, reg_option 120/104
+    1: ('zdv', '3tc', 'efa'),  # ZDV/3TC/EFV: first line before 2010.5
+    2: ('ten', '3tc', 'efa'),  # TDF/3TC/EFV: first line 2010.5-2019.5
+    3: ('ten', '3tc', 'dol'),  # TLD: first line from 2019.5 (reg_option 120, flr = 2), everyone from 2021 (104)
+    4: ('zdv', '3tc', 'lpr'),  # ZDV/3TC/LPV/r: second line before 2014
+    5: ('ten', '3tc', 'lpr'),  # TDF/3TC/LPV/r: second line 2010.5-2014 after failing a ZDV-based first line
+    6: ('zdv', '3tc', 'taz'),  # ZDV/3TC/ATV/r: second line 2014-2019.5 after a TDF-based NNRTI line; after failing TLD
+    7: ('ten', '3tc', 'taz'),  # TDF/3TC/ATV/r: second line 2014-2019.5 after a ZDV-based NNRTI line
+    8: ('zdv', '3tc', 'dol'),  # ZDV/3TC/DTG: second line from 2019.5 after an NNRTI line
 }
-REGIMEN_NAMES = {0: 'none', 1: 'ZDV/3TC/EFV', 2: 'TDF/3TC/EFV', 3: 'TDF/3TC/DTG', 4: 'TDF/3TC/ATVr', 5: 'ZDV/3TC/ATVr', 6: 'ZDV/3TC/DTG'}
-DRUGS = ('zdv', '3tc', 'ten', 'efa', 'nev', 'dol', 'taz')
-CLASSES = {'zdv': ('zdv',), '3tc': ('3tc',), 'ten': ('ten',), 'nnrti': ('efa', 'nev'), 'dol': ('dol',), 'pi': ('taz',)}
+REGIMEN_NAMES = {0: 'none', 1: 'ZDV/3TC/EFV', 2: 'TDF/3TC/EFV', 3: 'TDF/3TC/DTG', 4: 'ZDV/3TC/LPV/r', 5: 'TDF/3TC/LPV/r',
+                 6: 'ZDV/3TC/ATV/r', 7: 'TDF/3TC/ATV/r', 8: 'ZDV/3TC/DTG'}
+DRUGS = ('zdv', '3tc', 'ten', 'efa', 'nev', 'dol', 'taz', 'lpr')
+CLASSES = {'zdv': ('zdv',), '3tc': ('3tc',), 'ten': ('ten',), 'nnrti': ('efa', 'nev'), 'dol': ('dol',), 'pi': ('taz', 'lpr')}
 ON = np.array([[d in REGIMENS[r] for d in DRUGS] for r in sorted(REGIMENS)]) # Regimen × drug
 NNRTI_REG = ON[:, DRUGS.index('efa')] | ON[:, DRUGS.index('nev')]
-MULTI_PILL = ON[:, DRUGS.index('zdv')] | ON[:, DRUGS.index('taz')] # L9919
-PI_REG = ON[:, DRUGS.index('taz')]
+PI_REG = ON[:, DRUGS.index('taz')] | ON[:, DRUGS.index('lpr')]
+MULTI_PILL = ON[:, DRUGS.index('zdv')] | PI_REG # L9916
 
 
 def first_line(year):
@@ -148,12 +152,22 @@ def first_line(year):
 
 
 def second_line(year, regimen):
-    """ The second line after failing `regimen` in `year` (L9700-9737, with no drugs stopped for toxicity) """
+    """ The second line after failing `regimen` in `year` (L9662-9790, no drugs stopped for toxicity; the same choice
+    as synth_cascade.SynthCascade.second_line); 0 if none """
     if regimen in (1, 2):
-        if year < 2018.75:
-            return 4 if regimen == 1 else 5
+        zdv = regimen == 1 # TDF not yet used, so TDF goes into the second line
+        if year < 2010.5:
+            return 4
+        if year < 2014:
+            return 5 if zdv else 4
+        if year < 2019.5:
+            return 7 if zdv else 6
+        return 8
+    if year >= 2015 and regimen == 3:
         return 6
-    return 5 # After failing DTG: 3TC, ATV/r and TDF if not failed, else ZDV
+    if year >= 2015 and regimen == 8:
+        return 7
+    return 0
 
 
 # Untreated √CD4 change per period by VL band (L8976-8983); bands' lower edges
@@ -293,8 +307,9 @@ class SynthHIV(ss.Disease):
     def infect(self, uids, source=None, route=None, tdr=None):
         """
         Start infections (L7330-7660): set point, VL, CD4, its ceiling on ART and speed of rise; primary for this period.
-        Transmitted resistance (L7102-7144): the source agent's current majority mutations, if given, else `tdr`, a dict
-        of probabilities (one or per person) of 'nnrti' (K103N), 'm184v', 'k65r', 'insti'; each then lost with Synthesis's
+        Transmitted resistance (L7102-7144): the source agent's current majority mutations where `source` >= 0, else
+        (no source, or source -1 for a virtual or proportional partner) drawn from `tdr`, a dict of probabilities (one,
+        or one per uid given) of 'nnrti' (K103N), 'm184v', 'k65r', 'insti'; each then lost with Synthesis's
         probabilities (M184V, K65R 0.8; NNRTI 0.2·res_trans_factor_nn; INSTI res_trans_factor_ii). Returns those infected.
         """
         uids = ss.uids(uids)
@@ -320,16 +335,17 @@ class SynthHIV(ss.Disease):
         for st in ('toffart', 'tcur', 'nactive', 'yrart', 'cmin_tm1', 'cmin_tm2', 'cmin_tm3', 'adh', 'adh_tm1'):
             getattr(self, st)[uids] = np.nan
         self.regimen[uids] = 0
-        # Transmitted resistance
-        if source is not None and np.ndim(source) and len(np.atleast_1d(source)[new]):
+        # Transmitted resistance: from the source agent where there is one (source >= 0), else drawn from `tdr`
+        # (source -1: a virtual long-term partner or a partner drawn from totals, proportional mode)
+        tdr = {k: (np.asarray(v)[new] if np.ndim(v) else v) for k, v in (tdr or {}).items()}
+        got = {k: r.random(n) < np.broadcast_to(tdr.get(k, 0.0), n) for k in ('nnrti', 'm184v', 'k65r', 'insti')}
+        got['nnrti'] = got['nnrti'].astype(float)
+        if source is not None and np.ndim(source):
             src = np.asarray(source)[new]
             ok = src >= 0
             s = np.where(ok, src, 0)
-            got = {'nnrti': np.where(ok, self.nnrti.raw[s], 0), 'm184v': ok & self.m184v.raw[s], 'k65r': ok & self.k65r.raw[s], 'insti': ok & self.insti.raw[s]}
-        else:
-            tdr = tdr or {}
-            got = {k: r.random(n) < np.broadcast_to(tdr.get(k, 0.0), n) for k in ('nnrti', 'm184v', 'k65r', 'insti')}
-            got['nnrti'] = got['nnrti'].astype(float)
+            got = {'nnrti': np.where(ok, self.nnrti.raw[s], got['nnrti']), 'm184v': np.where(ok, self.m184v.raw[s], got['m184v']),
+                   'k65r': np.where(ok, self.k65r.raw[s], got['k65r']), 'insti': np.where(ok, self.insti.raw[s], got['insti'])}
         keep = lambda x, q: np.asarray(x, bool) & (r.random(n) >= q)
         nn = np.where(r.random(n) < 0.2*p.res_trans_factor_nn, 0.0, np.asarray(got['nnrti'], float))
         m184, k65, ins = keep(got['m184v'], 0.8), keep(got['k65r'], 0.8), keep(got['insti'], p.res_trans_factor_ii)
@@ -341,10 +357,12 @@ class SynthHIV(ss.Disease):
         self._new.append(uids)
         return uids
 
-    def vl_band(self, uids):
-        """ VL band 1-6 of last period (L15496; Synthesis's T reads last period's): 1 < 2.7, ..., 5 >= 5.7, 6 primary """
-        b = 1 + np.searchsorted(VL_BAND_EDGES, self.vl_tm1.raw[uids], side='right')
-        return np.where(self.primary_tm1.raw[uids], 6, b)
+    def vl_band(self, uids, lag=1):
+        """ VL band 1-6 (L15496): 1 < 2.7, ..., 5 >= 5.7, 6 primary. `lag=1` (default): last period's, as Synthesis's T
+        reads them, valid after this step's `step_state()`; `lag=0`: this period's, as the end-of-step totals count them """
+        vl, prim = (self.vl_tm1, self.primary_tm1) if lag else (self.vl, self.primary)
+        b = 1 + np.searchsorted(VL_BAND_EDGES, vl.raw[uids], side='right')
+        return np.where(prim.raw[uids], 6, b)
 
     def infectiousness(self, uids):
         """ Mean probability of transmission per partner per quarter (L6198-6203), before T's noise and acquisition factors """
@@ -404,7 +422,8 @@ class SynthHIV(ss.Disease):
         return uids
 
     def switch_regimen(self, uids, regimen, failed=True):
-        """ Switch those on ART to `regimen` (L9424): time on regimen restarts; after failure, the next line """
+        """ Switch those on ART to `regimen`. After failure (L9424): the next line, and time on the regimen restarts.
+        A substitution (`failed=False`: ZDV to TDF, everyone to TLD, L9500-9572) changes the drugs only: tcur goes on """
         uids = ss.uids(uids)
         uids = uids[self.onart.raw[uids]]
         if not len(uids):
@@ -412,8 +431,8 @@ class SynthHIV(ss.Disease):
         reg = np.broadcast_to(regimen, len(uids))
         self.mark_stopped(uids, reg)
         self.regimen[uids] = reg
-        self.tcur[uids] = 0.0
         if failed:
+            self.tcur[uids] = 0.0
             self.linefail[uids] = self.artline.raw[uids]
             self.artline[uids] = self.artline.raw[uids] + 1
             if self.p.sas_missing_adh_sec_line:
@@ -433,9 +452,11 @@ class SynthHIV(ss.Disease):
 
     def boost_adherence(self, uids, until=None):
         """
-        A high-VL alert's effect on adherence (L2004-2014, L9900-9907): adh = 0.9 + 0.05N while it lasts. `until` (year)
-        sets it directly; by default each person responds as drawn at entry, at their first alert only: six months, or
-        permanently (with adhav = 0.9), or not at all.
+        A high-VL alert's effect on adherence (L2004-2014, L9900-9907): adh = 0.9 + 0.05N while it lasts. By default
+        (the contract's use) each person responds as drawn at entry (`alert_resp`), at their first alert only: six
+        months, or permanently (with adhav = 0.9), or not at all. "Six months" is the next two `step_state()`s: the
+        boost holds while the year at `step_state()` is <= the call's year + 0.5. `until` (a year on that same clock)
+        overrides the person's response and sets the end directly, without changing adhav.
         """
         uids = ss.uids(uids)
         if until is not None:
@@ -478,6 +499,19 @@ class SynthHIV(ss.Disease):
         self.n_mtct_bf += int(inf.sum())
         return inf
 
+    def step_mtct(self):
+        """ MTCT counters for this step's births and breastfeeding mothers, from the demographics module that has
+        `mothers` and `breastfeeding` (SynthPop; its pregnancy step runs before this) """
+        pop = next((d for d in self.sim.demographics() if hasattr(d, 'mothers') and hasattr(d, 'breastfeeding')), None)
+        if pop is None:
+            return
+        mothers = ss.uids(pop.mothers)
+        self.mtct_birth(mothers)
+        au = self.sim.people.auids
+        bf = au[np.asarray(pop.breastfeeding.raw[au], bool)]
+        self.mtct_breastfeeding(np.setdiff1d(bf, mothers))
+        return
+
     def vl_mult(self, uids):
         vl = self.vl.raw[uids]
         return np.select([vl <= 3, vl <= 4, vl <= 5], [1000, 2, 1], 0.5)
@@ -488,8 +522,7 @@ class SynthHIV(ss.Disease):
         super().step_state()
         au = self.sim.people.auids
         uids = au[self.infected.raw[au] & (self.ti_infected.raw[au] < self.ti)]
-        self.adc_tm1[au] = self.adc.raw[au]
-        self.who3[au] = self.tb[au] = self.adc[au] = False
+        self.adc_tm1[au] = self.adc.raw[au] # Last period's events stay readable (by the network and the cascade) until step()
         if not len(uids):
             return
         p, r, n = self.p, self.rng, len(uids)
@@ -709,11 +742,11 @@ class SynthHIV(ss.Disease):
         refa, rnev = self.nnrti_levels(self.e_nnrti.raw[uids])
         rdol = np.where(self.e_insti.raw[uids], 0.75, 0.0)
         self.r_nnrti[uids] = refa
-        r = dict(zdv=0, **{'3tc': r3tc}, ten=rten, efa=refa, nev=rnev, dol=rdol, taz=0)
+        r = dict(zdv=0, **{'3tc': r3tc}, ten=rten, efa=refa, nev=rnev, dol=rdol, taz=0, lpr=0)
         nod = on.sum(1)
         nact = nod - sum(has(d)*r[d] for d in DRUGS)
         nact = nact - p.zdv_potency_p75*has('zdv')*0.25
-        nact = nact + p.pir_higher_potency*has('taz')*(1 - r['taz'])
+        nact = nact + p.pir_higher_potency*(has('taz')*(1 - r['taz']) + has('lpr')*(1 - r['lpr']))
         nact = nact + has('dol')*p.dol_higher_potency*(1 - rdol)
         nact = nact + has('efa')*0.5*(1 - refa)
         nact = np.maximum(np.floor(nact/0.25 + 0.5)*0.25 - p.is_red_activity, 0) # SAS round(): halves away from zero
@@ -739,7 +772,9 @@ class SynthHIV(ss.Disease):
         au = ppl.auids
         inf = au[self.infected.raw[au]]
         self.update_resistance(inf)
+        self.who3[au] = self.tb[au] = self.adc[au] = False # Last period's events, read by the cascade before this, end here
         self.new_uids = ss.uids(np.concatenate(self._new)) if self._new else ss.uids()
+        self.step_mtct()
         uids = inf[self.ti_infected.raw[inf] < self.ti]
         self.newly_symptomatic = self.dead_uids = ss.uids()
         if not len(uids):
