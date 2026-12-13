@@ -27,6 +27,7 @@ from common import swaps # noqa: E402
 spec = importlib.util.spec_from_file_location('tables27', REPO / 'analyses' / '27_h_swap' / 'tables.py')
 t27 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(t27) # Analysis 27's tables; t27.run is analysis 27's run.py (its configs)
+t27.COUNTS = t27.COUNTS + ['on_art_n', 'hiv_deaths'] # Printed in thousands too (t27.fmt, t27.level)
 
 STORE = REPO / 'raw_results' / 'swaps_a33'
 [text removed from history]
@@ -126,7 +127,7 @@ def check():
     for d in DIRECTIONS:
         old, hid, pins = old_own(d)
         new = cells[(cells.direction == d) & (cells.arm == 'own')]
-        newpins = man[man.name == swaps.name(config(d)['hybrids'][0])][['commit', 'starsim', 'stisim']].drop_duplicates().to_dict('records')
+        newpins = man[(man.name == swaps.name(config(d)['hybrids'][0])) & (man.beta == 1) & (man.art_uptake == 1)][['commit', 'starsim', 'stisim']].drop_duplicates().to_dict('records')
         lines.append(f'{d}: old {hid} {pins}; new {newpins}')
         for y in YEARS:
             a = old[old.year == y].set_index('cell')
@@ -135,6 +136,17 @@ def check():
                 x = (b[q] - a[q]).to_numpy(float)
                 rows.append(dict(model=d, year=y, q=q, old=a[q].mean(), new=b[q].mean(), d=x.mean(), se=x.std(ddof=1)/np.sqrt(len(x)),
                                  sd_runs=a[q].std(ddof=1), n=len(x), identical=int((x == 0).sum())))
+        # Every year 2000-2024: paired z per output, and the first year any cell differs
+        a = old.set_index(['cell', 'year'])
+        b = new.set_index(['cell', 'year']).reindex(a.index)
+        diff = (b[Q] - a[Q]).reset_index()
+        diff = diff[diff.year.between(1980, 2024)]
+        first = diff[(diff[Q].fillna(0) != 0).any(axis=1)].year.min()
+        by = diff[diff.year >= 2000].groupby('year')[Q].agg(lambda x: x.mean()/(x.std(ddof=1)/np.sqrt(len(x))) if x.std() > 0 else 0.0)
+        rel = (diff[diff.year >= 2000].groupby('year')[Q].mean()/old[old.year >= 2000].groupby('year')[Q].mean().abs())
+        lines.append(f'  first year any cell differs: {first}; 2000-2024, per output: years with |z| > 2 (of 25), mean z, mean relative difference:')
+        lines += [f'    {q:16s} {int((by[q].abs() > 2).sum()):2d}  {by[q].mean():+.2f}  {rel[q].mean():+.4f}' for q in Q]
+        by.assign(model=d).to_csv(OUT / f'release_z_by_year_{d}.csv')
     g = pd.DataFrame(rows)
     g['z'] = g.d/g.se.replace(0, np.nan)
     g['rel'] = g.d/g.old.abs().replace(0, np.nan)
