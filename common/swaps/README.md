@@ -88,8 +88,8 @@ swaps.run(config); swaps.run(refit.compensated(config, fits))   # uncalibrated a
 ## Tests
 
 ```bash
-PYTHONPATH=<STIsim rs-v4-art-mortality>:<Starsim rs-nov16> conda run -n hp_rc3 python -m pytest common/swaps/tests -v   # EMOD′ ones take a few minutes
-conda run -n hp_rc3 python -m pytest common/swaps/tests -k toy                             # seconds
+conda run -n hp_v4 python -m pytest common/swaps/tests -v       # EMOD′ ones take a few minutes
+conda run -n hp_v4 python -m pytest common/swaps/tests -k toy   # seconds
 ```
 
 - EMOD′ endpoint: `build(all EMOD′)` equals `harness.make_sim(cascade=True, condensed=True)`. That covers every result array, both reports' tables, and the outputs' counts and transmission log, to 2005.
