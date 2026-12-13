@@ -1,0 +1,4 @@
+into EMOD′ (Optima's C and H), own: H EmodH; host EmodHost; host ART tables (arm, sex): multiplier, days to suppression ('nonsuppressive', 'f'): 0.65, 183.0; ('nonsuppressive', 'm'): 0.65, 183.0; ('suppressive', 'f'): 0.04, 183.0; ('suppressive', 'm'): 0.04, 183.0
+into EMOD′ (Optima's C and H), CH: H OptimaH; host OptimaHOnEmodHost; OptimaH.txfactor (untreated, svl, usvl) [1.0, 0.0, 0.5]
+into Optima′ (EMOD's C and H), own: H OptimaH; host ModulesHost; OptimaH.txfactor (untreated, svl, usvl) [1.0, 0.0, 0.5]
+into Optima′ (EMOD's C and H), CH: H EmodHOnOptima; host EmodHOnOptimaHost; host ART tables (arm, sex): multiplier, days to suppression ('nonsuppressive', 'f'): 0.65, 183.0; ('nonsuppressive', 'm'): 0.65, 183.0; ('suppressive', 'f'): 0.04, 183.0; ('suppressive', 'm'): 0.04, 183.0
