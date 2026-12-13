@@ -1,6 +1,6 @@
 # How each model is split into parts: a proposal
 
-*Draft for review, 7 Dec 2026 (updated 9 Dec). Code-level detail: `components_reference.md` (written before the parts were redrawn on Starsim's modules, so it uses the older, finer slot names).*
+*Draft for review, 7 Dec 2026 (updated 9 Dec; Robyn's decisions of 13 Dec recorded under each question). Code-level detail: `components_reference.md` (written before the parts were redrawn on Starsim's modules, so it uses the older, finer slot names).*
 
 ## Why this matters
 
@@ -96,7 +96,7 @@ Optima's suppressed people never transmit; EMOD's do at 4%. That alone moves the
 
 ## How each model fills the parts
 
-**HIVsim** fills them natively: STIsim's demography, the `StructuredSexual` network (with risk groups and sex work), the HIV disease, and separate intervention modules (testing, ANC testing, ART, VMMC). One thing to decide: in STIsim, ART's effect on the body (infectiousness, mortality and CD4 recovery on ART) is held by the ART intervention, which applies it to the disease through Starsim's modifiers. In the other two models it is in the disease (decision 1).
+**HIVsim** fills them natively: STIsim's demography, the `StructuredSexual` network (with risk groups and sex work), the HIV disease, and separate intervention modules (testing, ANC testing, ART, VMMC). In STIsim, ART's effect on the body (infectiousness, mortality and CD4 recovery on ART) is held by the ART intervention, which applies it to the disease through Starsim's modifiers. EMOD does the same: each ART arm is a campaign `ARTMortalityTable` intervention carrying the transmission multiplier and the mortality table, which it hands to the disease when someone starts (`EmodHost` → `EmodH.go_on_art`). Only Optima holds them in the disease (`txfactor`, from `efftxsupp`/`efftxunsupp`) (decision 1).
 
 **EMOD′** fills them with small adjustments. Its disease is three modules (seeding, transmission, progression), built that way so progression could be swapped on its own; together they are the disease part, and they can stay as they are inside it. Its risk module belongs to the network part. Its interventions are one module built from a table of EMOD's campaign.
 
@@ -120,41 +120,51 @@ The three levers can also be swapped on their own:
 
 ## Decisions needed
 
-**1. Where ART's effect on the body belongs.** EMOD′ and Optima′ keep infectiousness, mortality and CD4 recovery on ART in the disease; HIVsim keeps them in the ART intervention.
+**1. Where ART's effect on the body belongs.** Optima′ keeps infectiousness, mortality and CD4 recovery on ART in the disease; HIVsim and EMOD′ keep them in the ART intervention, which hands them to the disease (corrected 13 Dec: this said EMOD′ kept them in the disease).
 *Proposed:* in the disease. The disease says what ART does; interventions decide who is on which regimen. Then infectiousness on ART is a disease parameter in every model, and swapping interventions doesn't carry biology with it. For HIVsim this moves those effect sizes from STIsim's ART module into its HIV module, a small upstream change. *Alternative:* leave HIVsim as is and treat ART's effect sizes as intervention parameters in all three.
+*Robyn, 13 Dec:* inclined to keep them in the intervention, but the disease is easier and fits decision 2 better. Open; to settle with the HIVsim work in January. Either way the effect sizes stay a separable lever (analysis 32 swaps them as parameters).
 
 **2. Who changes the outcome of a regimen after ART starts.** All three choose suppressive or not at the start, in interventions. Afterwards, EMOD's failure is a timer (biology); Optima's failure and re-suppression are cascade rules tied to viral-load testing; HIVsim has neither.
 *Proposed:* failure is disease; re-suppression through viral-load testing is interventions.
+*Decided (Robyn, 13 Dec):* yes. General rule: where HIVsim lacks a core feature the other models have, add it to HIVsim as an intervention.
 
 **3. Optima's network from its mixing matrices** (the section above), replacing D12.
 *Proposed:* yes: level 2 (one-off contacts, built as each person's own acts, with the heterogeneity factor kept as a multiplier) as the equivalent agent-based Optima; the network swap through the middle step of the other model's measured mixing, so no durations are chosen for Optima; levels 3 and 4 as sensitivity analyses.
+*Decided (Robyn, 13 Dec):* yes.
 
 **4. Where mother-to-child transmission belongs.** EMOD′ and HIVsim have it in the disease; Optima has it in its births.
 *Proposed:* disease, in Starsim's own form (transmission over a mother–child link). The population reports births and mothers; interventions decide PMTCT.
+*Decided (Robyn, 13 Dec):* disease.
 
 **5. What "sex worker" means in the outputs.** Outputs currently say "high risk" by each model's own risk group. In EMOD′ and Optima′ that means sex workers and clients; in HIVsim it means risk group 2, a different group. So the FSW prevalence target measures something else in HIVsim.
 *Proposed:* each model reports current sex workers and clients, and outputs and targets use those.
+*Decided (Robyn, 13 Dec):* yes.
 
 **6. Optima's start year.** All hybrids were to start in 1985 (decided 9 Nov), but Optima's starting state is for 1990, with no earlier data. Hybrids on Optima's population already start in 1990.
 *Proposed:* keep 1990 for those, and record the change.
+*Decided (Robyn, 13 Dec):* yes, switch to 1990.
 
 **7. How infectiousness translates when the disease comes from another model.**
 *Proposed (provisional since 3 Dec):* infectiousness relative to the model's own untreated chronic stage.
+*Decided (Robyn, 13 Dec):* yes.
 
 **8. Optima's PMTCT, infant diagnosis and PrEP.** These are interventions but sit in Optima's births and transmission code. They are switched off when another model's interventions come in, so the swap runs, but it isn't exactly one part.
 *Proposed:* move them into Optima's interventions, and check the results stay within noise.
+*Decided (Robyn, 13 Dec):* yes.
 
 **9. Signing off Optima′.** Within 2% of Optima every year 2000–2020 except new infections in 2017 and 2020. The 2020 excess also shows up in Optima's own code run at a smaller time step, so it comes from how Optima holds its cascade shares from 2020, not from our rebuild.
 *Proposed:* sign off, with the 2020 cause investigated but not blocking.
+*Decided (Robyn, 13 Dec):* signed off.
 
 **10. Scope for 15 December.**
 *Proposed:* present the parts, the Optima path to a network, and the three levers as here; the interventions and progression swaps between EMOD′ and Optima′ both ways; the infectiousness-on-ART lever as a first lever swap (parameters only, so cheap); and the reference gaps (EMOD's total about 35% high; our Optima project is not the one MIHPSA published). Optima's network, the full network and population swaps, and HIVsim ↔ Optima′ move to January.
+*Robyn, 13 Dec:* work on it today and see. The 15 Dec aim is a demonstration that the method works (`interim_2026-12-15.md`).
 
 ## Problems found while writing this
 
-- **EMOD's published campaign.** The campaign file is set in `scenarios.csv`. EMOD's naming rule then shows the published runs used `campaign_Malawi_20220422_recalib.json`, while we run a later file (`20251215`). The 2022 file is in the EMOD team's public repo: unlike ours, it has no non-suppressive ART at ART start and no PrEP. Still the most likely reason EMOD's total is about 35% too high; analysis 30 runs EMOD with it.
+- **EMOD's published campaign.** The campaign file is set in `scenarios.csv`. EMOD's naming rule then shows the published runs used `campaign_Malawi_20220422_recalib.json`, while we run a later file (`20251215`). The 2022 file is in the EMOD team's public repo: unlike ours, it has no non-suppressive ART at ART start and no PrEP. Analysis 30 (13 Dec): with the 2023 files EMOD gives the published total (median 32.8k in 2024 as published, 30.7k with the mortality fix, against 30,582) and Figure 3A's shares within 3 points. The campaign version explains the gap.
 - **Stored runs could be reused by mistake.** The code that skips runs already done didn't check which parameter sets they used. No result was affected (every analysis so far used the same sets). Fixed 9 Dec: the runner refuses a stored run made with other sets.
-- **EMOD′'s interventions saw only HIV deaths as people dying in the step;** the other models count all deaths. A difference between our rebuilds, not the models. Fixed 9 Dec; analysis 31 checks it is within noise.
+- **EMOD′'s interventions saw only HIV deaths as people dying in the step;** the other models count all deaths. A difference between our rebuilds, not the models. Fixed 9 Dec; within noise (analysis 31).
 - **HIVsim's reference isn't ready as an end point.** Its parameter set is provisional, fitted with mortality on ART switched off, and its general testing starts only in 2009.
 
 ## Order of work
