@@ -1,4 +1,4 @@
-"""Digitise Bansi-Matharu et al. 2025 Figure 3A (Malawi), EMOD and Optima HIV panels.
+"""Digitise Bansi-Matharu et al. 2025 Figure 3A (Malawi), EMOD, Optima HIV and Synthesis panels.
 
 Each bar (one per year, 2000-2040) is sampled down its centre (3 px wide), every pixel
 between the 100% and 0% ticks is assigned to the nearest of the four legend colours or
@@ -17,8 +17,9 @@ from PIL import Image
 
 IMG = 'resources/bansi-matharu2025_fig3.jpg'
 OUT = 'common/fig3a_malawi.csv'
-# Pixel rows of the 100% and 0% ticks, found from the y-axis tick marks (x = 85-88)
-PANELS = [('EMOD', 153, 340), ('Optima HIV', 405, 592)]
+# Pixel rows of the 100% and 0% ticks, found from the y-axis tick marks (x = 85-88, and 577-582 for the right column),
+# and the panel's pixel columns
+PANELS = [('EMOD', 153, 340, 95, 552), ('Optima HIV', 405, 592, 95, 552), ('Synthesis', 405, 592, 586, 1045)]
 COLOURS = {'undiagnosed': (150, 210, 230), 'diagnosed_never_treated': (250, 190, 40),
            'on_art': (160, 200, 110), 'interrupted_art': (200, 90, 90), None: (255, 255, 255)}
 CATS = [c for c in COLOURS if c]
@@ -32,10 +33,10 @@ HEADER = """\
 """
 
 
-def bar_centres(im, row):
-    coloured = im[row, 95:552].min(1) < 200
+def bar_centres(im, row, x0=95, x1=552):
+    coloured = im[row, x0:x1].min(1) < 200
     centres, start = [], None
-    for x, c in zip(range(95, 552), coloured):
+    for x, c in zip(range(x0, x1), coloured):
         if c and start is None:
             start = x
         elif not c and start is not None:
@@ -49,8 +50,8 @@ def main():
     refs = np.array(list(COLOURS.values()))
     names = list(COLOURS)
     rows = []
-    for model, y100, y0 in PANELS:
-        xs = bar_centres(im, y0 - 5)
+    for model, y100, y0, x0, x1 in PANELS:
+        xs = bar_centres(im, y0 - 5, x0, x1)
         assert len(xs) == 41, (model, len(xs))
         for year, x in zip(range(2000, 2041), xs):
             col = im[y100 - 3:y0 + 1, x - 1:x + 2].mean(1)
