@@ -99,8 +99,14 @@ def test_newp_matrices_and_age_bands():
         assert np.all(np.abs(z) < 4.5), (sx, np.round(z, 1))
 
 
-PARS = dict(newp_factor=2, sex_beh_trans_matrix_m=2, sex_beh_trans_matrix_w=10)
-TPARS = dict(fold_tr_newp=0.4, fold_change_w=1.5, fold_change_yw=3, fold_change_sti=2)
+# Busy, with prevalence higher among those with new partners at the start and many in primary infection, so that the
+# cap, the activity weighting and the jitter's order matter
+PARS = dict(newp_factor=2, sex_beh_trans_matrix_m=9, sex_beh_trans_matrix_w=9)
+TPARS = dict(fold_tr_newp=0.3, fold_change_w=1.5, fold_change_yw=3, fold_change_sti=2)
+
+
+def mock():
+    return MockHIV(prev=0.3, prev_active=0.8, bands=(0.2, 0.1, 0.15, 0.15, 0.1, 0.3))
 
 
 def test_expected_infections_proportional():
@@ -108,8 +114,8 @@ def test_expected_infections_proportional():
     by Synthesis's formula, 1 − E[(1 − r)^nip] with nip = min(Poisson(newp·p), newp), then the long-term partner
     (catches a missing cap at newp, infected partners not tried in turn, the jitter applied before fold_tr_newp) """
     obs, exp = np.zeros(2), np.zeros(2)
-    for seed in (1, 2, 3, 4):
-        sim = make_sim(n=40_000, steps=40, hiv=MockHIV(prev=0.25), expected=True, net_pars=PARS, t_pars=TPARS, seed=seed)
+    for seed in (1, 2, 3):
+        sim = make_sim(n=80_000, steps=40, hiv=mock(), expected=True, net_pars=PARS, t_pars=TPARS, seed=seed)
         sim.run()
         t = sim.diseases.synth_t
         obs += np.bincount(t.log().route, minlength=2)
@@ -133,7 +139,7 @@ def test_traced_matches_proportional():
     for mode, seeds in (('proportional', (11, 12, 13)), ('traced', (11, 12, 13))):
         obs, exp, logs[mode] = np.zeros(2), np.zeros(2), []
         for seed in seeds:
-            sim = make_sim(n=40_000, steps=40, mode=mode, hiv=MockHIV(prev=0.25), net_pars=PARS, t_pars=TPARS, seed=seed, expected=True)
+            sim = make_sim(n=80_000, steps=40, mode=mode, hiv=mock(), net_pars=PARS, t_pars=TPARS, seed=seed, expected=True)
             sim.run()
             t = sim.diseases.synth_t
             L = t.log()

@@ -64,6 +64,12 @@ def truncated_mean(m, s):
     return np.where(s > 0, m*st.norm.cdf(z) + s*st.norm.pdf(z), np.maximum(m, 0))
 
 
+def capped_mean(m, s, a):
+    """ E[min(1, a·max(0, m + sZ))], a > 0 """
+    c = 1/np.asarray(a, float)
+    return a*(truncated_mean(m, s) - truncated_mean(np.asarray(m) - c, s))
+
+
 class SynthT(ss.Disease):
     """
     HIV Synthesis's transmission over `SynthPartners`: see the module docstring
@@ -252,15 +258,15 @@ class SynthT(ss.Disease):
     def expected_infections(self, sus, newp, band, male, acq):
         """ Synthesis's expected number of infections this step among `sus` (before drawing), proportional mode's
         arithmetic: per person 1 − E[(1 − r)^nip] for new partners, nip = min(Poisson(newp·p), newp) and r the mean
-        per-partner probability over the band's VL mix, then the long-term partner's for those not infected (the cap
-        of a probability at 1 and short-term migration are ignored) """
+        per-partner probability over the band's VL mix, then the long-term partner's for those not infected (short-term
+        migration is ignored) """
         net, fn = self.net, self.sp['fold_tr_newp']
         ok = (newp > 0) & (band > 0)
         pnew = np.zeros(len(sus))
         if ok.any():
             p, u = self.partner_mix(male[ok], band[ok])
             u = u/np.maximum(u.sum(1, keepdims=True), 1e-300)
-            r = (u*truncated_mean(self.mu*fn, TR_SD)[None, :]).sum(1)*acq[ok]
+            r = (u*capped_mean((self.mu*fn)[None, :], TR_SD[None, :], acq[ok][:, None])).sum(1)
             k = newp[ok].astype(int)
             lam = p*k
             q = 1 - np.minimum(r, 1)
@@ -274,7 +280,7 @@ class SynthT(ss.Disease):
         vls, ep1 = net.epvls.raw[sus], net.epi_tm1.raw[sus]
         mean = np.where(vls, self.mu[0], np.where(~ep1, self.mu[5], 0.05*self.sp['fold_tr']))
         sd = np.where(vls, TR_SD[0], np.where(~ep1, TR_SD[5], EP_SD))
-        pep = np.where(epi, np.minimum(truncated_mean(mean, sd)*acq, 1), 0.0)
+        pep = np.where(epi, capped_mean(mean, sd, acq), 0.0)
         return float(pnew.sum()), float(((1 - pnew)*pep).sum())
 
     def log(self):
