@@ -186,8 +186,9 @@ class SynthPartners(ss.Network):
         pars (dict): one run's parameters by their SAS names (pars.sample()'s draw); missing ones from DEFAULTS
         mode (str): 'proportional' (no edges: transmission draws partners from the totals, as Synthesis) or 'traced'
         cap (str): in traced mode, 'poisson' (Synthesis's number of infected partners) or 'binomial' (see the docstring)
-        pop_scale (float): Synthesis's population (100,000) over this one's people, for the absolute thresholds (by
-            default from the number of people at the start, who in Synthesis′ include those entering later)
+        pop_scale (float): Synthesis's population (100,000) over this one's, for the absolute thresholds (by default
+            100,000 over the cohort of the demographics module that has `n_cohort`, SynthPop, whose people under 15 at
+            the start don't exist yet; else over the number of people at the start)
         feedback (bool): Synthesis's balancing of new partners, rred_balance and the rred_a rescaling (False, not in
             Synthesis, holds each person's rred fixed, e.g. to check the transition matrices' stationary behaviour)
     """
@@ -241,7 +242,8 @@ class SynthPartners(ss.Network):
         super().init_post(add_pairs=False)
         ppl = self.sim.people
         if self.pop_scale is None:
-            self.pop_scale = 100_000/len(ppl)
+            cohort = next((d.n_cohort for d in self.sim.demographics() if hasattr(d, 'n_cohort')), None)
+            self.pop_scale = 100_000/(cohort or len(ppl))
         self.initial_behaviour(ppl.auids)
         self.compute_totals()
         return
@@ -355,10 +357,6 @@ class SynthPartners(ss.Network):
         self.n_start = ppl.uid.len_used
         self.inf0 = np.zeros(self.n_start, bool)
         self.inf0[au] = hiv.infected.raw[au]
-        iu = au[self.inf0[au]]
-        self.own_inf = np.zeros(self.n_start) # Each infected person's infectiousness per partner per quarter (their own vl_tm1, primary_tm1)
-        if len(iu):
-            self.own_inf[iu] = hiv.infectiousness(ss.uids(iu))
         self.adc0 = np.zeros(self.n_start, bool)
         if hasattr(hiv, 'adc'):
             self.adc0[au] = np.asarray(hiv.adc.raw[au], bool)
@@ -381,6 +379,12 @@ class SynthPartners(ss.Network):
         female = ppl.female.raw[u]
         male = ~female
         self.ti_active[u] = np.where(self.ti_active.raw[u] < 0, self.ti, self.ti_active.raw[u])
+        # Each infected person's infectiousness per partner per quarter, from their vl_tm1 and primary_tm1, which the
+        # disease sets in its step_state() (after start_step(), before this)
+        iu = au[self.inf0[au]]
+        self.own_inf = np.zeros(self.n_start)
+        if len(iu):
+            self.own_inf[iu] = self.hiv.infectiousness(ss.uids(iu))
 
         # Shift last step's values (3366–3372)
         self.epi_tm1[u] = self.epi.raw[u]
@@ -575,7 +579,7 @@ class SynthPartners(ss.Network):
         g = rng.random(n)
         both = hiv & epi
         if not np.isnan(rb):
-            gone = both & ((female & (rb > 1) & (g > 1/rb)) | (male & (rb < 1) & (g > rb)))
+            gone = both & ((female & (rb > 1) & (g > 1/max(rb, 1e-300))) | (male & (rb < 1) & (g > rb))) # rb > 1 guards 1/rb
             epi &= ~gone
             ep = ep & ~gone
             self.ep[u] = ep
@@ -663,7 +667,7 @@ class SynthPartners(ss.Network):
         inf = np.asarray(hiv.infected.raw[a], bool)
         vlb = np.zeros(len(a), int)
         if inf.any():
-            vlb[inf] = hiv.vl_band(ss.uids(a[inf]))
+            vlb[inf] = hiv.vl_band(ss.uids(a[inf]), lag=0) # This step's VL: next step's vl_tm1
         reg = self.registd(a)
         onart = np.asarray(hiv.onart.raw[a], bool) & inf
         naive = np.asarray(hiv.naive.raw[a], bool) | ~inf
@@ -700,6 +704,14 @@ class SynthPartners(ss.Network):
             T['prop_diag'] = np.where(den > 0, diag/np.where(den > 0, den, 1), 0.0)
             T['prop_naive'] = np.where(diag > 0, nai/np.where(diag > 0, diag, 1), 0.0)
             T['p_onart'] = np.where(st > 0, ona/np.where(st > 0, st, 1), 0.0)
+            # Transmitted resistance by VL band (the disease's majority mutations, if it has them), weighted as above:
+            # for infections whose source is drawn from totals or virtual (Synthesis's t_prop_vlg*_rm, 6555-6672, pooled)
+            T['res_band'] = {}
+            for c in ('nnrti', 'm184v', 'k65r', 'insti'):
+                if hasattr(hiv, c):
+                    x = inf & (np.nan_to_num(np.asarray(getattr(hiv, c).raw[a], float)) > 0)
+                    num = np.bincount(k[x], weights=np_[x], minlength=7)[1:]
+                    T['res_band'][c] = np.where(den > 0, num/np.where(den > 0, den, 1), 0.0)
             # Long-term partners (21407–21437, 21836–21864)
             S_ep = by(ep)
             epnewp = ep*(newp >= 1)

@@ -59,7 +59,7 @@ class MockHIV(ss.Disease):
         self.naive[u] = ~ever
         return
 
-    def vl_band(self, uids):
+    def vl_band(self, uids, lag=1): # No natural history: the same with either lag
         vl, prim = self.vl.raw[uids], self.primary.raw[uids]
         return np.where(prim, 6, 1 + np.searchsorted([2.7, 3.7, 4.7, 5.7], vl, side='right'))
 

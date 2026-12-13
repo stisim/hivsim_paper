@@ -30,6 +30,9 @@ attribution 7755–8100), over `network.SynthPartners`.
   - The long-term partner is virtual in both: its status is the network's `epdiag`/`epart` of last step, and, when
     diagnosed and not on ART, never treated with the VL band's share; started ART → on ART with the band's share,
     [text removed from history]
+- **Seeding** (7175–7180): in the step at `startyr` (1989.25, also for Malawi), after transmission, people 15–64 with
+  `newp` ≥ `newp_seed` (7) not yet infected are infected with probability 0.8, in primary infection, with no
+  transmitted resistance; recorded with route 2 and category −1 (no source). (MSM seeding is off, as MSM are.)
 - **Records** (`self.log()`): each infection's step, person, route (0 new partner, 1 long-term partner), source VL band
   (1–6), cascade status (0 undiagnosed, 1 diagnosed never treated, 2 on ART, 3 off ART: Synthesis's I_undiag,
   I_diag_naive, I_onart, I_offart) and source uid (−1 if virtual).
@@ -44,11 +47,12 @@ DEFAULTS = dict(
     tr_rate_primary=0.16, tr_rate_undetec_vl=0.0, fold_tr=1.0, fold_tr_newp=0.7,
     fold_change_w=NET_DEFAULTS['fold_change_w'], fold_change_yw=NET_DEFAULTS['fold_change_yw'], fold_change_sti=NET_DEFAULTS['fold_change_sti'],
     exp_setting_lower_p_vl1000=0, external_exp_factor=1.0, rate_exp_set_lower_p_vl1000=0.0,
+    startyr=1989.25, newp_seed=7, # Seeding (151-160, 7175-7180): not overridden for Malawi, which starts in 1984
 )
 TR_SD = np.array([0.000025, 0.0025, 0.0075, 0.015, 0.025, 0.075]) # Jitter by VL band 1–6
 EP_SD = 0.0125 # The long-term partner's fixed rate's jitter
 CATEGORIES = ['undiagnosed', 'diagnosed_naive', 'on_art', 'off_art']
-ROUTES = ['new_partner', 'long_term_partner']
+ROUTES = ['new_partner', 'long_term_partner', 'seed']
 
 
 def tr_means(sp):
@@ -128,16 +132,15 @@ class SynthT(ss.Disease):
         return m
 
     def start_step(self):
-        """ The sources' VL band and cascade status at the step's start (traced mode) """
+        """ The sources' cascade status at the step's start (traced mode; their VL band is read in step(), after the
+        disease's step_state() has set last period's VL) """
         super().start_step()
         ppl, hiv = self.sim.people, self.hiv
         n = ppl.uid.len_used
         au = ppl.auids
         iu = au[np.asarray(hiv.infected.raw[au], bool)]
-        self.band0 = np.zeros(n, int)
         self.cat0 = np.zeros(n, int)
         if len(iu):
-            self.band0[iu] = hiv.vl_band(ss.uids(iu))
             reg = self.net.registd(iu)
             naive = np.asarray(hiv.naive.raw[iu], bool)
             onart = np.asarray(hiv.onart.raw[iu], bool)
@@ -202,7 +205,7 @@ class SynthT(ss.Disease):
             pos[sus] = np.arange(len(sus))
             keep = (s < len(net.inf0)) & net.inf0[np.minimum(s, len(net.inf0) - 1)] & (pos[d] >= 0)
             who, src = pos[d[keep]], s[keep]
-            vlb = self.band0[src]
+            vlb = np.asarray(hiv.vl_band(ss.uids(src)), int) if len(src) else np.zeros(0, int)
         risk = self.band_rate(vlb, fn)*acq[who]
         hit = rng.random(len(who)) < risk
         first = np.full(len(sus), len(who)) # Each person's first infected partner that infects (the order tried)
@@ -233,9 +236,30 @@ class SynthT(ss.Disease):
         if len(new):
             route = np.concatenate([np.zeros(len(n1), int), np.ones(len(by_ep), int)])
             source = np.concatenate([src_n, np.full(len(by_ep), -1)])
-            hiv.infect(ss.uids(new), source=source, route=route)
+            vl_all = np.concatenate([vl_n, epb_hit])
+            rb = net.totals.get('res_band', {})
+            if rb: # Transmitted resistance for sources drawn from totals or virtual (source -1): the source's VL band's shares
+                hiv.infect(ss.uids(new), source=source, route=route, tdr={c: v[vl_all - 1] for c, v in rb.items()})
+            else:
+                hiv.infect(ss.uids(new), source=source, route=route)
             self.records.append(dict(ti=np.full(len(new), self.ti), year=np.full(len(new), self.t.now('year')), uid=new, route=route,
                                      vl_source=np.concatenate([vl_n, epb_hit]), category=np.concatenate([cat_n, cat_e]), source=source,
+                                     female=ppl.female.raw[new], age=ppl.age.raw[new]))
+        self.seed(sus)
+        return
+
+    def seed(self, sus):
+        """ HIV's introduction at startyr (7175-7180), after this step's transmission """
+        if abs(self.t.now('year') - self.sp['startyr']) > 1e-6:
+            return
+        ppl, hiv = self.sim.people, self.hiv
+        sus = sus[~np.asarray(hiv.infected.raw[sus], bool)]
+        new = sus[(self.net.newp.raw[sus] >= self.sp['newp_seed']) & (self.rng.random(len(sus)) < 0.8)]
+        if len(new):
+            hiv.infect(ss.uids(new))
+            k = len(new)
+            self.records.append(dict(ti=np.full(k, self.ti), year=np.full(k, self.t.now('year')), uid=new, route=np.full(k, 2),
+                                     vl_source=np.full(k, 0), category=np.full(k, -1), source=np.full(k, -1),
                                      female=ppl.female.raw[new], age=ppl.age.raw[new]))
         return
 
