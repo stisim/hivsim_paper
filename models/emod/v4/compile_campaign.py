@@ -271,7 +271,7 @@ def compile_campaign(inp):
         if extra.get(name) and t is not None: # Runs after the deliveries before it in EMOD's order: event terms that select nobody
             t = t | any_of([ref(p) & ~ref(p) for p in extra[name]])
         kw = dict(x['kw'])
-        trigger, cond = ss.conditions.split_events(all_of([t, x['cond']])) if t is not None or x['cond'] is not None else (None, None) # Its events trigger it, the rest says who is eligible
+        trigger, cond = ss.internals.conditions.split_events(all_of([t, x['cond']])) if t is not None or x['cond'] is not None else (None, None) # Its events trigger it, the rest says who is eligible
         delay = kw.pop('delay', None)
         when = kw.pop('when', None) or (ss.on(trigger, delay=delay) if delay is not None else trigger)
         out.append(ss.Delivery(name=name, when=when, who=kw.pop('who', None) or cond, disease='hiv', **kw))
@@ -283,7 +283,7 @@ def order(specs, trig):
     children = defaultdict(list)
     roots = []
     for x in specs:
-        parents = {r.args[0] for r in trig[x['name']]} | {leaf.args[0] for leaf in ss.conditions.event_leaves(x['cond'])}
+        parents = {r.args[0] for r in trig[x['name']]} | {leaf.args[0] for leaf in ss.internals.conditions.event_leaves(x['cond'])}
         if not parents:
             roots.append(x['name'])
         for p in parents:
@@ -328,7 +328,7 @@ def after_previous(seq, specs, trig, cas, depth=4):
     def interact(a, b):
         (sa, da), (sb, db) = st[a], st[b]
         return (sa is not None and sa in db) or (sb is not None and sb in da) or (sa is not None and sb is not None and sa != sb)
-    leaves = lambda n: {r.args[0] for r in trig[n]} | {leaf.args[0] for leaf in ss.conditions.event_leaves(by[n]['cond'])}
+    leaves = lambda n: {r.args[0] for r in trig[n]} | {leaf.args[0] for leaf in ss.internals.conditions.event_leaves(by[n]['cond'])}
     deps = {n: (leaves(n) if n not in delayed else set()) for n in seq}
     children = defaultdict(list)
     for n in seq:
