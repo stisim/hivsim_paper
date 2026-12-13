@@ -1,0 +1,56 @@
+# Interim deliverable, 15 December 2026: does the idea work?
+
+*Draft, 13 Dec. Figures: `figures/`, described in `figures_fidelity.md` and `figures_decomposition.md`. Each claim cites the analysis it comes from (`analyses/NN_*/SUMMARY.md`).*
+
+## The question
+
+EMOD-HIV and Optima HIV disagree, for Malawi, on how many new infections there are and where they come from: in Figure 3A of Bansi-Matharu et al. (2025), Optima attributes 28% of 2020 sexual transmissions to people diagnosed but never treated, EMOD 4%; EMOD attributes 41% to people on ART, Optima 18%. We want to know which parts of the models cause this.
+
+## The method
+
+1. Rebuild each model in Starsim (**EMOD′**, **Optima′**) from the same kinds of parts: population, network, disease, interventions, measurement (`docs/components.md`).
+2. Check each rebuild reproduces its original.
+3. Swap parts between the rebuilds one at a time, with common random numbers. The change in output at each step is that part's contribution to the gap. A model with every part swapped must equal the other model exactly (endpoint identity).
+4. Refit after each swap, to separate what a part does from what calibration would absorb.
+
+The idea works if each of these steps can be done, and if the steps give clear, stable answers.
+
+## Evidence that it works
+
+**1. The rebuilds reproduce the originals.**
+- EMOD′ matches EMOD within run-to-run noise, part by part and whole (analyses 02–06, 09, 17).
+- Optima′ as equations matches Optima within 2% every year 2000–2020, except new infections in 2017 and 2020 (2.2%, 2.4%; the 2020 excess comes from Optima's own handling of time, analysis 19). Signed off 13 Dec.
+- Optima′ as agents matches its equations (within 0.35% at 400,000 agents, analysis 20); as separate swappable modules it matches in distribution (analysis 26).
+
+**2. The reference points are settled.**
+- EMOD's published total was the open problem: we got ~35% too many infections (analysis 25). With the campaign files the published runs used, real EMOD gives the published total (median 32.8k against 30,582 in 2024) and Figure 3A's shares within 3 points (analysis 30). The gap was a campaign version.
+- Our Optima project (2022) is not the calibration MIHPSA published. Optima's ends are ours, measured the same way as EMOD's.
+
+**3. Swapping a part gives clear answers, both ways.**
+- **Interventions (the cascade, C)** carry the split between "diagnosed never treated" and "on ART": 0.5–0.75 of the gap in each direction, and C and H together close essentially all of the diagnosed-never-treated gap (analyses 24, 27).
+- **Natural history (H)** drives the number of new infections, with the same sign in both directions, 10–12 times the gap in totals as a Shapley value (analyses 27, 29).
+- **Infectiousness on ART** (only parameters swapped) moves new infections by more than the whole gap either way in 2020 (1.5× and 3.5×; 0.8× and 1.7× in 2024), but the on-ART share by only ~12% of its gap (analysis 32).
+- **What's left is visible too.** Going into Optima′, C and H close only about half of the on-ART gap (0.45 in 2020); the rest sits in the parts not yet swapped. Going into EMOD′ they close all of it (1.1).
+- So the two models' near-agreement on the total hides large differences that offset each other. That's a finding the method makes visible.
+
+**4. The answers survive calibration.** Refitting each hybrid to the same targets absorbs part of the effect on infections (about 73% of H's effect on EMOD′, 28% on Optima′; ~85% of C's on EMOD′), but the share findings stay (analyses 28, 29).
+
+**5. A full path lands exactly on the other model.** HIVsim → EMOD′, swapping every part in turn: 1,000 runs, no errors, and both ends bit-identical to the models built directly (analysis 16).
+
+**6. Parts combine.** *[Analysis 33, running: every part that can be swapped today taken together, both ways; how much of the gap they close and what is left for the parts not yet swappable.]*
+
+**7. The model that isn't agent-based can be given a network.** *[Analysis 34, running: Optima's mixing as one-off contacts between agents (level 2), checked against Optima′'s average force of infection.]*
+
+**8. The infrastructure is on released software.** As of 13 Dec, the repo runs on Starsim 4.0.1 and STIsim 2.0.0. *[Within-noise check: analysis 33.]*
+
+## Decisions taken (13 Dec)
+
+Recorded in `docs/components.md`: failure on ART belongs to the disease, re-suppression to interventions; where HIVsim lacks a feature the other models have, it's added as an intervention; Optima gets a network from its mixing matrices (level 2), and the network swap goes through the other model's measured mixing; mother-to-child transmission belongs to the disease; outputs use current sex workers and clients; Optima hybrids start in 1990; infectiousness from another model's disease is relative to its own untreated chronic stage; Optima's PMTCT, infant diagnosis and PrEP move into its interventions; Optima′ signed off. Open: where ART's effect sizes sit (disease or intervention; EMOD and HIVsim put them in the intervention, Optima in the disease).
+
+## What's left (January to March)
+
+- Rebuild EMOD′ on the 2023 campaign (the published reference) and recheck its fidelity.
+- Complete the core path: seeding and transmission, network (via level 2), population; endpoint identity EMOD′ ↔ Optima′; the Shapley decomposition with intervals.
+- HIVsim as a third model: its interventions as a table, its reference refit; HIVsim ↔ Optima′.
+- The treatment-interruption scenarios (2026–2035) and the intervention ranking.
+- Manuscript and submission by 31 March 2027.
