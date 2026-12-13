@@ -5,9 +5,11 @@ putting them together in the runner's canonical order, so `build(all Optima′)`
 
 - D: `OptimaDR`, Optima's demography and its 39 populations, with R (risk transitions between them): on Optima paths
   D and R are one step (docs/swap_design.md §1.4), so `make_R` gives nothing.
-- N: none. Optima's transmission has no network: N and T are one step (D12), so `make_N` gives nothing and T is
-  `OptimaT`, the force of infection by population pair. `make_RN` gives nothing either.
-- T: `OptimaT`; H: `OptimaH`; S: `OptimaS` (Optima's 1990 state); V: T, H and S (the runner's coarse slot).
+- N and T: by default (level 1) no network, and T is `OptimaT`, Optima's average force of infection by population
+  pair (N and T are one step, D12). With `NETWORK` (or the runner's context `network=True`; level 2,
+  docs/components.md), N is `acts.OptimaActs`, Optima's acts as one-off contacts, and T is `acts.OptimaNetT`,
+  transmission over them. `make_RN` gives nothing.
+- H: `OptimaH`; S: `OptimaS` (Optima's 1990 state); V: T, H and S (the runner's coarse slot).
 - C: Optima's cascade as a table (common/cascade/tables/malawi_optima_params.csv, analysis 23), run as agents by
   `common.cascade.pathways.TableCascade` on the host of H's model (or V's), with the people per agent of D's model
   (its `SCALE`) for the table's numbers (number on ART, viral-load monitoring).
@@ -37,7 +39,8 @@ PREGNANCY = None # Optima's D's pregnancy record (OptimaDR's `pregnancy`): None,
 N_AGENTS = 100_000 # Agents in 1990 (about 1% of Malawi), as analyses 20-24
 DT = 0.02 # Years, as Optima′ as agents (agents.make_sim)
 START = 1990
-SLOTS = ['D', 'S', 'T', 'H', 'C'] # The order make_sim() calls them in (the runner's canonical order)
+NETWORK = False # Level 2: Optima's acts as a network (N) and transmission over it (T); False, Optima's average force of infection (T only)
+SLOTS = ['D', 'N', 'S', 'T', 'H', 'C'] # The order make_sim() calls them in (the runner's canonical order)
 LISTS = ['demographics', 'networks', 'diseases', 'interventions', 'connectors', 'analyzers']
 
 
@@ -110,9 +113,17 @@ def make_R(params, ctx):
     return {}
 
 
+def network(ctx):
+    """ Whether Optima′'s mixing is a network (level 2): the context's `network`, else `NETWORK` """
+    return getattr(ctx, 'network', None) if getattr(ctx, 'network', None) is not None else NETWORK
+
+
 def make_N(params, ctx):
-    """ Nothing: Optima's transmission has no network (T) """
-    return {}
+    """ Optima's acts as one-off contacts (level 2), or nothing (level 1: the mixing is in T) """
+    if not network(ctx):
+        return {}
+    import acts as on
+    return dict(networks=[on.OptimaActs()])
 
 
 def make_RN(params, ctx):
@@ -120,7 +131,10 @@ def make_RN(params, ctx):
 
 
 def make_T(params, ctx):
-    """ Optima's force of infection by population pair """
+    """ Optima's force of infection by population pair (level 1), or transmission over N's acts (level 2) """
+    if network(ctx):
+        import acts as on
+        return dict(diseases=[on.OptimaNetT(host=host_of(ctx), beta=knob(ctx, 'beta'))])
     import modules as om
     return dict(diseases=[om.OptimaT(host=host_of(ctx), beta=knob(ctx, 'beta'))])
 
@@ -169,12 +183,12 @@ def join(*parts):
     return kw
 
 
-def make_sim(seed=1, stop=2021, n_agents=N_AGENTS, outputs=True, analyzers=(), **kwargs):
-    """ Optima′ as modules, from its slot factories, as the runner builds it (with `common.outputs.Outputs` last if `outputs`, after `analyzers`) """
+def make_sim(seed=1, stop=2021, n_agents=N_AGENTS, outputs=True, analyzers=(), network=None, **kwargs):
+    """ Optima′ as modules, from its slot factories, as the runner builds it (with `common.outputs.Outputs` last if `outputs`, after `analyzers`); `network`: level 2 (default `NETWORK`) """
     import starsim as ss
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
-    ctx = SimpleNamespace(seed=seed, stop=stop, n_agents=n_agents)
+    ctx = SimpleNamespace(seed=seed, stop=stop, n_agents=n_agents, network=network)
     params = pars()
     kw = join(*[globals()[f'make_{s}'](params, ctx) for s in SLOTS])
     kw['analyzers'] = kw.get('analyzers', []) + list(analyzers)
