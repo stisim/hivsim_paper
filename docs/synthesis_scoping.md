@@ -34,6 +34,8 @@ HIV Synthesis is one of the four models in Figure 3A of Bansi-Matharu et al. (20
 
 ## Findings that shape the plan
 
+*Update, 13 Dec (`synthesis/pmed_2026.md`): the PLoS Med 2026 deaths paper deposits Synthesis's code on Figshare (Zimbabwe, `ZIM21Jan25`). Its Malawi twin `MLW21Jan25` (branch `Deaths-cascade`) differs only in the Malawi include, age table and calibration windows, and both contain the infection-source split. So the version question has a published answer without asking UCL: **Synthesis′ targets `MLW21Jan25` with `malawi_parameters.sas`.** Points 1 and 3 below still hold for the exact Lancet Global Health runs and parameter sets.*
+
 [text removed from history]
    - a counter reset typo;
    [text removed from history]
