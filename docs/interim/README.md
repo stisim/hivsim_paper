@@ -37,11 +37,11 @@ The idea works if each of these steps can be done, and if the steps give clear, 
 
 **5. A full path lands exactly on the other model.** HIVsim → EMOD′, swapping every part in turn: 1,000 runs, no errors, and both ends bit-identical to the models built directly (analysis 16).
 
-**6. Parts combine.** *[Analysis 33, running: every part that can be swapped today taken together, both ways; how much of the gap they close and what is left for the parts not yet swappable.]*
+**6. Parts combine, and show where to look next.** Taking Optima's interventions and natural history together into EMOD′ reproduces Optima′'s Figure 3A shares within 6 points; once refitted, its new infections too (what remains: −2.2k, 95% CI −6.3k to +1.8k). The other way, into Optima′, they close "diagnosed, never treated" but leave about 20 points of "on ART" and 25 of "undiagnosed" to the parts not yet swapped: the network, population, seeding and transmission (analysis 33).
 
 **7. The model that isn't agent-based now has a network.** Optima's mixing as one-off contacts between agents (level 2, built 13 Dec) reproduces Optima′'s average force of infection within agent noise: counts within 0.14% on average, Figure 3A shares within 0.25 points, prevalence by group within 0.11 points (100,000 agents, 40 seeds; analysis 34). So the network becomes a swappable part for all three models, and the network swap can go through the other model's measured mixing without choosing partnership durations for Optima.
 
-**8. The infrastructure is on released software.** As of 13 Dec, the repo runs on Starsim 4.0.1 and STIsim 2.0.0. *[Within-noise check: analysis 33.]*
+**8. The infrastructure is on released software.** As of 13 Dec, the repo runs on Starsim 4.0.1 and STIsim 2.0.0 (all 57 tests pass). Optima′ gives bit-identical results to the old pin; EMOD′ the same results within noise (analysis 33).
 
 ## Decisions taken (13 Dec)
 
