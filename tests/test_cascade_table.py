@@ -1,7 +1,7 @@
 """
 Optima's cascade as a table (common/cascade/tables/malawi_optima_params.csv; pathways.py, rates.py): Optima′ running it.
 
-    pytest tests/test_cascade_table.py    # env hp_rc3; about a minute
+    pytest tests/test_cascade_table.py    # env hp_v4; about a minute
 """
 import sys
 from pathlib import Path

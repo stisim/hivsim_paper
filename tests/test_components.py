@@ -5,7 +5,7 @@ V as three modules (EmodS, EmodT, EmodH) on one random stream (`shared_stream`, 
 the runs of EmodHIV as one module (hiv.py at SPLIT), with every cascade, the fixes, and on HIVsim's D and RN
 (EmodTOnSti), with EMOD's infection and death logs and the outputs' table.
 
-    PYTHONPATH=<STIsim rs-v4-art-mortality>:<Starsim rs-nov16> pytest tests/test_components.py -n 8    # env hp_rc3; about 2 minutes on 8 cores
+    pytest tests/test_components.py -n 8    # env hp_v4; about 2 minutes on 8 cores
 
 Each case runs in its own process (`python tests/test_components.py <case>`), since the two models have modules of the
 same name (as they were at REF: cascade_host, and EMOD's cascade against common/cascade).

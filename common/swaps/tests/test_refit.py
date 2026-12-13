@@ -2,7 +2,7 @@
 Tier 2: the knobs (common/knobs.py) and the refit (common/swaps/refit.py). The fast ones take seconds; the ones that run
 EMOD′ and Optima′ about a minute each.
 
-    conda run -n hp_rc3 python -m pytest common/swaps/tests/test_refit.py -v
+    conda run -n hp_v4 python -m pytest common/swaps/tests/test_refit.py -v
 """
 import sys
 from pathlib import Path

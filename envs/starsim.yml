@@ -1,6 +1,6 @@
 # Optima′ (models/optima/v4) and HIVsim, on Starsim v4
 #   conda env create -f envs/starsim.yml
-name: starsim
+name: hp_v4
 channels: [conda-forge]
 dependencies:
   - python=3.12 # Starsim 4 needs >=3.12
@@ -8,8 +8,8 @@ dependencies:
   - pytest
   - pytest-xdist # Tests run in parallel by default (pytest.ini)
   - pip:
-    - starsim==4.0.0rc4 # From PyPI, with its kernels already built
-    # Also needs Starsim PR #1614 (branch rs-nov16, 6c92fa7b: v4 at dfd4c003, with speed fixes for the declared ODE and loud errors for the old method names) until it is released: a checkout on PYTHONPATH ahead of this, with its Rust kernels built (starsim/solvers/rust/build)
-    - stisim @ git+https://github.com/starsimhub/stisim@085c3f6cb642de653d0f748675bacad9c8e6ebe7 # rs-v4-art-mortality (STIsim PR #613, on #612: ART as its own declared module, condom and bare-network fixes; mortality options off by default), ported to Starsim v4 as of #1614
+    - starsim==4.0.1 # From PyPI, with its kernels already built
+    - stisim==2.0.0
+    - openpyxl # EMOD's parameter sets are read from Excel
 variables:
   PYTHONNOUSERSITE: 1 # Ignore packages in ~/.local, which can shadow these

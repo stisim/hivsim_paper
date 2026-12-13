@@ -2,7 +2,7 @@
 Analysis 28: tier 2's compensated refit, on analysis 24's hybrids (see README.md). Run detached, with Starsim and
 STIsim on PYTHONPATH:
 
-    PYTHONNOUSERSITE=1 PYTHONPATH=/tmp/ss-nov16:/tmp/sti-pr conda run -n hp_rc3 python run.py fit [CORES]
+    PYTHONNOUSERSITE=1 conda run -n hp_v4 python run.py fit [CORES]
     ... run.py runs [CORES]     # uncalibrated and compensated, 3 pairs x 16 seeds, to 2025
     ... run.py tables           # outputs/*.csv and outputs/report.txt
 """

@@ -1,7 +1,7 @@
 """
 EMOD′ burnt in to 1985, saved, and loaded and run on in a new process, equals the run from 1960.5 exactly (swap_design §1.4).
 
-    pytest tests/test_resume.py    # env hp_rc3; about 2 minutes
+    pytest tests/test_resume.py    # env hp_v4; about 2 minutes
 
 The new process matters: EmodNetwork draws from Numba's generator, whose state is outside the sim (network.py saves it).
 """

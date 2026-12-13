@@ -1,7 +1,7 @@
 """
 Optima's population label and Optima′'s CascadeHost (models/optima/v4/poplabel.py, host.py), as agents.
 
-    pytest tests/test_optima_host.py    # env hp_rc3; about a minute
+    pytest tests/test_optima_host.py    # env hp_v4; about a minute
 """
 import sys
 from pathlib import Path
