@@ -149,3 +149,52 @@ Each item: what it is, line refs, the part it maps to, difficulty (S/M/L).
    Unverified: Malawi's seeding year, and whether MSM/PWID are on.
 
 **Difficulty:** new partners + transmission M; long-term partner L; the rest S.
+
+## Synthesis′ prototype (13 Dec, branch `synth-net`)
+
+*`models/synthesis/v4/network.py` (`SynthPartners`), `transmission.py` (`SynthT`); tests `tests/test_synth_network.py` over a mock disease (`tests/synth_mock.py`). Read from `hiv_synthesis_MLW21Jan25.sas`; its line numbers.*
+
+**Built**
+- New partners: the 15 + 15 transition matrices (3519–3826, read from the SAS text, cross-checked against the demand lines 21869–21968), `rred` with all its terms, sex work (start, initial level, stop, 5 levels, trend reduction), `rred_balance`, and the `rred_a` rescaling kept per person from the step they turned 15 (as in Synthesis, where the multipliers live on each person's row).
+- One age band of new partners per person per step (5505–6110).
+- The virtual long-term partner: ending and forming, `epi` (monogamous by the person's own VL; otherwise the incidence among people with an ep and new partners), the balancing terms, dissolution, and the partner's cascade.
+- Totals at the end of each step, used the next step; absolute thresholds scaled to 100,000 people.
+- `SynthT`: per-partner-per-quarter probability by VL band with the jitter after `fold_tr_newp`; acquisition multipliers; new partners first (min(Poisson, newp), tried in turn), then the long-term partner; records of route, source VL band, source status and source uid.
+- Two modes. `proportional` is Synthesis. `traced` draws new partners as agents of the opposite sex in the chosen band, in proportion to last step's newp; by default the number of infected partners keeps Synthesis's capped Poisson, and `cap='binomial'` draws all partners from the whole pool.
+
+**The infection-source split in MLW21Jan25** (7755–8100; shares 21620–21680; weights 14885–14990). For a new partner: diagnosed with the share diagnosed in the source's VL band × resistance cell, weighted by np = ep + newp, both sexes and all ages; then never treated with the share never treated among the diagnosed; then on ART with the share on ART among those who started (`t_p_onart`), else off ART. For the long-term partner: diagnosed and on ART from `epdiag_tm1`/`epart_tm1`; diagnosed and off ART → never treated with the band's share; started → on or off ART with `t_p_onart`, even when `epart_tm1` says on ART. Implemented as written, with the resistance cells pooled. The finer split (< 6 months, 1st interruption, …) isn't implemented; its ep branch reuses `t_p_onart_lt6m_nvs` for > 6 months (8076–8078).
+
+**Checks (tests; each made to fail by a deliberate break)**
+- One-step newp transitions equal each person's matrix row, s2..s4 × rred. Category shares by sex and band after 80 steps equal the mean stationary distribution (with `feedback=False`, which holds rred fixed). Age bands of new partners follow the mixing matrix.
+- Proportional mode, fixed mock population (80,000 people, 40 steps, 3 seeds): new-partner infections 27,914 against 27,825 expected by Synthesis's formula (z = 0.5); long-term 110,890 against 110,719 (z = 0.5).
+- Traced mode, the same people: 27,780 (z = −0.3) and 110,266 (z = −1.4). Source VL bands are the same in distribution. Source status is within 1–2 points per run: the np weighting against newp, see below. With `cap='binomial'`: 29,085 (+4.5%, z = 7.6).
+- Breaks caught:
+  - newp cap removed;
+  - jitter before `fold_tr_newp`;
+  - long-term partner also tried after a new-partner infection;
+  - rred on s1;
+  - a wrong spread;
+  - transposed mixing;
+  [text removed from history]
+  - status naive/on ART swapped.
+
+**Departures from Synthesis**
+- The resistance cells of the source-status shares are pooled. This is the same in distribution when transmitted resistance follows the cell's share.
+[text removed from history]
+- newp is 0 from 65; Synthesis leaves the last value, which enters some totals.
+- MSM and PWID are off, as are the SW programme, condom intervention and COVID branches, and superinfection.
+- In traced mode the long-term partner stays virtual, so its source status is drawn as in Synthesis.
+
+**Findings**
+- Without deaths or a real age structure the `rred_a` rescaling doesn't settle: mean newp drifts over 30 years (risk 4 above). Whether it settles at Malawi's pyramid needs SynthPop.
+- The capped Poisson matters: a pure agent draw (binomial) gives about 4.5% more new-partner infections in a busy population, 2–3% in a quieter one.
+- Synthesis weights source status by all partners (np), traced sources by new partners: 1–2 points of difference per run, even with status independent of activity, because sex workers dominate the newp weights.
+
+**Open questions**
+1. Interface with H:
+   - `vl_band` should include Synthesis's +0.5 log with an STI (14609; the STI is the network's `sti`);
+   - H should offer `band_rate(bands, factor)` so the jitter order (after `fold_tr_newp`) stays exact with H's scale;
+   - `infect(source=-1)` for virtual or proportional sources.
+2. Should traced mode use Synthesis's capped Poisson (default, equal in distribution) or a pure agent draw?
+3. Long-term partners in traced mode: keep them virtual (S4a) or pair real agents (S4b)?
+4. The rred_a drift: copy as is, or note it as a sensitivity (`feedback=False`)?
