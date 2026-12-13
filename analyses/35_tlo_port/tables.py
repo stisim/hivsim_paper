@@ -51,6 +51,10 @@ def one(o):
     a15 = aids[aids.age >= 15]
     for st in STATUS:
         out[f'deaths15_{st}'] = a15[a15.status == st].groupby('year').size().reindex(years, fill_value=0) * sf
+        out[f'deaths15_tb_{st}'] = a15[(a15.status == st) & (a15.cause == 'AIDS_TB')].groupby('year').size().reindex(years, fill_value=0) * sf
+    days = (pd.to_datetime(a15.date) - pd.Timestamp(START, 1, 1)).dt.days
+    recent = a15.status.str.startswith('on_art') & (days - a15.date_treated < 183)
+    out['deaths15_on_art_under6m'] = a15[recent].groupby('year').size().reindex(years, fill_value=0) * sf
     # Sources: each year's poll, infectious adults by status; infections of each sex attributed in proportion
     p = o['polls'].set_index('year')
     for st in STATUS:
@@ -77,6 +81,10 @@ def main():
         sh.columns = STATUS
         lines.append('Share of HIV deaths (15+) by status at death')
         lines.append(sh.loc[[2010, 2015, 2020, 2024, 2025]].to_string(float_format=lambda x: f'{x:.3f}'))
+        y = 2025 if 2025 in mean.index else mean.index[-1]
+        lines.append(f'HIV deaths 15+ in {y} by status: all, of which AIDS-TB; on ART < 6 months since (re)start')
+        lines.append(pd.DataFrame({'all': [mean.loc[y, f'deaths15_{s}'] for s in STATUS], 'aids_tb': [mean.loc[y, f'deaths15_tb_{s}'] for s in STATUS]}, index=STATUS).to_string(float_format=lambda x: f'{x:,.0f}'))
+        lines.append(f'on ART < 6 months: {mean.loc[y, "deaths15_on_art_under6m"]:,.0f}')
         scols = [f'src_{s}' for s in STATUS]
         ss_ = mean[scols].div(mean[scols].sum(axis=1), axis=0)
         ss_.columns = STATUS

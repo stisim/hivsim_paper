@@ -9,6 +9,7 @@ Configurations (`MODULES`):
   `src/scripts/hiv/mihpsa_runs/mihpsa_runs.py`): demography, lifestyle, contraception and the maternal modules,
   health system (appointment constraints mode 1, default consumables), symptoms, care seeking, health burden,
   EPI, HIV and TB
+- mihpsa_feb2024: as mihpsa, with the HIV parameters of TLO's Feb 2024 MIHPSA branch where they differ (`FEB2024`)
 - light: TLO's HIV calibration set (`src/scripts/hiv/projections_jan2023/calibration_script.py`): SimplifiedBirths
   instead of contraception and the maternal modules, and all consumables available
 
@@ -36,18 +37,26 @@ RUNS = HERE / 'outputs' / 'runs'
 STATUS = ['undiagnosed', 'diagnosed_never_art', 'on_art_supp', 'on_art_unsupp', 'interrupted']
 
 
+# TLO's MIHPSA deaths branch (UCL/TLOmodel `tara_mihpsa_deaths_feb2024`, ResourceFile_HIV.xlsx) where its HIV
+# parameters differ from the port's (2026 master): AIDS-TB death certain without TB treatment and 0.5 with it
+# (`aids_tb_treatment_adjustment`; the 2026 code has 0.5 and 0.15), FSW relative risk, PrEP
+FEB2024 = dict(aids_tb_death_rate_no_tb_treatment=1.0, aids_tb_death_rate_with_tb_treatment=0.5, rr_fsw=25.0,
+               prob_prep_for_fsw_after_hiv_test=0.05, prob_prep_for_agyw=0.0, probability_of_being_retained_on_prep_every_3_months=0.5)
+
+
 def modules(config):
     from tlo.methods import (care_of_women_during_pregnancy, contraception, demography, enhanced_lifestyle, epi,
                              healthburden, healthseekingbehaviour, healthsystem, hiv, labour, newborn_outcomes,
                              postnatal_supervisor, pregnancy_supervisor, simplified_births, symptommanager, tb)
-    if config == 'mihpsa':
+    if config in ('mihpsa', 'mihpsa_feb2024'):
+        hiv_pars = FEB2024 if config == 'mihpsa_feb2024' else {}
         return [demography.Demography(), enhanced_lifestyle.Lifestyle(), contraception.Contraception(),
                 pregnancy_supervisor.PregnancySupervisor(), care_of_women_during_pregnancy.CareOfWomenDuringPregnancy(),
                 labour.Labour(), newborn_outcomes.NewbornOutcomes(), postnatal_supervisor.PostnatalSupervisor(),
                 healthsystem.HealthSystem(service_availability=['*'], mode_appt_constraints=1, cons_availability='default',
                                           ignore_priority=True, capabilities_coefficient=1.0),
                 symptommanager.SymptomManager(), healthseekingbehaviour.HealthSeekingBehaviour(),
-                healthburden.HealthBurden(), epi.Epi(), hiv.Hiv(), tb.Tb()]
+                healthburden.HealthBurden(), epi.Epi(), hiv.Hiv(**hiv_pars), tb.Tb()]
     if config == 'light':
         return [demography.Demography(), simplified_births.SimplifiedBirths(), enhanced_lifestyle.Lifestyle(),
                 healthsystem.HealthSystem(service_availability=['*'], mode_appt_constraints=0, cons_availability='all',
