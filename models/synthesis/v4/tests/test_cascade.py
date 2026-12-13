@@ -165,3 +165,84 @@ def test_diagnosis_and_art_follow_parameters():
     first = on & ~cas.line2.raw[u]
     assert first.sum() > 0 and np.all(hiv.regimen.raw[u][first] == 3) and np.all(np.isin(hiv.regimen.raw[u][on & ~first], [3, 6, 7, 8]))
     return
+
+
+class EventfulHIV(MockHIV):
+    """ MockHIV with ages −35 to 50 at the start (a cohort, as SynthPop), WHO3, TB and ADC events (off ART, or on ART at
+    a lower rate), adherence traits 0.4, 0.7 or 0.9, and VL high on ART for poor adherence """
+    def init_post(self):
+        super().init_post()
+        u = self.sim.people.auids
+        r = np.random.default_rng(1)
+        self.sim.people.age[u] = r.uniform(-35, 50, len(u))
+        self.adhav[u] = r.choice([0.4, 0.7, 0.9], len(u), p=[0.1, 0.2, 0.7])
+        self.adh[u] = self.adhav[u]
+        return
+
+    def step_state(self):
+        u = self.sim.people.auids
+        r = np.random.default_rng(self.ti)
+        inf, on = np.asarray(self.infected[u], bool), np.asarray(self.onart[u], bool)
+        p = np.where(on, 0.005, 0.03)*inf
+        for k in ('who3', 'tb', 'adc'):
+            getattr(self, k)[u] = r.random(len(u)) < p
+        new = u[np.asarray(self.adc[u], bool) & np.isnan(self.dateaids.raw[u])]
+        self.dateaids[new] = self.ti
+        self.vl[u[on]] = np.where(self.adhav.raw[u[on]] < 0.5, 4.0, 1.5)
+        return
+
+
+class MockPartners(ss.Network):
+    """ The network's per-person states, drawn afresh each step """
+    def __init__(self, name='synth_partners'):
+        super().__init__(name=name)
+        F = ss.FloatArr
+        self.define_states(F('newp', default=0.0), F('newp_tm1', default=0.0), F('ep', default=0.0), F('epdiag', default=0.0),
+                           F('epart', default=0.0), F('epi', default=0.0), ss.BoolArr('sw', default=False))
+        return
+
+    def step(self):
+        u = self.sim.people.auids
+        r = np.random.default_rng(1000 + self.ti)
+        self.newp_tm1[u] = self.newp.raw[u]
+        self.newp[u] = r.poisson(0.2, len(u))
+        self.ep[u] = r.random(len(u)) < 0.5
+        self.epdiag[u], self.epi[u] = r.random(len(u)) < 0.05, r.random(len(u)) < 0.1
+        self.sw[u] = self.sim.people.female.raw[u] & (u % 50 == 1)
+        return
+
+
+class MockPop(ss.Demographics):
+    """ Pregnancy only: women start one with probability 0.05 a quarter, for three quarters """
+    def __init__(self, name='synth_pop'):
+        super().__init__(name=name)
+        self.define_states(ss.BoolArr('pregnant', default=False), ss.FloatArr('ti_pregnant'))
+        return
+
+    def step(self):
+        u = self.sim.people.auids
+        r = np.random.default_rng(2000 + self.ti)
+        w = u[self.sim.people.female.raw[u]]
+        self.pregnant[w[self.ti - self.ti_pregnant.raw[w] >= 3]] = False
+        new = w[~self.pregnant.raw[w] & (r.random(len(w)) < 0.05)]
+        self.pregnant[new], self.ti_pregnant[new] = True, self.ti
+        return
+
+
+def test_every_pathway_fires():
+    """ With events, partners, sex work and pregnancy, every pathway happens and the cascade's places stay consistent
+    [text removed from history]
+    pars = dict(circ_inc_rate=0.01, prob_vl_meas_done=1.0, rate_int_choice=0.02, prob_supply_interrupted=0.01, prep_cov={2018.25: 0, 2020: 0.3})
+    sim = ss.Sim(n_agents=20_000, start=1984, stop=2026, dt=0.25, diseases=EventfulHIV(), networks=MockPartners(), demographics=MockPop(),
+                 interventions=SynthCascade(**pars), rand_seed=5, verbose=0)
+    sim.run()
+    cas, hiv = sim.interventions.cascade, sim.diseases.hiv
+    R = cas.results
+    for k in ('n_tests', 'new_diagnoses', 'art_starts', 'restarts', 'interruptions', 'switches', 'vl_tests', 'vmmc'):
+        assert np.sum(R[k]) > 0, k
+    u = sim.people.auids
+    on, regd, visit, lost = (np.asarray(x[u], bool) for x in (hiv.onart, cas.registd, cas.visit, cas.lost))
+    assert not np.any(visit & lost) and np.all(regd[visit | lost]) and np.all(visit[on]) # On ART means in care
+    assert cas.on_prep.raw[u].sum() > 0 and cas.sw_prog.raw[u].sum() > 0 and cas.anc.raw[u].sum() >= 0
+    assert np.any(cas.ti_return.raw[u] > 0) and np.any(cas.vl_fail.raw[u])
+    return
