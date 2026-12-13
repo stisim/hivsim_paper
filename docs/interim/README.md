@@ -39,7 +39,7 @@ The idea works if each of these steps can be done, and if the steps give clear, 
 
 **6. Parts combine.** *[Analysis 33, running: every part that can be swapped today taken together, both ways; how much of the gap they close and what is left for the parts not yet swappable.]*
 
-**7. The model that isn't agent-based can be given a network.** *[Analysis 34, running: Optima's mixing as one-off contacts between agents (level 2), checked against Optima′'s average force of infection.]*
+**7. The model that isn't agent-based now has a network.** Optima's mixing as one-off contacts between agents (level 2, built 13 Dec) reproduces Optima′'s average force of infection within agent noise: counts within 0.14% on average, Figure 3A shares within 0.25 points, prevalence by group within 0.11 points (100,000 agents, 40 seeds; analysis 34). So the network becomes a swappable part for all three models, and the network swap can go through the other model's measured mixing without choosing partnership durations for Optima.
 
 **8. The infrastructure is on released software.** As of 13 Dec, the repo runs on Starsim 4.0.1 and STIsim 2.0.0. *[Within-noise check: analysis 33.]*
 
