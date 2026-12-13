@@ -1,7 +1,8 @@
 """
 Optima′ with its acts as a network (level 2: models/optima/v4/acts.py; analysis 34): the network gives each person
 Optima's acts per year with each partner population; transmission over it gives level 1's expected infections on the
-same people; and with the switch off, Optima′ is level 1, unchanged.
+same people; with the switch off, Optima′ is level 1, unchanged; and with a measured mixing (the network swap's middle
+step), the acts by population pair are the table's.
 
     pytest tests/test_optima_network.py    # env hp_v4; about a minute
 """
@@ -133,3 +134,58 @@ def test_level_1_unchanged():
     b = run(network=True)
     assert len(b.networks) == 1 and len(b.analyzers.outputs.df) > 0
     assert digest(run()) == digest(a)
+
+
+def test_measured_mixing():
+    """ With a measured mixing (the network swap's middle step: models/optima/v4/measured_mixing.py), edges counted over
+    a run by the person's population, the partner's population at the step's start and the act's kind, equal the
+    table's acts per person-year (its types summed by kind, each calendar year's row) × person-years, and the edges'
+    condom use equals the table's (acts-weighted): catches the table's rows misread (own and partner swapped, types
+    mapped to the wrong kind), a wrong year, a wrong scaling to the step, or Optima's acts or condoms left in """
+    import starsim as ss
+    import pandas as pd
+    oc = optima_components()
+    import measured_mixing as mm, modules as om, poplabel as pl
+    table = mm.load('all')
+    table = table[table.year.between(1990, 1995)].assign(a=lambda d: d.own.map(pl.POPS.index), b=lambda d: d.other.map(pl.POPS.index),
+                                                         k=lambda d: d.type.map(mm.KIND), c=lambda d: d.acts*d.condoms)
+    rate = table.groupby(['year', 'a', 'b', 'k'])[['acts', 'c']].sum()
+    obs, cobs, exp, cexp = {}, {}, {}, {}
+
+    class Count(ss.Analyzer):
+        def start_step(self):
+            super().start_step()
+            self.pop0 = self.sim.people.optima_pop.raw.copy()
+
+        def step(self):
+            net = self.sim.networks.optima_acts
+            e = net.edges
+            key = (self.sim.people.optima_pop.raw[e.p2]*om.NP + self.pop0[e.p1])*3 + e.kind
+            for k, c, w in zip(*np.unique(key, return_counts=True), np.bincount(np.unique(key, return_inverse=True)[1], weights=e.condoms)):
+                obs[k] = obs.get(k, 0) + c
+                cobs[k] = cobs.get(k, 0) + w
+            ppl = self.sim.people
+            au = ppl.auids
+            au = au[(au < net.n_start) & ~om.leaving(ppl, au, self.ti)]
+            people = np.bincount(ppl.optima_pop.raw[au], minlength=om.NP)
+            r = rate.loc[int(np.floor(self.t.now('year') + 1e-9))]
+            for (a, b, k), (acts, c) in r.iterrows():
+                key = (a*om.NP + b)*3 + k
+                exp[key] = exp.get(key, 0) + people[a]*acts*self.t.dt_year
+                cexp[key] = cexp.get(key, 0) + people[a]*c*self.t.dt_year
+
+    sim = oc.make_sim(seed=4, stop=1995, n_agents=20_000, mixing=table.drop(columns=['a', 'b', 'k', 'c']), analyzers=[Count()], outputs=False)
+    sim.run()
+    keys = [k for k in exp if exp[k] > 0]
+    assert set(obs) <= set(keys)
+    o, x = np.array([obs.get(k, 0) for k in keys]), np.array([exp[k] for k in keys])
+    z = (o - x)/np.sqrt(x)
+    assert abs(o.sum()/x.sum() - 1) < 0.005, (o.sum(), x.sum())
+    some = x > 25 # Many rows have few acts at this size; a normal z isn't right for them
+    assert np.abs(z[some]).max() < 5, (np.array(keys)[some][np.argmax(np.abs(z[some]))], z[some].max(), z[some].min())
+    assert abs(o[~some].sum()/x[~some].sum() - 1) < 0.05, (o[~some].sum(), x[~some].sum())
+    big = x > 1000
+    assert big.sum() > 20 and np.abs(o[big]/x[big] - 1).max() < 0.1
+    co, cx = np.array([cobs.get(k, 0) for k in keys]), np.array([cexp[k] for k in keys])
+    assert abs(co.sum()/cx.sum() - 1) < 0.01, (co.sum(), cx.sum())
+    assert np.abs(co[big]/o[big] - cx[big]/x[big]).max() < 0.02

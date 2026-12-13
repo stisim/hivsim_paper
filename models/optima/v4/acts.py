@@ -20,6 +20,11 @@ transmission over it, in place of `modules.OptimaT`'s average force of infection
 
 To first order in the per-act probability this is `OptimaT`'s force of infection: Optima's acts with a population
 have a fresh partner each, infected with the population's infectiousness-weighted prevalence.
+
+The network swap's middle step (docs/components.md): `OptimaActs(mixing=table)` takes another model's measured mixing
+(measured_mixing.py: acts per person-year of each population with each partner population, by type, and condom use, by year)
+in place of Optima's acts and condom use. Everything else is as above: each act is drawn with Optima's whole and
+fractional acts per 0.2-year step from the table's rate, to a partner drawn from the partner population; T is Optima's.
 """
 import numpy as np
 import starsim as ss
@@ -39,8 +44,9 @@ class OptimaActs(ss.Network):
     one_way = True
     one_step = True
 
-    def __init__(self, name='optima_acts', seed_offset=2701, **kwargs):
+    def __init__(self, name='optima_acts', seed_offset=2701, mixing=None, **kwargs):
         super().__init__(name=name, **kwargs)
+        self.table = mixing # A measured mixing table (measured_mixing.load()), in place of Optima's acts and condom use; None, Optima's
         self.meta.kind = np.int8
         self.meta.condoms = ss.dtypes.float
         self.seed_offset = seed_offset
@@ -57,6 +63,9 @@ class OptimaActs(ss.Network):
         self.condoms = (1 - f.cond)/eff if eff else np.zeros_like(f.cond) # Condom use by row (Optima's factor is 1 − use × efficacy)
         self.kind = rows(r.simpars)
         assert len(self.kind) == len(self.own)
+        if self.table is not None:
+            import measured_mixing
+            self.own, self.other, self.kind, self.tvec, self.acts, self.condoms = measured_mixing.rows(self.table)
         self.by_pop = [np.flatnonzero(self.own == a) for a in range(NP)]
         self.n_start = 0
         return
@@ -76,6 +85,9 @@ class OptimaActs(ss.Network):
     def acts_now(self):
         """ Optima's acts per person in its 0.2-year step, and condom use, by row, now """
         year = self.t.now('year')
+        if self.table is not None: # A measured mixing: the calendar year's (as measured), held at the first and last years beyond them
+            i = int(np.clip(np.floor(year + 1e-9) - self.tvec[0], 0, len(self.tvec) - 1))
+            return self.acts[:, i]*opp.REF_DT, self.condoms[:, i]
         return at(self.acts, year, self.tvec)*opp.REF_DT, at(self.condoms, year, self.tvec)
 
     def step(self):
