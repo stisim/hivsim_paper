@@ -49,7 +49,7 @@ class Log(ss.Analyzer):
 
 def test_entry_at_15():
     """ The sim starts with the cohort aged 15+, and each step adds exactly those reaching 15, aged 15 """
-    sim = components.make_sim(n=200_000, stop=1994, network=False, verbose=0)
+    sim = components.make_sim(n=200_000, stop=1994, network=False, cascade=False, verbose=0)
     sim.init()
     pop = sim.demographics.synthpop
     ppl = sim.people
@@ -70,7 +70,7 @@ def test_death_probability_per_step():
     """ Other-cause deaths in a step are 1 − exp(−0.25·rate) per person, the rate from the table by sex and age
     (× 0.93 if HIV-negative) × the disease's rel_death_other; rates scaled up 200-fold so the step's deaths can tell """
     fold = 200
-    sim = components.make_sim(n=300_000, start=1984, stop=1984.25, network=False, verbose=0, hiv=FakeHIV(),
+    sim = components.make_sim(n=300_000, start=1984, stop=1984.25, network=False, cascade=False, verbose=0, hiv=FakeHIV(),
                               pars=dict(fold_change_ac_death_rate_m=fold, fold_change_ac_death_rate_w=fold),
                               pop_kw=dict(cvd=False, non_hiv_tb=False, covid=False))
     sim.init()
@@ -97,7 +97,7 @@ def test_pregnancy_timing():
     conception; the next conception 5 or more steps after the last; breastfeeding ends by 2 years """
     net = components.StubPartners(p_ep=1.0, newp_mean=0.0)
     log = Log()
-    sim = components.make_sim(n=100_000, stop=1994, network=net, analyzers=[log], verbose=0,
+    sim = components.make_sim(n=100_000, stop=1994, network=net, cascade=False, analyzers=[log], verbose=0,
                               pars=dict(prob_pregnancy_base=0.3, prob_stop_breastfeeding_yr1=0.0))
     sim.run()
     log = sim.analyzers.log # The sim's copy
