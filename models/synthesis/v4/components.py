@@ -68,7 +68,7 @@ def sample_pars(seed=0):
     return sample_pop_pars(rng)
 
 
-def _slot(slot, value, pars):
+def _slot(slot, value, pars, **kw):
     """ The module for a slot, or None """
     if value is False:
         return None
@@ -82,14 +82,11 @@ def _slot(slot, value, pars):
             raise FileNotFoundError(f'{slot} was asked for but {fname}.py is not in {HERE}')
         return None
     Cls = getattr(importlib.import_module(fname), cls)
-    try:
-        return Cls(pars=pars)
-    except TypeError:
-        return Cls()
+    return Cls(pars=pars, **kw)
 
 
 def make_sim(pars=None, n=100_000, start=1984, stop=2025, seed=1, network=None, transmission=None, hiv=None,
-             cascade=None, analyzers=None, pop_kw=None, **kwargs):
+             cascade=None, analyzers=None, pop_kw=None, mode='proportional', outputs=None, par_seed=None, **kwargs):
     """
     Synthesis′ as an `ss.Sim` (not initialized)
 
@@ -97,19 +94,27 @@ def make_sim(pars=None, n=100_000, start=1984, stop=2025, seed=1, network=None, 
         pars (dict): overrides of the run's parameters (by SAS name)
         n (int): the cohort (Synthesis's `population`); the sim starts with those of it aged 15+
         start, stop (float): years
-        seed (int): the sim's rand_seed, the parameter draw's and the cohort's
+        seed (int): the sim's rand_seed, and the cohort's
+        par_seed (int): the parameter draw's (default: `seed`), so that one draw can be run with several seeds
         network, transmission, hiv, cascade: see the module's docstring
         analyzers (list): added as they are
         pop_kw (dict): passed to SynthPop (e.g. ac_table, cvd, non_hiv_tb, covid)
+        mode (str): the network's, 'proportional' (Synthesis) or 'traced'
+        outputs (bool): add `synth_outputs.SynthOutputs` (default: if there is a disease `hiv` with H's states)
         kwargs (dict): passed to ss.Sim
     """
-    p = sample_pars(seed)
+    p = sample_pars(seed if par_seed is None else par_seed)
     p.update(pars or {})
     pop = SynthPop(pars=p, n=n, seed=seed, **(pop_kw or {}))
     mods = [pop]
+    # Slot order matters within a kind: SynthT before SynthHIV among the diseases, so that this step's infections
+    # are in H's step() and results (docs/synthesis/core_interfaces.md, "Order in a step")
     slots = dict(network=network, transmission=transmission, hiv=hiv, cascade=cascade)
-    found = [_slot(k, v, p) for k, v in slots.items()]
+    found = [_slot(k, v, p, **(dict(mode=mode) if k == 'network' else {})) for k, v in slots.items()]
     mods += [m for m in found if m is not None]
+    if outputs or (outputs is None and any(isinstance(m, ss.Disease) and m.name == 'hiv' and hasattr(m, 'vl') for m in mods)):
+        from synth_outputs import SynthOutputs
+        analyzers = [SynthOutputs()] + list(analyzers or [])
     kw = {name: [] for _, name in KINDS}
     kw['interventions'].append(SynthConception()) # First, before the cascade reads pregnancy
     for m in mods:
