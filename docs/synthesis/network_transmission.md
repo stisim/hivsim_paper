@@ -162,7 +162,7 @@ Each item: what it is, line refs, the part it maps to, difficulty (S/M/L).
 - `SynthT`: per-partner-per-quarter probability by VL band with the jitter after `fold_tr_newp`; acquisition multipliers; new partners first (min(Poisson, newp), tried in turn), then the long-term partner; records of route, source VL band, source status and source uid.
 - Two modes. `proportional` is Synthesis. `traced` draws new partners as agents of the opposite sex in the chosen band, in proportion to last step's newp; by default the number of infected partners keeps Synthesis's capped Poisson, and `cap='binomial'` draws all partners from the whole pool.
 
-**The infection-source split in MLW21Jan25** (7755–8100; shares 21620–21680; weights 14885–14990). For a new partner: diagnosed with the share diagnosed in the source's VL band × resistance cell, weighted by np = ep + newp, both sexes and all ages; then never treated with the share never treated among the diagnosed; then on ART with the share on ART among those who started (`t_p_onart`), else off ART. For the long-term partner: diagnosed and on ART from `epdiag_tm1`/`epart_tm1`; diagnosed and off ART → never treated with the band's share; started → on or off ART with `t_p_onart`, even when `epart_tm1` says on ART. Implemented as written, with the resistance cells pooled. The finer split (< 6 months, 1st interruption, …) isn't implemented; its ep branch reuses `t_p_onart_lt6m_nvs` for > 6 months (8076–8078).
+[text removed from history]
 
 **Checks (tests; each made to fail by a deliberate break)**
 - One-step newp transitions equal each person's matrix row, s2..s4 × rred. Category shares by sex and band after 80 steps equal the mean stationary distribution (with `feedback=False`, which holds rred fixed). Age bands of new partners follow the mixing matrix.
@@ -192,7 +192,7 @@ Each item: what it is, line refs, the part it maps to, difficulty (S/M/L).
 
 **Open questions**
 1. Interface with H:
-   - `vl_band` should include Synthesis's +0.5 log with an STI (14609; the STI is the network's `sti`);
+   - `vl_band` should include Synthesis's +0.5 log with an STI (14607; the STI is the network's `sti`);
    - H should offer `band_rate(bands, factor)` so the jitter order (after `fold_tr_newp`) stays exact with H's scale;
    - `infect(source=-1)` for virtual or proportional sources.
 2. Should traced mode use Synthesis's capped Poisson (default, equal in distribution) or a pure agent draw?
