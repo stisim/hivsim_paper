@@ -32,6 +32,7 @@ SPLIT_CASES = dict(split_hiv=dict(hiv=True), split_interpreted=dict(cascade=True
 def at_ref(path, ref=REF, **replace):
     """ The module at `path` as it was at commit `ref` (with its own __file__, so its data paths hold), with some globals replaced """
     src = subprocess.check_output(['git', 'show', f'{ref}:{path.relative_to(repo)}'], cwd=repo, text=True)
+    src = src.replace(', result=False', '') # Starsim 4.0.1's BoolArr makes no result and takes no such argument
     mod = types.ModuleType(path.stem + '_ref')
     mod.__file__ = str(path)
     exec(compile(src, str(path), 'exec'), mod.__dict__)

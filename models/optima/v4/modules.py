@@ -390,7 +390,7 @@ class OptimaT(ss.Disease):
 
     def init_pre(self, sim):
         super().init_pre(sim)
-        self.circumcised = sim.people.add_state(ss.BoolArr('circumcised', default=False, result=False))
+        self.circumcised = sim.people.add_state(ss.BoolArr('circumcised', default=False))
         self.rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         r = ref()
         sp = r.simpars
@@ -525,8 +525,8 @@ class OptimaH(ss.Disease):
             ss.IntArr('place', default=0), # pathways.PLACES: 0 without HIV, then undx, dx, care, lost, svl, usvl
             ss.IntArr('band', default=-1), # CD4 band (optima_prime.CD4)
             ss.FloatArr('ti_infected'),
-            ss.BoolArr('ever_treated', default=False, result=False),
-            ss.BoolArr('symptomatic', default=False, result=False),
+            ss.BoolArr('ever_treated', default=False),
+            ss.BoolArr('symptomatic', default=False),
             ss.FloatArr('lowest_cd4', default=np.inf),
             ss.FloatArr('span', default=1.0), # Steps of the band's rates at the next draw (1.5 if infected after this step's draw)
         )
