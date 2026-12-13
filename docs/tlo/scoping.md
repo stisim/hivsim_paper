@@ -91,7 +91,7 @@ TLO's HIV deaths have four routes. Counts and shares by route are in `run_2026-1
 
 Plus an **initialisation burst**: in 2010 everyone infected over 10 years earlier and not suppressed has AIDS at the start and dies within 0–17 months (`init_aids`, 393–417), so 2010–2011 deaths are far above the AIDSinfo targets in TLO's own resource file. It's gone by 2015.
 
-**Why TLO is high against Optima.** Optima's people on ART die at band rates for those on treatment; TLO's suppressed never die of HIV except through TB, but its unsuppressed (on ART or not) die at untreated rates, and AIDS-TB ignores ART. Our runs (`run_2026-12-13.md`) separate the routes: the TB route and the unsuppressed-on-ART route together give most of TLO's deaths on ART.
+**Why TLO is high against Optima.** Optima's people on ART die at band rates for those on treatment; TLO's suppressed never die of HIV except through TB, but its unsuppressed (on ART or not) die at untreated rates, and AIDS-TB ignores ART. The runs (`run_2026-12-13.md`, 2025, ages 15+, TLO's MIHPSA settings) separate the routes: unsuppressed on ART, non-TB, 47%; interrupted 34%; AIDS-TB 19% (most of it in suppressed people); before ART 3%. And the health system's constraints (stock-outs and appointment limits, which interrupt ART) add 55% to the deaths: 16,600 against 10,700 with the health system unconstrained. So the candidate levers for the deaths gap, each swappable: (i) mortality when unsuppressed on ART (TLO: as untreated), (ii) AIDS-TB ignoring ART, (iii) what happens on stopping ART (a fresh 5-year AIDS onset), and (iv) interruptions from the health system.
 
 ## Sources of new infections (Figure 3A's categories)
 
