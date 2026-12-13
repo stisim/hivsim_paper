@@ -3,7 +3,7 @@ Optima′ as agent modules (models/optima/v4/modules.py, components.py; analysis
 from Optima′ declared gives the same numbers on the same people, and the runner's hybrid with every slot Optima′'s
 is the modules' own sim.
 
-    pytest tests/test_optima_modules.py    # env hp_rc3; about a minute
+    pytest tests/test_optima_modules.py    # env hp_v4; about a minute
 """
 import sys
 from pathlib import Path

@@ -1,7 +1,7 @@
 """
 Analysis 27: the H step between EMOD′ and Optima′, both ways, with the C+H hybrids (see README.md); and D15's check
 (EMOD′ with one random stream per HIV module against one shared stream). Run with Starsim and STIsim on PYTHONPATH:
-PYTHONNOUSERSITE=1 PYTHONPATH=/tmp/ss-nov16:/tmp/sti-pr ~/miniconda/envs/hp_rc3/bin/python run.py ...
+PYTHONNOUSERSITE=1 ~/miniconda/envs/hp_v4/bin/python run.py ...
 
     python run.py emod [CORES]      # 1. EMOD′: own, Optima's C, Optima's H, both (sets 0/25/50 x 16 seeds, paired)
     python run.py optima [CORES]    # 2. Optima′ as modules: own, EMOD's C, EMOD's H, both (the same cells)

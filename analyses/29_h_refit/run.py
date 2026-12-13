@@ -3,7 +3,7 @@ Analysis 29: analysis 27's H step (with the C step and C+H), both ways, uncalibr
 refit), on the code with Optima′'s pregnancy record; and the A-ii check (see README.md). Run detached, with Starsim
 and STIsim on PYTHONPATH:
 
-    PYTHONNOUSERSITE=1 PYTHONPATH=/tmp/ss-nov16:/tmp/sti-pr conda run -n hp_rc3 python run.py fit [CORES]
+    PYTHONNOUSERSITE=1 conda run -n hp_v4 python run.py fit [CORES]
     ... run.py runs [CORES]     # both directions' four arms, uncalibrated and compensated; and A-ii; 48 cells each
     ... run.py tables           # outputs/*.csv, outputs/report.txt, outputs/steps_<year>.png
 """

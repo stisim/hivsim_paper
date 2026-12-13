@@ -1,7 +1,7 @@
 """
 The runner's tests (docs/swap_design.md 3, endpoint identity). EMOD′ ones take a few minutes; `-k toy` for the quick ones.
 
-    conda run -n hp_rc3 python -m pytest common/swaps/tests -v
+    conda run -n hp_v4 python -m pytest common/swaps/tests -v
 """
 import json
 import sys
