@@ -32,9 +32,9 @@ At 20,000 agents, every count and share is within noise, with 0–2 of 21 years 
 - **Switch.** `components.make_sim(network=True)`, or `network=True` in the runner's context. The default is level 1, unchanged (the same results hash as before).
 - **Tests:** `tests/test_optima_network.py`. Acts per person-year by pair and type equal Optima's inputs; expected infections equal level 1's on the same people; with the switch off, nothing changes. Each test was checked to fail on a deliberately broken version.
 
-**Choices that may need a decision:**
+**Choices (all agreed by Robyn, 13 Dec):**
 1. Optima's multipliers act on each act's hazard rather than on its probability per 0.2-year step. The two agree to first order, and Optima's cap is never reached.
-2. Condom use sits on the network's edges, and the per-act probability by direction sits in T. So in the middle step (EMOD′'s measured mixing), the network supplies acts and condoms by population pair, and T stays Optima's.
+2. Condom use (the share of acts with a condom) sits on the network's edges; condom efficacy and the per-act probability by direction sit in T. This is the split EMOD′ and HIVsim already have (EMOD's `Condom_Transmission_Blocking_Probability`, STIsim's `eff_condom` in the disease; condom use by year on the network). Decided by Robyn 13 Dec, with choices 1 and 3. (The first runs had the efficacy on the edge; moved 13 Dec, same arithmetic, tests pass.) So in the middle step (EMOD′'s measured mixing), the network supplies acts and condom use by population pair, and T stays Optima's.
 3. Act counts are independent across 0.02-year steps (the mean is exact; a second-order difference from Optima's sub-steps).
 
 ## Next

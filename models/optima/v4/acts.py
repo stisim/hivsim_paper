@@ -7,11 +7,12 @@ transmission over it, in place of `modules.OptimaT`'s average force of infection
   Binomial(whole, dt/0.2) + Bernoulli(frac·dt/0.2) acts, where whole and frac are the whole and fractional parts of
   Optima's acts in its 0.2-year step (as Optima counts them). Each act is an edge to a partner drawn uniformly from the
   partner population at the step's start, with its type (`kind`: 0 regular, 1 casual, 2 commercial) and Optima's
-  condom factor (`cond`: 1 − condom use × condom efficacy). Edges are one way, from the partner (p1) to the person
+  condom use for the row (`condoms`, the share of acts with a condom; the condoms' efficacy is the disease's, as in
+  EMOD′ and STIsim). Edges are one way, from the partner (p1) to the person
   whose act it is (p2), and last one step: Optima's acts by population pair don't balance between the two
   populations, so each side's acts are its own, not a partnership shared by both.
 - `OptimaNetT` (transmission): over the network's edges, each act's hazard is −log(1 − q), q = Optima's per-act
-  probability for the sexes of the pair × the edge's condom factor × the partner's infectiousness at the step's
+  probability for the sexes of the pair × (1 − the edge's condom use × Optima's condom efficacy) × the partner's infectiousness at the step's
   start (as `OptimaT.sources()`: H's, over Optima's base, × effdx); times, for the person exposed, Optima's
   susceptibility (alleff), `force`, the heterogeneity factor (inhomo, from the population's prevalence at the step's
   start) and the chance of surviving background death in the step, as in `OptimaT`. A person is infected with
@@ -41,7 +42,7 @@ class OptimaActs(ss.Network):
     def __init__(self, name='optima_acts', seed_offset=2701, **kwargs):
         super().__init__(name=name, **kwargs)
         self.meta.kind = np.int8
-        self.meta.cond = ss.dtypes.float
+        self.meta.condoms = ss.dtypes.float
         self.seed_offset = seed_offset
         return
 
@@ -51,7 +52,9 @@ class OptimaActs(ss.Network):
         r = ref()
         f = opp.Transmission(r)
         assert not r.simpars['actsinj'], 'Injecting (actsinj) is not handled'
-        self.tvec, self.own, self.other, self.acts, self.cond = f.tvec, f.p1, f.p2, f.acts, f.cond # Each row: the population whose acts they are, the partner population, acts per year, condom factor
+        self.tvec, self.own, self.other, self.acts = f.tvec, f.p1, f.p2, f.acts # Each row: the population whose acts they are, the partner population, acts per year
+        eff = r.simpars['effcondom']
+        self.condoms = (1 - f.cond)/eff if eff else np.zeros_like(f.cond) # Condom use by row (Optima's factor is 1 − use × efficacy)
         self.kind = rows(r.simpars)
         assert len(self.kind) == len(self.own)
         self.by_pop = [np.flatnonzero(self.own == a) for a in range(NP)]
@@ -71,9 +74,9 @@ class OptimaActs(ss.Network):
         return
 
     def acts_now(self):
-        """ Optima's acts per person in its 0.2-year step, and condom factors, by row, now """
+        """ Optima's acts per person in its 0.2-year step, and condom use, by row, now """
         year = self.t.now('year')
-        return at(self.acts, year, self.tvec)*opp.REF_DT, at(self.cond, year, self.tvec)
+        return at(self.acts, year, self.tvec)*opp.REF_DT, at(self.condoms, year, self.tvec)
 
     def step(self):
         """ This step's acts, of those present at its start and not dying or leaving """
@@ -107,7 +110,7 @@ class OptimaActs(ss.Network):
         cat = lambda x, dtype: np.concatenate(x).astype(dtype) if x else np.zeros(0, dtype)
         e = self.edges
         e.p1, e.p2 = ss.uids(cat(p1, int)), ss.uids(cat(p2, int))
-        e.kind, e.cond = cat(kind, np.int8), cat(cnd, ss.dtypes.float)
+        e.kind, e.condoms = cat(kind, np.int8), cat(cnd, ss.dtypes.float)
         e.weight = np.ones(len(e.p1), ss.dtypes.float)
         return
 
@@ -133,6 +136,7 @@ class OptimaNetT(OptimaT):
         t[1, 0] = sp['transmfi']
         t[0, 1] = sp['transmfr']
         self.pertrans = t*self.beta
+        self.effcondom = sp['effcondom']
         return
 
     def start_step(self):
@@ -163,11 +167,11 @@ class OptimaNetT(OptimaT):
         src, dst = np.asarray(e.p1), np.asarray(e.p2)
         n = self.n_start
         ok = (src < n) & (dst < n)
-        src, dst, cond = src[ok], dst[ok], np.asarray(e.cond)[ok]
+        src, dst, cond = src[ok], dst[ok], np.asarray(e.condoms)[ok]
         ok = (self.rel[src] > 0) & ~self.hiv.infected.raw[dst] & ~leaving(ppl, dst, self.ti)
         src, dst, cond = src[ok], dst[ok], cond[ok]
         male = ~ppl.female.raw
-        q = self.pertrans[male[dst].astype(int), male[src].astype(int)]*cond*self.rel[src]
+        q = self.pertrans[male[dst].astype(int), male[src].astype(int)]*(1 - cond*self.effcondom)*self.rel[src]
         c = (self.circumcised.raw[dst] & male[dst]).astype(int)
         hz = -np.log1p(-np.minimum(q, 1))*self.mult[pop_of(sim, dst), c]
         return dst, src, hz
