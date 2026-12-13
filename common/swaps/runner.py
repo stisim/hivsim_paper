@@ -43,8 +43,20 @@ def load_model(name, path=None):
 
 
 def name(choice):
-    """ A hybrid's name (2.4): `D=hivsim,RN=hivsim,V=emod,C=emod`, slots in the canonical order """
-    return ','.join(f'{s}={choice[s]}' for s in sorted(choice, key=ORDER.index))
+    """ A hybrid's name (2.4): `D=hivsim,RN=hivsim,V=emod,C=emod`, slots in the canonical order, then any options (`options()`) by name """
+    keys = sorted((k for k in choice if k in ORDER), key=ORDER.index) + sorted(k for k in choice if k not in ORDER)
+    return ','.join(f'{k}={choice[k]}' for k in keys)
+
+
+def slots(choice):
+    """ A choice's slots ({slot: model}) """
+    return {k: v for k, v in choice.items() if k in ORDER}
+
+
+def options(choice):
+    """ A choice's options: its keys that aren't slots (e.g. Optima′'s `network=True`, `mixing='emod'`), given to the
+    factories as attributes of `ctx`; part of the hybrid's name, so of its ID """
+    return {k: v for k, v in choice.items() if k not in ORDER}
 
 
 def hybrids(config):
@@ -68,7 +80,7 @@ def cells(config):
 
 def build(choice, cell, config, outputs=True, knobs=None):
     """
-    The sim for hybrid `choice` ({slot: model}) in `cell`: each slot's factory, in the canonical order, called as
+    The sim for hybrid `choice` ({slot: model}, and any options, `options()`) in `cell`: each slot's factory, in the canonical order, called as
     `make_<slot>(pars, ctx)` with its model's parameter set for the cell; their sim keywords merged (module lists
     joined, other keywords must agree); `rand_seed` the cell's; `stop` the config's; and with `outputs`, the
     `common.outputs.Outputs` analyzer last, on the host of the model of V (or H): its `host_for(ctx)` if it has one
@@ -78,9 +90,10 @@ def build(choice, cell, config, outputs=True, knobs=None):
     import starsim as ss
     from common.knobs import full
     paths = config.get('models', {})
+    opts, choice = options(choice), slots(choice)
     models = {m: load_model(m, paths.get(m)) for m in sorted(set(choice.values()))} # Sorted: set order varies between processes, and the load order sets sys.path
     pars = {m: models[m].pars(cell['pids'].get(m)) for m in models}
-    ctx = SimpleNamespace(choice=choice, models=models, pars=pars, seed=cell['seed'], stop=config.get('stop'), cell=cell, knobs=full(knobs))
+    ctx = SimpleNamespace(**opts, choice=choice, models=models, pars=pars, seed=cell['seed'], stop=config.get('stop'), cell=cell, knobs=full(knobs))
     kw = dict(rand_seed=cell['seed'], verbose=0)
     if ctx.stop is not None:
         kw['stop'] = ctx.stop
