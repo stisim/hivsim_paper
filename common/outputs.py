@@ -150,7 +150,7 @@ def yearly(out):
         cat = classify(log).map(COARSE)
         tx = pd.crosstab(np.floor(log.year + 1e-9).astype(int).rename('yr'), pd.Categorical(cat, COARSE_ORDER), dropna=False)
         tx = tx.reindex(columns=COARSE_ORDER, fill_value=0)
-        y['tx_n'] = tx.sum(1)
+        y['tx_n'] = tx.sum(axis=1)
         for c in COARSE_ORDER:
             y[f'tx_{c}'] = tx[c] / y.tx_n
         y = y.fillna({'tx_n': 0})
