@@ -5,6 +5,9 @@ README.md. Env: PYTHONNOUSERSITE=1 ~/miniconda/envs/hp_v4/bin/python (no PYTHONP
     python run.py measure CORES        # EMOD′'s own runs (analysis 33's cells) with mixing.Mixing: raw_results/a36_mixing
     python run.py mixing               # models/optima/v4/emod_mixing.csv.gz, and the checks: outputs/mixing_checks.txt
     python run.py runs CORES [SEEDS]   # Optima′'s four arms (own, N, CH, CHN) on level 2, paired by cell: raw_results/swaps_a36
+    python run.py refit CORES          # each arm's knobs (beta, art_uptake) refitted by pair: outputs/fits.json
+    python run.py comp CORES           # the four arms at their fitted knobs (compensated)
+    python run.py check_emod           # EMOD′'s own run built by the runner equals the measurement run
     python run.py tables               # outputs/cells.csv, closure.csv, shapley.csv, report.txt
 """
 import os
@@ -168,6 +171,39 @@ def mixing_table():
     print('\n'.join(L))
 
 
+def contrast():
+    """ EMOD′'s mixing against Optima's, as Optima′ uses them: acts a year (millions) at Optima's population sizes, by
+    who they are between, and the share without a condom, 1990, 2005 and 2020: outputs/mixing_contrast.txt """
+    sys.path.append(str(OPT))
+    import measured_mixing as mm
+    import modules as om
+    import poplabel as pl
+    r = om.ref()
+    people = r.raw['people'].sum(axis=0) # Populations × time (Optima's settings.tvec)
+    tvec = np.asarray(r.simpars['tvec'])
+    emod = mm.load('all')
+    opt = optima_acts([1990, 2005, 2020])
+    sw = lambda p: p.isin(['FSW', 'Clients'])
+    L = ['Acts a year in millions at Optima\'s population sizes (each act counted for both sides, as each person\'s own), and the share without a condom',
+         'between: sex workers or clients with each other ("sex work"); sex workers or clients with others; neither ("general"); EMOD′ (pooled sets) | Optima', '']
+    for y in (1990, 2005, 2020):
+        size = people[:, int(np.argmin(np.abs(tvec - (y + 0.5))))]
+        L.append(f'{y}:')
+        for lab, t in (('EMOD′', emod[emod.year == y]), ('Optima', opt[opt.year == y])):
+            n = t.own.map(pl.POPS.index).map(lambda i: size[i])
+            acts = t.acts*n/1e6
+            un = acts*(1 - t.condoms)
+            grp = np.where(sw(t.own) & sw(t.other), 'sex work', np.where(sw(t.own) | sw(t.other), 'with sw/clients', 'general'))
+            parts = []
+            for g in ('sex work', 'with sw/clients', 'general'):
+                m = grp == g
+                parts.append(f'{g} {acts[m].sum():7.0f} ({100*un[m].sum()/max(acts[m].sum(), 1e-300):3.0f}% unprotected)')
+            L.append(f'  {lab:7s} total {acts.sum():7.0f} ({100*un.sum()/acts.sum():3.0f}%); ' + '; '.join(parts))
+    OUT.mkdir(exist_ok=True)
+    (OUT / 'mixing_contrast.txt').write_text('\n'.join(L) + '\n')
+    print('\n'.join(L))
+
+
 # %% 2. The arms
 
 ARMS = dict(own={}, N=dict(mixing='emod'), CH=dict(C='emod', H='emod'), CHN=dict(C='emod', H='emod', mixing='emod'))
@@ -192,13 +228,132 @@ def smoke(arm, stop):
     print(arm, type(sim.networks[0]).__name__, len(sim.networks[0].own), f'{time.time() - T:.0f} s')
 
 
-def runs(cores, seeds=SEEDS):
+FITS = OUT / 'fits.json'
+
+
+def calibrated(calibration='uncalibrated', seeds=SEEDS):
+    """ The config, uncalibrated or compensated (each arm at its refitted knobs, `refit` below, by pair) """
+    c = config(seeds)
+    if calibration == 'compensated':
+        from common.swaps import refit
+        c = refit.compensated(c, pd.DataFrame(json.loads(FITS.read_text())))
+    return c
+
+
+def runs(cores, seeds=SEEDS, calibration='uncalibrated'):
     from common import swaps
     import starsim, stisim
     print(starsim.__version__, stisim.__version__, flush=True)
     T = time.time()
-    rows = swaps.runner.run(config(seeds), out=STORE, cores=cores)
+    rows = swaps.runner.run(calibrated(calibration, seeds), out=STORE, cores=cores)
     print(len(rows), 'runs,', sum(bool(r['error']) for r in rows), f'errors, {time.time() - T:.0f} s', flush=True)
+
+
+def refit_arms(cores):
+    """ Tier 2's refit of every arm (beta and art_uptake, common/swaps/refit.py), by pair: outputs/fits.json """
+    from common.swaps import refit
+    T = time.time()
+    fits = refit.refit(config(), out=STORE, cores=cores)
+    OUT.mkdir(exist_ok=True)
+    FITS.write_text(fits.drop(columns='history').to_json(orient='records', indent=1))
+    print(fits.drop(columns='history').to_string(), f'\n{time.time() - T:.0f} s', flush=True)
+
+
+def check_emod(cell='p0_s1'):
+    """ EMOD′'s own run in a cell built by the runner (analysis 27's config) equals the measurement run's outputs (the
+    mixing analyzer draws no random numbers): outputs/emod_reference_check.txt """
+    from common import swaps
+    from common.outputs import yearly
+    sys.path.insert(0, str(REPO / 'analyses' / '27_h_swap'))
+    import run as r27
+    c = r27.config('emod')
+    sim = swaps.build(c['hybrids'][c['arms'].index('own')], next(x for x in swaps.cells(c) if x['cell'] == cell), c).run()
+    a = yearly(sim.analyzers.outputs).reset_index(drop=True)
+    b = pd.read_csv(MIX / f'{cell}.csv.gz')
+    same = a.shape == b.shape and np.allclose(a.to_numpy(float), b.to_numpy(float), equal_nan=True, rtol=0, atol=0)
+    text = f'EMOD′ own, cell {cell}: built by the runner and run without the mixing analyzer, against the measurement run: {"identical" if same else "DIFFERENT"} ({a.shape[0]} years × {a.shape[1]} columns)'
+    OUT.mkdir(exist_ok=True)
+    (OUT / 'emod_reference_check.txt').write_text(text + '\n')
+    print(text)
+
+
+# %% 3. Tables
+
+YEARS = [2020, 2024]
+SHARES = ['undiagnosed', 'diagnosed_naive', 'on_art', 'interrupted']
+Q = ['new_infections'] + SHARES
+NAMES = dict(new_infections='new infections', undiagnosed='undiagnosed', diagnosed_naive='diagnosed never treated', on_art='on ART', interrupted='interrupted')
+
+
+def t27():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('tables27', REPO / 'analyses' / '27_h_swap' / 'tables.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def cells_of():
+    """ Every arm's runs and EMOD′'s own, per cell and year (t27.quantities): DataFrame with `arm` """
+    from common import swaps
+    t = t27()
+    cfg = config()
+    df = swaps.runner.load(cfg, out=STORE)
+    names = {swaps.name(h): a for h, a in zip(cfg['hybrids'], cfg['arms'])}
+    df['arm'] = df.name.map(names)
+    rows = []
+    scale = t.optima_scale()
+    for (arm, cell), d in df.groupby(['arm', 'cell']):
+        q = t.quantities(d[[c for c in d.columns if c not in ('arm', 'cell', 'name', 'hybrid')]], scale)
+        rows.append(q.reset_index().assign(arm=arm, cell=cell))
+    for f in sorted(MIX.glob('*.csv.gz')):
+        q = t.quantities(pd.read_csv(f), 100)
+        rows.append(q.reset_index().assign(arm='emod', cell=f.name.split('.')[0]))
+    c = pd.concat(rows, ignore_index=True)
+    complete = c.groupby('cell').arm.nunique() == len(ARMS) + 1 # Cells with every arm
+    return c[c.cell.isin(complete[complete].index)]
+
+
+def tables():
+    t = t27()
+    cells = cells_of()
+    cells[cells.year.isin(YEARS)].to_csv(OUT / 'cells.csv', index=False)
+    n = cells.cell.nunique()
+    clo, shp = [], []
+    L = [f'Analysis 36: the network swap into Optima′ (level 2), {n} cells (EMOD′ sets {PIDS}), uncalibrated', '',
+         'Levels: mean (95% t interval) over cells; new infections in thousands, shares in % of sexual transmissions', '']
+    for y in YEARS:
+        L.append(f'{y}' + ''.join(f'{NAMES[q]:>26s}' for q in Q))
+        for arm in list(ARMS) + ['emod']:
+            d = cells[(cells.arm == arm) & (cells.year == y)]
+            L.append(f'  {arm:6s}' + ''.join(f'{t.fmt(*t.ci(d[q])[:3], q).replace("+", ""):>26s}' for q in Q))
+        L.append('')
+    for y in YEARS:
+        w = cells[cells.year == y].pivot_table(index='cell', columns='arm', values=Q, aggfunc='first')
+        L.append(f'{y}: gap = EMOD′ − Optima′ own (Welch 95%); each arm − own, paired by cell (95%), and share of the gap closed (gap fixed); what remains = EMOD′ − arm (Welch 95%)')
+        for q in Q:
+            gap, gse = t.welch(w[q]['emod'], w[q]['own'])[:2]
+            L.append(f'  {NAMES[q]:24s} own {t.level(w[q]["own"].mean(), q):>7s}  EMOD′ {t.level(w[q]["emod"].mean(), q):>7s}  gap {t.fmt(gap, gap - 1.96*gse, gap + 1.96*gse, q)}')
+            for arm in ('N', 'CH', 'CHN'):
+                m, lo, hi, k = t.ci(w[q][arm] - w[q]['own'])
+                rem, rse = t.welch(w[q]['emod'], w[q][arm])[:2]
+                clo.append(dict(year=y, quantity=q, arm=arm, own=w[q]['own'].mean(), arm_mean=w[q][arm].mean(), emod=w[q]['emod'].mean(), gap=gap, gap_lo=gap - 1.96*gse, gap_hi=gap + 1.96*gse,
+                                delta=m, lo=lo, hi=hi, n=k, share=m/gap, share_lo=min(lo, hi)/gap if gap > 0 else max(lo, hi)/gap, share_hi=max(lo, hi)/gap if gap > 0 else min(lo, hi)/gap,
+                                remains=rem, rem_lo=rem - 1.96*rse, rem_hi=rem + 1.96*rse))
+                r = clo[-1]
+                L.append(f'    {arm:4s} Δ {t.fmt(m, lo, hi, q):>26s}  share {r["share"]:6.2f} ({r["share_lo"]:5.2f}, {r["share_hi"]:5.2f})  remains {t.fmt(rem, r["rem_lo"], r["rem_hi"], q):>26s}')
+            parts = dict(N=((w[q]['N'] - w[q]['own']) + (w[q]['CHN'] - w[q]['CH']))/2,
+                         CH=((w[q]['CH'] - w[q]['own']) + (w[q]['CHN'] - w[q]['N']))/2,
+                         interaction=w[q]['CHN'] - w[q]['CH'] - w[q]['N'] + w[q]['own'])
+            for part, x in parts.items():
+                m, lo, hi, k = t.ci(x)
+                shp.append(dict(year=y, quantity=q, part=part, delta=m, lo=lo, hi=hi, n=k, share_of_gap=m/gap, share_lo=min(lo, hi)/gap if gap > 0 else max(lo, hi)/gap, share_hi=max(lo, hi)/gap if gap > 0 else min(lo, hi)/gap))
+            L.append('    Shapley (2×2, paired): ' + '; '.join(f'{r["part"]} {t.fmt(r["delta"], r["lo"], r["hi"], q)} = {r["share_of_gap"]:.2f} of the gap' for r in shp[-3:]))
+        L.append('')
+    pd.DataFrame(clo).to_csv(OUT / 'closure.csv', index=False)
+    pd.DataFrame(shp).to_csv(OUT / 'shapley.csv', index=False)
+    (OUT / 'report.txt').write_text('\n'.join(L) + '\n')
+    print('\n'.join(L))
 
 
 if __name__ == '__main__':
@@ -207,9 +362,19 @@ if __name__ == '__main__':
         measure(int(a[0]))
     elif cmd == 'mixing':
         mixing_table()
+    elif cmd == 'contrast':
+        contrast()
     elif cmd == 'smoke':
         smoke(a[0], float(a[1]))
     elif cmd == 'runs':
         runs(int(a[0]), int(a[1]) if len(a) > 1 else SEEDS)
+    elif cmd == 'refit':
+        refit_arms(int(a[0]))
+    elif cmd == 'comp':
+        runs(int(a[0]), SEEDS, 'compensated')
+    elif cmd == 'check_emod':
+        check_emod()
+    elif cmd == 'tables':
+        tables()
     elif cmd == 'measure_one':
         print(measure_one(next(c for c in cells() if c['cell'] == a[0])))
