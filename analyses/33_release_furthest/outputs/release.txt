@@ -1,0 +1,61 @@
+emod: old 3919284f1153 [{'commit': 'c9bbce4', 'starsim': '4.0.0rc4@6c92fa7b', 'stisim': '1.7.2@085c3f6'}]; new [{'commit': 'e317a28', 'starsim': '4.0.1', 'stisim': '2.0.0'}]
+  first year any cell differs: 2003; 2000-2024, per output: years with |z| > 2 (of 25), mean z, mean relative difference:
+    new_infections    1  -0.40  -0.0055
+    sexual            1  -0.39  -0.0054
+    plhiv             0  -0.38  -0.0012
+    on_art_n          1  -0.48  -0.0009
+    hiv_deaths        3  -0.11  -0.0008
+    undiagnosed       1  -0.11  -0.0019
+    diagnosed_naive   1  +0.01  -0.0032
+    on_art            2  -0.08  -0.0023
+    interrupted       0  +0.13  +0.0020
+optima: old 26e416d34b91 [{'commit': 'c9bbce4', 'starsim': '4.0.0rc4@6c92fa7b', 'stisim': '1.7.2@085c3f6'}]; new [{'commit': 'e317a28', 'starsim': '4.0.1', 'stisim': '2.0.0'}]
+  first year any cell differs: nan; 2000-2024, per output: years with |z| > 2 (of 25), mean z, mean relative difference:
+    new_infections    0  +0.00  +0.0000
+    sexual            0  +0.00  +0.0000
+    plhiv             0  +0.00  +0.0000
+    on_art_n          0  +0.00  +0.0000
+    hiv_deaths        0  +0.00  +0.0000
+    undiagnosed       0  +0.00  +0.0000
+    diagnosed_naive   0  +0.00  +0.0000
+    on_art            0  +0.00  +0.0000
+    interrupted       0  +0.00  +0.0000
+Own arms, new env − analysis 32 (old pin), paired by cell; flagged (|z| > 2 and > 1%): 1 of 36
+max |z| 2.15; max |relative difference| 0.0324; identical cell-values: 869 of 1728
+ model  year               q       old       new        d     se   sd_runs  n  identical        z       rel  d_over_sd  flag
+  emod  2020  new_infections 3.851e+04 3.809e+04   -418.8  534.4      6467 48          1  -0.7835  -0.01087   -0.06475 False
+  emod  2020          sexual 3.673e+04 3.624e+04   -489.6  520.7      6168 48          1  -0.9402  -0.01333   -0.07937 False
+  emod  2020           plhiv 9.163e+05 9.146e+05    -1792   2685 1.304e+05 48          0  -0.6673 -0.001955   -0.01374 False
+  emod  2020        on_art_n 7.326e+05 7.306e+05    -2092   2172 1.038e+05 48          0  -0.9632 -0.002855   -0.02016 False
+  emod  2020      hiv_deaths 2.081e+04 2.075e+04    -62.5    254      3454 48          1   -0.246 -0.003004   -0.01809 False
+  emod  2020     undiagnosed     35.29     34.23   -1.068  0.626     2.998 48          0   -1.706  -0.03025    -0.3561 False
+  emod  2020 diagnosed_naive     4.992     4.969 -0.02297  0.282     1.459 48          0 -0.08144 -0.004601   -0.01575 False
+  emod  2020          on_art      45.9     46.78   0.8777 0.5878     2.958 48          0    1.493   0.01912     0.2967 False
+  emod  2020     interrupted     13.81     14.03    0.213 0.4133     1.952 48          0   0.5154   0.01542     0.1091 False
+  emod  2024  new_infections 3.874e+04 3.809e+04   -652.1  566.6      6746 48          1   -1.151  -0.01683   -0.09667 False
+  emod  2024          sexual 3.709e+04 3.647e+04   -622.9  551.1      6559 48          0    -1.13  -0.01679   -0.09497 False
+  emod  2024           plhiv 9.629e+05 9.582e+05    -4706   3206  1.39e+05 48          0   -1.468 -0.004887   -0.03386 False
+  emod  2024        on_art_n 8.023e+05 7.994e+05    -2912   2456  1.15e+05 48          0   -1.186  -0.00363   -0.02532 False
+  emod  2024      hiv_deaths 2.036e+04  1.97e+04   -660.4  307.3      3574 48          1   -2.149  -0.03244    -0.1848  True
+  emod  2024     undiagnosed     32.03     31.74  -0.2832 0.8025      4.03 48          0  -0.3529 -0.008843   -0.07027 False
+  emod  2024 diagnosed_naive     3.151      3.05  -0.1008 0.2479     1.189 48          0  -0.4067  -0.03201   -0.08482 False
+  emod  2024          on_art     49.25     49.56   0.3081 0.6839     3.486 48          0   0.4506  0.006257    0.08839 False
+  emod  2024     interrupted     15.58     15.65   0.0759 0.4318     2.076 48          0   0.1758  0.004873    0.03656 False
+optima  2020  new_infections  3.53e+04  3.53e+04        0      0      3096 48         48      NaN         0          0 False
+optima  2020          sexual 3.027e+04 3.027e+04        0      0      2968 48         48      NaN         0          0 False
+optima  2020           plhiv 1.129e+06 1.129e+06        0      0  2.85e+04 48         48      NaN         0          0 False
+optima  2020        on_art_n 8.848e+05 8.848e+05        0      0 1.342e+04 48         48      NaN         0          0 False
+optima  2020      hiv_deaths 1.047e+04 1.047e+04        0      0      1558 48         48      NaN         0          0 False
+optima  2020     undiagnosed     41.01     41.01        0      0     3.187 48         48      NaN         0          0 False
+optima  2020 diagnosed_naive     41.56     41.56        0      0     3.548 48         48      NaN         0          0 False
+optima  2020          on_art     11.99     11.99        0      0     2.189 48         48      NaN         0          0 False
+optima  2020     interrupted     5.441     5.441        0      0     1.553 48         48      NaN         0          0 False
+optima  2024  new_infections 3.033e+04 3.033e+04        0      0      3694 48         48      NaN         0          0 False
+optima  2024          sexual 2.618e+04 2.618e+04        0      0      3403 48         48      NaN         0          0 False
+optima  2024           plhiv 1.173e+06 1.173e+06        0      0 3.416e+04 48         48      NaN         0          0 False
+optima  2024        on_art_n 9.823e+05 9.823e+05        0      0 1.613e+04 48         48      NaN         0          0 False
+optima  2024      hiv_deaths      8249      8249        0      0      1502 48         48      NaN         0          0 False
+optima  2024     undiagnosed     38.89     38.89        0      0     3.274 48         48      NaN         0          0 False
+optima  2024 diagnosed_naive     38.56     38.56        0      0     3.799 48         48      NaN         0          0 False
+optima  2024          on_art     16.27     16.27        0      0     2.713 48         48      NaN         0          0 False
+optima  2024     interrupted     6.291     6.291        0      0     1.895 48         48      NaN         0          0 False
