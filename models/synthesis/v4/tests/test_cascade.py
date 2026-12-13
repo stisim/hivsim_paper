@@ -47,7 +47,7 @@ class MockHIV(ss.Disease):
     def stop_art(self, uids):
         self.onart[uids], self.vl[uids] = False, 4.5
 
-    def switch_regimen(self, uids, regimen):
+    def switch_regimen(self, uids, regimen, failed=True):
         self.regimen[uids] = regimen
 
     def boost_adherence(self, uids, until):

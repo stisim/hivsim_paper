@@ -6,19 +6,22 @@ point-of-care VL, population-wide TLD) are off, as in 1984–2025.
 
 The time step is a quarter. Probabilities are per quarter, as in the SAS. Times are kept as step indices (ti).
 
-**Alignment with the disease (proposed for the contract).** Starsim runs H's `step_state` before interventions; Synthesis
-runs a quarter as cascade → natural history → monitoring. So a cascade step at year y does:
+**Alignment with the disease (core_interfaces.md, "Order in a step").** Starsim runs H's `step_state` before the
+interventions; Synthesis runs a quarter as cascade → natural history → monitoring. H's `step_state` at y computes
+Synthesis's natural history of quarter y from last quarter's values only (`_tm1`), so the cascade's decisions at y
+(after it) act on H from its `step()` at y and its `step_state` at y + 0.25, as in Synthesis. A cascade step at y does:
 1. the tail of Synthesis's quarter y − 0.25, which follows its natural history: monitoring on ART (VL, CD4, clinical
-   failure from WHO3/WHO4 events), the CD4 measured on entering care, and the shift of the measured-CD4 history;
+   failure from WHO3/WHO4 events), the CD4 measured on entering care, and the shift of the measured-CD4 history. VL
+   and CD4 measured here are H's `vl_tm1` and `cd4_tm1` (quarter y − 0.25's; H has already moved on to quarter y);
+   the events are those of H's `step()` at y − 0.25, which stay readable until H's `step()` at y;
 2. Synthesis's quarter y, which reads last quarter's events (`adc_tm1`, `tb_tm1`, `non_tb_who3_ev_tm1`), adherence
    (`adh_tm1`), CD4 and VL.
-H's states and events after its `step_state` at y are then read as Synthesis's quarter y − 0.25. ART started here
-takes effect in H's next `step_state`, as Synthesis's natural history follows the cascade within a quarter. Where H's
-state at y lags Synthesis's (the naive CD4 measured in 12 below uses quarter y − 0.25's CD4, Synthesis uses quarter y's)
-it is noted.
+The remaining lag: an alert raised in the tail of y − 0.25 boosts adherence from H's `step_state` at y + 0.25, a
+quarter later than in Synthesis (whose natural history of quarter y follows the alert).
 
 **What it reads.** From H (`hiv`): `infected`, `ti_infected`, `cd4`, `vl` (log10), `adh`, `adhav`, `onart`, `naive`,
-`who3`, `adc`, `tb` (events: TB is taken as new TB), `dateaids` (ever WHO4). From the population (`pregnant`,
+`who3`, `adc`, `tb` (last quarter's events: `who3` any WHO3 including TB, `tb` a TB event, `adc` a WHO4 event),
+`dateaids` (ever WHO4), `alert_resp` (each one's response to a VL alert), `vl_tm1`, `cd4_tm1`. From the population (`pregnant`,
 `ti_pregnant`) and the network (`newp`, `newp_tm1`, `ep`, `epdiag`, `epart`, `epi`, `sw`), if present (otherwise
 nobody is pregnant, has partners or sells sex). It changes H only through `start_art`, `stop_art`, `switch_regimen` and
 `boost_adherence`; time on the current regimen and off ART are its own records.
@@ -42,8 +45,8 @@ nobody is pregnant, has partners or sells sex). It changes H only through `start
 12. Interruption by choice, supply interruption, lost after interruption (9187–9263); restart (9266–9330).
 13. Switch to second line (9416–9425; regimen choice 9662–9790); regimen transitions by year (9500–9572).
 
-**Regimens.** H's codes are not yet agreed; `REGIMENS` below is a proposal (drugs only; the line is `line2`), coarser than Synthesis's
-drug-by-drug choice: second-line choices are made from the current code and year, taking a drug as failed if it is in
+**Regimens.** The codes of `REGIMENS` are H's (synth_hiv.REGIMENS; drugs only, the line is `line2`), coarser than
+Synthesis's drug-by-drug choice: second-line choices are made from the current code and year, taking a drug as failed if it is in
 the failing regimen and as never stopped for toxicity (`switch_for_tox` is 0 in 80% of runs; toxicity is off here).
 
 **PrEP** is a coverage approximation: among women eligible under `prep_any_strategy` (1: FSW and women 15–24; 3: women
@@ -58,7 +61,7 @@ VL monitoring of `sv_secondline` (no consequence for 1984–2025: second-line fa
 import numpy as np
 import starsim as ss
 
-# Regimen codes (proposal, to agree with SynthHIV): drugs only; the line is this module's `line2`
+# Regimen codes, shared with SynthHIV (synth_hiv.REGIMENS): drugs only; the line is this module's `line2`
 REGIMENS = {1: 'ZDV/3TC/EFV', 2: 'TDF/3TC/EFV', 3: 'TDF/3TC/DTG', 4: 'ZDV/3TC/LPV/r', 5: 'TDF/3TC/LPV/r', 6: 'ZDV/3TC/ATV/r',
             7: 'TDF/3TC/ATV/r', 8: 'ZDV/3TC/DTG'}
 NNRTI, PI, DTG = [1, 2], [4, 5, 6, 7], [3, 8]
@@ -133,6 +136,8 @@ DEFAULTS = dict(
     date_prep_oral_intro=2018.25,
     prep_any_strategy=1,             # MW draw (1, 3)
     prep_cov={2018.25: 0.0, 2022.25: 0.05}, # Share of the eligible on PrEP, linear between years (placeholder: not from Synthesis)
+    prep_oral_efficacy=0.95,         # draw (0.90, 0.95)
+    prep_adh=0.7,                    # Adherence on PrEP (placeholder: Synthesis draws it per person, not modelled here)
 )
 
 
@@ -270,14 +275,21 @@ class SynthCascade(ss.Intervention):
     def tested_now(self, uids):
         return self.ti_last_test.raw[uids] == self.ti
 
-    def measure_cd4(self, uids):
-        cd4 = np.maximum(np.asarray(self.hiv.cd4[uids], float), 0)
+    def last_period(self, name, uids):
+        """ H's `name` as of Synthesis's last quarter, for the tail: its `name_tm1` if it keeps one (SynthHIV, whose
+        step_state() has already moved this step on), else `name` """
+        h = self.hiv
+        return np.asarray(getattr(h, f'{name}_tm1' if hasattr(h, f'{name}_tm1') else name)[uids], float)
+
+    def measure_cd4(self, uids, tail=False):
+        cd4 = self.last_period('cd4', uids) if tail else np.asarray(self.hiv.cd4[uids], float)
+        cd4 = np.maximum(cd4, 0)
         return (np.sqrt(cd4) + self.rng.normal(size=len(uids))*self.sp['sd_measured_cd4'])**2
 
     def measure_vl(self, uids):
-        """ Dried blood spot (vm_format 2, 11667) """
+        """ Dried blood spot (vm_format 2, 11667), in the tail: of last quarter's VL """
         p, r = self.sp, self.rng
-        vl = np.asarray(self.hiv.vl[uids], float)
+        vl = self.last_period('vl', uids)
         plasma = np.maximum(0, vl + r.normal(size=len(uids))*0.22)
         return 0.5*vl + 0.5*plasma + p['vl_whb_offset'] + r.normal(size=len(uids))*(p['sd_vl_whb'] + p['decr_sd_vl_whb']*(4 - vl))
 
@@ -312,9 +324,10 @@ class SynthCascade(ss.Intervention):
         self.ti_tcur0[uids] = self.ti
         return
 
-    def switch(self, uids, codes):
+    def switch(self, uids, codes, failed=True):
+        """ Through H: to the next line after failure, or a substitution of drugs (failed=False) """
         for c in np.unique(codes):
-            self.hiv.switch_regimen(uids[codes == c], int(c))
+            self.hiv.switch_regimen(uids[codes == c], int(c), failed=failed)
         self.last_regimen[uids] = codes
         return
 
@@ -728,7 +741,7 @@ class SynthCascade(ss.Intervention):
         tint = self.ti_interrupt.raw[au]
         ok = ~onart_tm1 & self.visit.raw[au] & (ti - tint >= 2) & ~self.lost.raw[au] # toffart_tm1 > 0, not interrupted now
         va = self.ti_v_alert.raw[au]
-        kind = self.v_alert_kind.raw[au]
+        kind = self.alert_kind(au)
         after = va > tint
         rate = p['rate_restart']*np.where(((kind == 1) & (ti - va <= 2) & after) | ((kind == 2) & after), 10, 1)
         rate = rate*np.where(ev_who3, 3, 1)*np.where(ev_adc, 5, 1)*np.where(pregnant, 3, 1)
@@ -772,7 +785,7 @@ class SynthCascade(ss.Intervention):
             new[pi & fd & (codes == 4)] = 5
             new[pi & fd & (codes == 6)] = 7
         ch = new != codes
-        self.switch(au[ch], new[ch])
+        self.switch(au[ch], new[ch], failed=False)
         return
 
     def tail(self, au, ev_adc, ev_who3_any, tq, year, res):
@@ -833,11 +846,11 @@ class SynthCascade(ss.Intervention):
             since_cm = tq - self.ti_latest_cm.raw[au]
             for lo, hi, gap, thr in ((12, np.inf, 2, 200), (4, 12, 3, 100)):
                 due = elig & (since_art >= lo) & (since_art < hi) & (np.isnan(since_cm) | (since_cm >= gap)) & (r.random(len(au)) < p['prob_cd4_meas_done'])
-                self.cm0[au[due]] = self.measure_cd4(au[due])
+                self.cm0[au[due]] = self.measure_cd4(au[due], tail=True)
                 low = due & (self.cm0.raw[au] < thr)
                 conf = low & (r.random(len(au)) < p['prob_cd4_meas_done'])
                 c2 = np.full(len(au), np.nan)
-                c2[conf] = self.measure_cd4(au[conf])
+                c2[conf] = self.measure_cd4(au[conf], tail=True)
                 fail |= conf & (c2 < thr)
 
         fails = au[fail]
@@ -848,7 +861,7 @@ class SynthCascade(ss.Intervention):
         if p['cm_1stvis_return_vlmg1000']:
             m = (self.ti_first_visit.raw[au] == tq) | (self.ti_return.raw[au] == tq) | (vm > np.log10(p['vl_threshold']))
             m &= np.isnan(self.cm0.raw[au]) & np.asarray(hiv.infected[au], bool)
-            self.cm0[au[m]] = self.measure_cd4(au[m])
+            self.cm0[au[m]] = self.measure_cd4(au[m], tail=True)
 
         # End of the quarter: latest CD4, then the history moves on
         m = ~np.isnan(self.cm0.raw[au])
@@ -863,10 +876,25 @@ class SynthCascade(ss.Intervention):
         draw says so (2005-2013, 9902-9909). `until` is the calendar year of the last Synthesis quarter boosted """
         first = uids[np.isnan(self.ti_v_alert.raw[uids])]
         self.ti_v_alert[first] = tq
-        kind = self.v_alert_kind.raw[first]
-        y = self.year_tq
+        if hasattr(self.hiv, 'alert_resp'): # H owns the response (its draw, its adhav change; core_interfaces.md)
+            self.hiv.boost_adherence(first)
+            return
+        kind = self.v_alert_kind.raw[first] # An H without its own response: this module's draw, on H's clock (now + 0.5)
+        y = self.t.now('year')
         if np.any(kind == 1):
             self.hiv.boost_adherence(first[kind == 1], y + 0.5)
         if np.any(kind == 2):
             self.hiv.boost_adherence(first[kind == 2], np.inf)
         return
+
+    def alert_kind(self, uids):
+        """ Each one's response to a VL alert (0 none, 1 six months, 2 permanent): H's `alert_resp` if it has one """
+        if hasattr(self.hiv, 'alert_resp'):
+            return np.asarray(self.hiv.alert_resp.raw[uids], int)
+        return self.v_alert_kind.raw[uids]
+
+    def prep_factor(self, uids):
+        """ Acquisition multiplier for transmission (6339): 1 − adh × prep_oral_efficacy on PrEP, with a fixed PrEP
+        adherence `prep_adh` (placeholder) """
+        p = self.sp
+        return np.where(self.on_prep.raw[uids], 1 - p['prep_adh']*p['prep_oral_efficacy'], 1.0)
