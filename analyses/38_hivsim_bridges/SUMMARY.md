@@ -41,7 +41,7 @@ Means (D, RN, V, C; H = HIVsim, E = EMOD′; shares of sexual transmissions, %):
 | EEEH | 28.8k | 845k | 754k | 41.9 | 0.0 | 57.9 | 0.2 |
 | EEEE | 38.1k | 915k | 731k | 34.2 | 5.0 | 46.8 | 14.0 |
 
-Shapley values, HIVsim → EMOD′, 2020 (paired by cell, 95% t; sum to EEEE − HHHH; `outputs/shapley.csv`):
+Shapley values, HIVsim → EMOD′, 2020 (paired by cell, 95% t; sum to EEEE − HHHH; `outputs/shapley.csv`). New infections use all 48 cells; the shares use the 35 cells where every one of the 16 hybrids has a share (in the other 13, at least one hybrid's epidemic didn't take off):
 
 | | D | RN | V | C |
 |---|---|---|---|---|

@@ -145,7 +145,7 @@ def fig1c():
     axes[0].set_yticks(y); axes[0].set_yticklabels([r[0] for r in rows], fontsize=16)
     h1, l1 = axes[1].get_legend_handles_labels()
     fig.legend(h1, l1, loc='upper left', bbox_to_anchor=(0.025, 0.85), ncol=2, fontsize=16)
-    frame(fig, 'Optima′ reproduces Optima, as equations and as agents',
+    frame(fig, 'Optima′ reproduces our Optima project, as equations and as agents',
           'Absolute % difference, each year 2000–2020 (Optima\'s Malawi 2022 project). Line at 2%',
           'Sources: analyses 23 (left, acceptance log), 20 (middle, 16 seeds), 26 (right, 64 vs 64 seeds, 100k agents). Left: new infections\n'
           'pass 2% only in 2017 (2.2%) and 2020 (2.4%), from how Optima holds its cascade from 2020 (signed off 13 Dec). Right: single years\n'

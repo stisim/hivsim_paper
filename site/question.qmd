@@ -56,7 +56,7 @@ Before decomposing, we checked whether our runs of the originals reproduce the p
 
 : From [figures_fidelity.md](docs/interim/figures_fidelity.md), Fig 2. The EMOD end is within about 5 points of the published split; the Optima end has about 13 points more "diagnosed, never treated".
 
-**The question we answer, then,** is why EMOD′ and Optima′ (our two ends, each reproducing its original) disagree, and the same for HIVsim, Synthesis′ and TLO (Starsim port) as they join. The headline year is 2020, inside the years with treatment data where Optima′ is verified (2000–2020); 2024 is reported alongside.
+**The question we answer, then,** is why EMOD′ and Optima′ (our two ends, each reproducing the model run it was built from) disagree, and the same for HIVsim, Synthesis′ and TLO (Starsim port) as they join. The headline year is 2020, inside the years with treatment data where Optima′ is verified (2000–2020); 2024 is reported alongside.
 
 ## Deaths at our ends
 

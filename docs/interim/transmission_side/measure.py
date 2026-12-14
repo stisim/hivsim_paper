@@ -43,8 +43,8 @@ RUNS = { # run label: (model, factory file, slots and options, parameter sets, s
 STAGES = ['acute', 'cd4_350plus', 'cd4_200_350', 'cd4_lt200', 'art_supp', 'art_nonsupp']
 NA = 20 # 5-year age bands, 0 to 95+
 # Other models' stored runs (not in this repo; read by `others`)
-SYNTH_RUNS = Path('/home/robyn/hivsim_paper/.claude/worktrees/synth-explore/raw_results/synthesis/draws200')
-TLO_RUNS = Path('/home/robyn/ext/TLOmodel/.claude/worktrees/agent-a87597cf16f9d07bc/hivsim_paper/analyses/35_tlo_port/outputs/runs')
+SYNTH_RUNS = Path(os.environ.get('SYNTH_RUNS', 'raw_results/synthesis/draws200')) # Synthesis′ draws (set SYNTH_RUNS to elsewhere)
+TLO_RUNS = Path(os.environ.get('TLO_RUNS', 'raw_results/tlo_runs')) # TLO (Starsim port) runs from analysis 35
 
 
 def stage_of(sim, host, uids):

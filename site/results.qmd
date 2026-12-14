@@ -7,7 +7,7 @@ This page summarises the [interim write-up](docs/interim/README.md) and its figu
 
 ## In short
 
-1. **The rebuilds reproduce the originals.** EMOD′ matches EMOD within run-to-run noise; Optima′ matches our Optima project within 2% every year 2000–2020 except new infections in 2017 and 2020; Optima′ as agents and with a network matches its equations ([Models](models/index.qmd)).
+1. **The rebuilds reproduce the runs they were built from.** EMOD′ matches EMOD within run-to-run noise; Optima′ matches our Optima project within 2% every year 2000–2020 except new infections in 2017 and 2020; Optima′ as agents and with a network matches its equations ([Models](models/index.qmd)).
 2. **The reference points are settled.** EMOD's published total is reproduced with the campaign files the published runs used (analysis 30); our Optima project isn't MIHPSA's, so the Optima end is ours ([The question](question.qmd)).
 3. **The cascade (C) carries the split between "diagnosed, never treated" and "on ART"**, about 0.5–0.75 of the gap in each direction as a single step (as a Shapley value, 0.38–0.68); **C and natural history (H) together close essentially all of the diagnosed-never-treated gap**, both ways, with or without refitting (analyses 24, 27, 29, 33).
 4. **Natural history (H) drives the number of new infections**, by 10–12 times the gap in totals as a Shapley value, in the same direction both ways (EMOD′'s H gives more infections than Optima′'s on either model's people). The ends agree on the total only because other parts, mainly each model's calibrated transmission level, offset it (analyses 27, 29).
@@ -53,7 +53,7 @@ So EMOD′ and Optima′'s near-agreement on the total hides large differences t
 | Interrupted | 0.43 (0.29, 0.56) | 0.43 (0.37, 0.49) |
 | New infections (Δ, against a gap of ∓2.8k) | −24.3k (−26.2, −22.5) | +24.3k (22.6, 26.0) |
 
-: Into EMOD′, once compensated, C+H matches Optima′ in new infections too: what remains is −2.2k (95% CI −6.3k to +1.8k), and every share is within 3 points.
+: Into EMOD′, once compensated, C+H is consistent with Optima′ in new infections too (at analysis 29's knobs, not a new refit): what remains is −2.2k (95% CI −6.3k to +1.8k), and every share is within 3 points.
 
 C+H already carries the infectiousness-on-ART lever: in both rebuilds, infectiousness on ART is applied by H, so ART's effect sizes travel with the disease when parts are swapped (analysis 33).
 
