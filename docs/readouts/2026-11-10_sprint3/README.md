@@ -109,7 +109,7 @@ These are the ten steps of the calibration workflow. ✅ done · ◐ partly · �
 | 9. Small real-data calibration | ✅ exp 03 | — 250 sets (Daniel) | — one fit | ○ |
 | 10. Iterate | ◐ **exp 04: stopping rule not met** (2/600 runs); PLHIV before 2010 too low | ◐ **the two fixes invalidate the original fit:** score 108 → 7.5 uncalibrated, total ~40% high | ◐ **not MIHPSA's calibration** (19) | ○ |
 
-Structural fixes found through calibration: declared STIsim ignored condoms (prevalence 19% → 8%); HIVsim's mortality on ART was 5–10× too low (13); EMOD's dropout trap and background mortality bug (Daniel, PR #4).
+Structural fixes found through calibration: declared STIsim ignored condoms (prevalence 19% → 8%); HIVsim's mortality on ART was 5–10× too low (13); EMOD's missing route back after ART dropout and background background-mortality scaling (Daniel, PR #4).
 
 **Analyses to rerun with the fixed HIVsim** (mortality on ART, deaths counted after ART): 13–16 and 21–23, plus 07 (cascade on STIsim). Analysis 24 doesn't use HIVsim.
 

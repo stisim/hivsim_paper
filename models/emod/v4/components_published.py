@@ -1,6 +1,6 @@
 """
 EMOD′ on the input files as shipped in hivsim_paper PR #1, without Daniel's two fixes (inputs.FIXES `mortality`,
-`reenrol`): near-zero background mortality and the ART dropout trap. The model analyses 01-16 ran as EMOD′. In a
+`reenrol`): near-zero background mortality and the ART dropout loop. The model analyses 01-16 ran as EMOD′. In a
 config, `models: {'emod_published': 'models/emod/v4/components_published.py'}`.
 """
 import importlib.util

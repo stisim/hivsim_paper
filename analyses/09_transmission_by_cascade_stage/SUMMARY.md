@@ -1,6 +1,6 @@
 # 09: Transmissions by the source's cascade stage, EMOD against EMOD′ — summary
 
-**Answer:** EMOD′ with the condensed cascade reproduces EMOD's split of transmissions by the source's cascade stage, within run-to-run noise. Over 1995–2024, 133 of 144 coarse cells (category × year) are within 2 standard errors. The exceptions are 2001–2003 (diagnosed, never on ART: EMOD′ 0.7–1.0 points higher, z 3.5–5.2) and a few single years, each under 0.7 points. In both models, transmission from people who interrupted ART rises from 7% in 2010 to 50% in 2020 and 54–55% in 2024. That is 2.5–3 times the top of MIHPSA Malawi's range across models (8.4–20.1%). The cause is EMOD's dropout trap (`docs/emod_inventory.md`, problem 1), which EMOD′ copies, so this endpoint is dominated by a known bug in the reference model.
+**Answer:** EMOD′ with the condensed cascade reproduces EMOD's split of transmissions by the source's cascade stage, within run-to-run noise. Over 1995–2024, 133 of 144 coarse cells (category × year) are within 2 standard errors. The exceptions are 2001–2003 (diagnosed, never on ART: EMOD′ 0.7–1.0 points higher, z 3.5–5.2) and a few single years, each under 0.7 points. In both models, transmission from people who interrupted ART rises from 7% in 2010 to 50% in 2020 and 54–55% in 2024. That is 2.5–3 times the top of MIHPSA Malawi's range across models (8.4–20.1%). The cause is EMOD's dropout loop (`docs/emod_inventory.md`, problem 1), which EMOD′ copies, so this endpoint is dominated by a known bug in the reference model.
 
 Versions: emod-hiv 2.37.0 binary; Starsim v4 at ebd52c1a (Numba kernels, since the checkout's Rust kernels are stale, as in analyses 05–08); branch `emod-transmission`. Runs: parameter sets 0, 25, …, 225 × seeds 1–5 = 50 runs per model, to 2025.
 
@@ -80,7 +80,7 @@ The fix has two parts: start the reports before anyone is diagnosed (here 1960),
 
 ## Things found
 
-- **Interrupted share 50–55% by 2020–2024** in EMOD as calibrated, against MIHPSA's 8.4–20.1%. This is the dropout trap: from 2009, 85–95% of dropouts are sent to a restart that never happens. This rerun of Daniel's model can't produce a value in MIHPSA's range. Fixing the trap (`dropout.p_restart` in the condensed cascade) would move this endpoint more than anything else.
+- **Interrupted share 50–55% by 2020–2024** in EMOD as calibrated, against MIHPSA's 8.4–20.1%. This is the dropout loop: from 2009, 85–95% of dropouts are sent to a restart that never happens. This rerun of Daniel's model can't produce a value in MIHPSA's range. Changing the dropout loop (`dropout.p_restart` in the condensed cascade) would move this endpoint more than anything else.
 - **EMOD′ is 0.7–1.0 points higher for "diagnosed, never on ART" in 2001–2003**, the years when ANC testing starts. Analysis 06 found differences in labels only for those years. Not investigated.
 - **EMOD′'s suppressive-arm share is about 0.2 points low** in most years (z −1 to −2). Small, not investigated.
 

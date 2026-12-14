@@ -35,4 +35,4 @@ EMOD (one run per set) against EMOD′ (median [range] of 5 seeds), with the cam
 
 ## Next steps
 
-- Testing, care and ART (including the dropout trap), then VMMC, PrEP and PMTCT, and compare with the full published EMOD.
+- Testing, care and ART (including the dropout loop), then VMMC, PrEP and PMTCT, and compare with the full published EMOD.

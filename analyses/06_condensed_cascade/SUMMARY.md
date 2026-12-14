@@ -13,7 +13,7 @@
 - `common/cascade/interface.py`: `CascadeHost`, what the cascade needs from an HIV model (people: age, sex, pregnancy, debut, dying; events: debut, first symptoms, 12 weeks pregnant, 6 weeks old; HIV: infected, test, CD4, WHO stage, on ART, `start_art(uids, arm)`, `stop_art`, PMTCT, circumcision, PrEP). `models/emod/v4/cascade_host.py` implements it for EMOD′.
 - `common/cascade/params.py` and `tables/malawi_emod_set000_{params,flows}.csv`: one row per pathway parameter (forms: constant, sigmoid, step, linear, delays), each naming the campaign event it came from; VMMC and PrEP as flows per period. `models/emod/v4/extract_cascade.py` builds the tables for any parameter set (only the two linkage sigmoids differ between sets).
 - `common/cascade/cascade.py`: pathways for routine testing, symptomatic, ANC and infant testing, staging and eligibility, pre-ART, ART, dropout and return, PMTCT, VMMC and PrEP; one place in care per person (`people.care`). A new testing pathway (e.g. FSW) is a table row plus an entry in `testing=`.
-- EMOD's quirks are explicit parameters: the dropout trap (`dropout.p_restart = 0`), the Option-B block (`pmtct.blocked_if_staged = 1`), the ignored ANC table (`anc.p_test` as EMOD's default sigmoid).
+- EMOD's quirks are explicit parameters: the dropout loop (`dropout.p_restart = 0`), the Option-B block (`pmtct.blocked_if_staged = 1`), the ignored ANC table (`anc.p_test` as EMOD's default sigmoid).
 
 ## What was condensed
 

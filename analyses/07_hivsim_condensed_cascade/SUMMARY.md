@@ -28,7 +28,7 @@ On the common targets, condensed over own (medians): ART coverage 0.63, on ART 0
 
 ## Why they differ
 
-- **ART by numbers vs by mechanism.** HIVsim's ART follows the programme's numbers on ART by construction (everyone diagnosed ends up on ART, nobody is off it after starting), with suppression held at MPHIA's 96%. EMOD's cascade starts people through staging and linkage and stops them at its dropout rate, and with the dropout trap (from 2009, 85–95% of those who drop out are never offered ART again) 34% of PLHIV are off ART after starting it by 2020 (EMOD′: 42%). Its arms give 80% suppression on ART.
+- **ART by numbers vs by mechanism.** HIVsim's ART follows the programme's numbers on ART by construction (everyone diagnosed ends up on ART, nobody is off it after starting), with suppression held at MPHIA's 96%. EMOD's cascade starts people through staging and linkage and stops them at its dropout rate, and with the dropout loop (from 2009, 85–95% of those who drop out are never offered ART again) 34% of PLHIV are off ART after starting it by 2020 (EMOD′: 42%). Its arms give 80% suppression on ART.
 - **The cascade carries over from EMOD′.** In HIVsim it gives nearly the same shares as in EMOD′ (coverage 44% against 40%, diagnosed 80% against 85%, suppressed on ART 80% against 80%): the cascade's behaviour is mostly its own, not the disease's.
 - **Neither combination is recalibrated.** EMOD's cascade was fitted with EMOD's disease, and HIVsim's parameters with its own care, so the swapped model fits the targets worse. Note also that HIVsim's own care gives far fewer HIV deaths than UNAIDS (2.3k against 16k in 2020); its calibration is provisional.
 
@@ -40,4 +40,4 @@ WHO stage and first symptoms come from CD4 in HIVsim; staging reads STIsim's CD4
 
 - Recalibrate (HIVsim with the condensed cascade, or the cascade's linkage and dropout with HIVsim).
 - The same swap for Optima′ (analysis 08).
-- Decide whether the dropout trap belongs in the paper's shared cascade or only in EMOD's (swap design D10).
+- Decide whether the dropout loop belongs in the paper's shared cascade or only in EMOD's (swap design D10).

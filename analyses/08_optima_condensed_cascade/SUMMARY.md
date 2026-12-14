@@ -7,7 +7,7 @@
 ## The mapping (details in `common/cascade/README.md`)
 
 Care states are Optima's: undiagnosed, diagnosed not in care, in care (pre-ART), lost (dropped out of ART), on ART suppressed and not suppressed.
-- **Exact given those states:** the routine testing loop (exponential intervals), the outcomes of a positive test (immediate ART by sex, lost at staging, linked if eligible, pre-ART if not), ANC staging, the ART arm by sex and age, dropout and its outcomes including the dropout trap, the PMTCT options and Option-B block (as an expected efficacy by year), testing at first symptoms and the infant test on infected births.
+- **Exact given those states:** the routine testing loop (exponential intervals), the outcomes of a positive test (immediate ART by sex, lost at staging, linked if eligible, pre-ART if not), ANC staging, the ART arm by sex and age, dropout and its outcomes including the dropout loop, the PMTCT options and Option-B block (as an expected efficacy by year), testing at first symptoms and the infant test on infected births.
 - **Approximate:** two hidden shares that aren't Optima states (in the testing loop vs waiting in uptake; out vs lost for good) are followed by a small ODE per pool; the 182-day pre-ART check becomes a rate, and staging and the ART start delay are taken as instant; eligibility is the share of each CD4 band eligible (time spread evenly over a band, WHO stage from EMOD's natural history, pregnancy from the birth rate); first symptoms as entry into CD4 < 200; VMMC spread over men of eligible ages with the regions summed; PrEP as coverage among women of eligible ages (EMOD's Risk targeting lost); PMTCT only for undiagnosed or diagnosed mothers not in care.
 - **Not representable without extra states:** per-person memory and schedules (lowest CD4 ever, next test date, each mother's PMTCT window, symptoms recurring after stopping ART) and extra event-triggered testing pathways whose trigger isn't a compartment transition.
 - **HIVsim/STIsim-style cascades** map directly (described, not implemented): an annual testing probability p becomes −ln(1−p); `HIVCare`'s loss and return rates are already rates; `ART(coverage=...)` is a target on levels, like Optima's `numtx`.
@@ -44,14 +44,14 @@ Relative to each model's own cascade, EMOD's cascade changes the shares by nearl
 
 **What differs, and why:**
 - **Number vs rate.** Optima starts ART by a forced number (`numtx`, lowest CD4 first); EMOD's cascade starts it by rates, so the number on ART becomes an output and falls far short of the data.
-- **The dropout trap.** Optima's lost compartment returns people to care; EMOD's trap holds them out: 38–44% of PLHIV lost by 2020–2025, against 2%.
+- **The dropout loop.** Optima's lost compartment returns people to care; EMOD's dropout loop holds them out: 38–44% of PLHIV lost by 2020–2025, against 2%.
 - **Suppression.** Optima's cascade has 63% suppressed at ART start plus failure and viral-load monitoring; EMOD's arms are fixed at ART start.
 - **Pre-ART waiting.** Optima's own cascade holds 30–48% of PLHIV in care waiting for ART in 2000–2010, because `numtx` caps starts; with EMOD's rates almost nobody waits, but many diagnosed people wait outside care while ineligible (up to 38% of PLHIV around 2008).
 - **VMMC and PrEP.** 0.78M men circumcised by 2020 cut 2020 infections by 2.7% (5% by 2025); PrEP is negligible.
 
 ## Next steps
 
-- Decide whether the swaps take the cascade with or without EMOD's quirks (the dropout trap, the Option-B block): swap design D10.
+- Decide whether the swaps take the cascade with or without EMOD's quirks (the dropout loop, the Option-B block): swap design D10.
 - Test whether repeated symptoms and lowest-CD4 staging explain the gap in exits from the diagnosed.
 - Run with the other parameter sets' tables.
 - Optionally split Optima′'s lost and undiagnosed compartments to make the hidden shares exact.

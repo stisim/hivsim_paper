@@ -105,11 +105,11 @@ def extract(inp):
     c, s = find('OnART1', 'HIVMuxer'); row('art', 'dropout_delay', *delay(c), s)
     c, s = find('OnART3', 'HIVRandomChoice'); lost = c['Choice_Probabilities'][c['Choice_Names'].index('LostForever9')]
     c2, s2 = find('LostForever9'); row('dropout', 'p_lost', 'const', lost*(1 - piecewise0(c2)), s + ' × (1 - ' + s2 + ')')
-    c, s = find('HCTUptakePostDebut8'); row('dropout', 'p_out', *pw(c), s + ': positive is OnART1, whose start of ART is disqualified by InterventionStatus OnEffective/NonSuppressiveART (the dropout trap); negative, back to uptake', default=0)
+    c, s = find('HCTUptakePostDebut8'); row('dropout', 'p_out', *pw(c), s + ': positive is OnART1, whose start of ART is disqualified by InterventionStatus OnEffective/NonSuppressiveART (the dropout loop); negative, back to uptake', default=0)
     if any(T[li['tid']]['class'] == 'PropertyValueChanger' and T[li['tid']]['Target_Property_Key'] == 'InterventionStatus' for li in cas.listeners if 'OnART3' in li['triggers']):
         row('dropout', 'p_restart', 'const', 1, 'listener on OnART3 (PropertyValueChanger, fix reenrol): InterventionStatus None at dropout, so p_out start ART again at OnART1')
     else:
-        row('dropout', 'p_restart', 'const', 0, 'the dropout trap: those who decide to restart (p_out) get no ART, and are offered dropout and return again')
+        row('dropout', 'p_restart', 'const', 0, 'the dropout loop: those who decide to restart (p_out) get no ART, and are offered dropout and return again')
 
     # Prevention
     pc = next(ch for ch in cas.choosers if T[ch['tid']]['class'] == 'ControlledVaccine')

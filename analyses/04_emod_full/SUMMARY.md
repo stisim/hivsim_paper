@@ -1,6 +1,6 @@
 # 04: EMOD′ against the published EMOD — summary
 
-**Answer:** with the whole campaign interpreted from Daniel's campaign file, EMOD′ reproduces the published EMOD within its run-to-run noise: on the common targets, on the cascade over time (including the dropout trap that leaves 42% of people with HIV OffART by 2020), and state by state in InterventionStatus. Two behaviours EMOD′ derives from the campaign were checked against EMOD and confirmed: combination PMTCT (Option B) is blocked for women found at ANC, and PMTCT efficacy is reset after 280 days.
+**Answer:** with the whole campaign interpreted from Daniel's campaign file, EMOD′ reproduces the published EMOD within its run-to-run noise: on the common targets, on the cascade over time (including the dropout loop that leaves 42% of people with HIV OffART by 2020), and state by state in InterventionStatus. Two behaviours EMOD′ derives from the campaign were checked against EMOD and confirmed: combination PMTCT (Option B) is blocked for women found at ANC, and PMTCT efficacy is reset after 280 days.
 
 ## What matches
 

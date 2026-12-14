@@ -16,4 +16,4 @@
 
 `run.py` runs and writes `outputs/`; `run.py --plot` draws `figures/`.
 
-**What to expect:** the two HIVsim variants share HIVsim's biology and network, so differences come from care: HIVsim's ART follows the programme's numbers by construction, while the condensed cascade starts and stops ART mechanistically, with EMOD's dropout trap (from 2009 most who drop out never return), so ART coverage should be lower and HIV deaths higher with the condensed cascade. EMOD's parameters were fitted with EMOD's disease, not HIVsim's, so neither variant is expected to fit the targets as well as its own calibration.
+**What to expect:** the two HIVsim variants share HIVsim's biology and network, so differences come from care: HIVsim's ART follows the programme's numbers by construction, while the condensed cascade starts and stops ART mechanistically, with EMOD's dropout loop (from 2009 most who drop out never return), so ART coverage should be lower and HIV deaths higher with the condensed cascade. EMOD's parameters were fitted with EMOD's disease, not HIVsim's, so neither variant is expected to fit the targets as well as its own calibration.

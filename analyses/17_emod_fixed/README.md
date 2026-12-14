@@ -1,15 +1,15 @@
-# 17: EMOD′ with its copied bugs fixed
+# 17: EMOD′ with its copied input-file issues fixed
 
-`docs/swap_design.md` D10 (Robyn: a fixed variant of EMOD′ is needed, as extra steps on EMOD paths). EMOD′ copies the published EMOD-HIV Malawi model's bugs (decided 3 Nov), so it reproduces Daniel's published model. This analysis gives each bug that matters for the outputs an off-by-default fix, exposes "EMOD′ fixed" to the runner as a model, and measures what each fix does.
+`docs/swap_design.md` D10 (Robyn: a fixed variant of EMOD′ is needed, as extra steps on EMOD paths). EMOD′ copies the published EMOD-HIV Malawi model's input-file issues (decided 3 Nov), so it reproduces Daniel's published model. This analysis gives each bug that matters for the outputs an off-by-default fix, exposes "EMOD′ fixed" to the runner as a model, and measures what each fix does.
 
 **Question:** what does each fix, and the fixed variant, do to the outputs and to the fit to the common targets, with the calibrated parameters left as they are?
 
 **The fixes** (`models/emod/v4/inputs.py`, `FIXES`; `components.pars(pid, fixes)`, `harness.make_sim(..., fixes=)`). The first two are Daniel's own fixes (hivsim_paper PR #4, branch `mwi_demo`, not merged), reproduced as edits of the input files as he made them:
 
-| Fix | Bug (`docs/emod_inventory.md`, Problems found) | What the fix does |
+| Fix | Issue (`docs/emod_inventory.md`, Problems found) | What the fix does |
 |---|---|---|
 | `mortality` | 2: background mortality 1000 times too low | `ResultScaleFactor` of `MortalityDistributionMale/Female` 2.7397e-06 → 2.7397e-03 (1/365: deaths per person per year), as in the PR |
-| `reenrol` | 1: the dropout trap (from 2009 dropouts stay OffART) | Daniel's new campaign event: from 1990, on `OnART3` (ART dropout) a `PropertyValueChanger` sets `InterventionStatus` to `None`, so the ART-start choices at `OnART1` are no longer disqualified. In the condensed cascade this is `dropout.p_restart` = 1 |
+| `reenrol` | 1: the missing route back after ART dropout (from 2009 dropouts stay OffART) | Daniel's new campaign event: from 1990, on `OnART3` (ART dropout) a `PropertyValueChanger` sets `InterventionStatus` to `None`, so the ART-start choices at `OnART1` are no longer disqualified. In the condensed cascade this is `dropout.p_restart` = 1 |
 | `art_male` | 3: male non-suppressive ART mortality, 182–365-day row about 7× | that row (CD4 ≥ 25) as the female table has it |
 | `risk_nodes` | 5: the Risk overlay's LOW fractions on the wrong nodes | each region's fraction on its own node |
 | `anc` | 6: the ANC testing uptake table is ignored | `anc.p_test` from the table (condensed cascade only) |
@@ -27,6 +27,6 @@ Not fixed: the calibrated parameters with no effect (4: which value was meant is
 
 **Outputs** (by year, mean and 10–90% over seeds): population against WPP, PLHIV, ART coverage, OffART share of PLHIV, the share of transmissions from people who interrupted ART (MIHPSA Malawi across models: 8.4–20.1%, analysis 09) and the full split by cascade stage (`common/outputs.py`), HIV deaths, share of HIV deaths on ART, and the score against `common/targets.csv` (`common/targetfit.py`, primary and secondary). Added 9 Nov (the paper's core question, `docs/core_question.md`): for each variant, the 2020 and 2024 shares of new infections by the source's treatment status in Bansi-Matharu 2025 Figure 3A's four groups (undiagnosed; diagnosed, never treated; on ART = `art_lt6m` + `art_supp` + `art_nonsupp`; interrupted) and the national total of new infections, next to the published EMOD values (`outputs/fig3a.csv`). Take-off (D11) is reported, not conditioned on, as these are EMOD′'s own D.
 
-**Caveat:** EMOD's parameters were calibrated with the bugs in, so fixing them un-calibrates it. The fixed variants are reported uncompensated; the SUMMARY says what a refit would need. Daniel believes (`emod_responses.md` in PR #4) his original calibration used the correct mortality factor and that the dropout trap came in later, with the move to `ARTMortalityTable`; if so, the fixed variant is closer to the model he calibrated than EMOD′ is.
+**Caveat:** EMOD's parameters were calibrated with these issues in, so fixing them un-calibrates it. The fixed variants are reported uncompensated; the SUMMARY says what a refit would need. Daniel believes (`emod_responses.md` in PR #4) his original calibration used the correct mortality factor and that the missing route back after ART dropout came in later, with the move to `ARTMortalityTable`; if so, the fixed variant is closer to the model he calibrated than EMOD′ is.
 
 **What would count as done:** the default is identical; `reenrol` agrees between the condensed and the literal cascade; the effect table per fix with uncertainty over seeds.

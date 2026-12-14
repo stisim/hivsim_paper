@@ -3,7 +3,7 @@ Analysis 24: the cascade step (C) between EMOD′-fixed and Optima′, both ways
 conda run -n hp_v4 python run.py ...
 
     python run.py emod [CORES]          # 1. EMOD′-fixed, own cascade and Optima's table, sets 0/25/50 x 16 seeds, through the runner
-    python run.py ode                   # 2. Optima′ ODE: own cascade; EMOD′-fixed's table (sets 0, 25, 50); copied-bug table (set 0); set 0 without flows
+    python run.py ode                   # 2. Optima′ ODE: own cascade; EMOD′-fixed's table (sets 0, 25, 50); copied-issues table (set 0); set 0 without flows
     python run.py abm VARIANT SEED      # 2./3. Optima′ as agents (100,000) with Outputs(OptimaHost): own, optima (its table), emodfix0/25/50
     python run.py abms CORES            # every agent run below, in a pool (one process per run)
     python run.py tables                # outputs/*.csv and outputs/report.txt

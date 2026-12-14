@@ -1,13 +1,13 @@
 # 17: The fixed EMOD′ variant (D10) — summary
 
-**Answer:** with Daniel's two fixes (hivsim_paper PR #4: background mortality ×1000, and re-enrolment after ART dropout) and no recalibration, EMOD′ fits the common targets far better (score 7.5 against 108) and roughly reproduces the published EMOD's Figure 3A split (Bansi-Matharu 2025; `docs/core_question.md`). The dropout trap explains the whole excess of transmissions from people who interrupted ART; the mortality bug explains the population (2× WPP) and most of the excess of new infections. The other four copied bugs are within seed noise. [text removed from history]
+**Answer:** with Daniel's two fixes (hivsim_paper PR #4: background mortality ×1000, and re-enrolment after ART dropout) and no recalibration, EMOD′ fits the common targets far better (score 7.5 against 108) and roughly reproduces the published EMOD's Figure 3A split (Bansi-Matharu 2025; `docs/core_question.md`). The missing route back after ART dropout explains the whole excess of transmissions from people who interrupted ART; the background-mortality scaling explains the population (2× WPP) and most of the excess of new infections. The other four copied input-file issues are within seed noise. This is consistent with the calibration having used the correct mortality factor and the dropout setting having changed afterwards, so `emod_fixed` is probably closer to the calibrated model than the copied-issues EMOD′ (a point to confirm with the EMOD team).
 
 **Switches** (`models/emod/v4/inputs.py`, `FIXES`, all off by default; `components.pars(pid, fixes)` or `harness.make_sim(..., fixes=)`):
 
-| Switch | Bug | How |
+| Switch | Issue | How |
 |---|---|---|
 | `mortality` | background mortality 1000× too low | as PR #4: mortality `ResultScaleFactor` 2.7397e-06 → 2.7397e-03 |
-| `reenrol` | dropout trap | as PR #4: from 1990, on `OnART3`, `PropertyValueChanger` sets `InterventionStatus` to None; the condensed cascade reads it as `p_restart` = 1 |
+| `reenrol` | missing route back after ART dropout | as PR #4: from 1990, on `OnART3`, `PropertyValueChanger` sets `InterventionStatus` to None; the condensed cascade reads it as `p_restart` = 1 |
 | `art_male` | male non-suppressive ART mortality row (182–365 days, CD4 ≥ 25) ~7× too high | set to the female values |
 | `risk_nodes` | Risk overlay's LOW-risk fractions on the wrong nodes | input-file edit |
 | `anc` | ANC uptake table ignored | condensed cascade only |
@@ -23,7 +23,7 @@
 
 | Variant | Pop / WPP | PLHIV | ART cov | OffART / PLHIV | Tx from interrupted | HIV deaths | Deaths on ART | Score (all / primary) |
 |---|---|---|---|---|---|---|---|---|
-| EMOD′ (bugs copied) | 1.99 | 2.26M | 0.41 | 0.42 | 0.51 | 109k | 0.22 | 108 / 102 |
+| EMOD′ (input-file issues copied) | 1.99 | 2.26M | 0.41 | 0.42 | 0.51 | 109k | 0.22 | 108 / 102 |
 | fix mortality | 0.91 | 0.97M | 0.41 | 0.42 | 0.52 | 47k | 0.21 | 55 / 99 |
 | fix reenrol | 2.00 | 2.16M | 0.80 | 0.07 | 0.13 | 48k | 0.77 | 29 / 12 |
 | fix art_male / risk_nodes / anc / pmtct (each) | ~1.99 | 2.2–2.3M | 0.41 | 0.42 | 0.50–0.51 | 106–112k | 0.20–0.23 | 106–114 / ~103 |
@@ -31,11 +31,11 @@
 | all six | 0.91 | 1.02M | 0.81 | 0.07 | 0.13 | 21k | 0.74 | 7.5 / 11.0 |
 | Data | 1 (WPP 19.5M) | 1.0M | 0.84 | | 0.08–0.20 (MIHPSA, across models) | 16k | 0.35–0.64 (across models) | |
 
-Sets 25 and 50 give the same picture: `emod_fixed` scores 7.0–7.9 against 103–107 with the bugs copied.
+Sets 25 and 50 give the same picture: `emod_fixed` scores 7.0–7.9 against 103–107 with the input-file issues copied.
 
 ## Figure 3A (undiagnosed / diagnosed never treated / on ART / interrupted; new infections, national)
 
-| Year | Published EMOD (digitised) | EMOD′ (bugs copied) | Daniel's fixes, set 0 |
+| Year | Published EMOD (digitised) | EMOD′ (input-file issues copied) | Daniel's fixes, set 0 |
 |---|---|---|---|
 | 2020 | 0.385 / 0.037 / 0.406 / 0.171 | 0.319 / 0.029 / 0.144 / 0.508; 162k | 0.356 / 0.034 / 0.481 / 0.129; 38k (35–43k) |
 | 2024 | 0.326 / 0.021 / 0.455 / 0.198; 30,582 | 0.297 / 0.020 / 0.128 / 0.554; 191k | 0.323 / 0.025 / 0.504 / 0.148; 39k |

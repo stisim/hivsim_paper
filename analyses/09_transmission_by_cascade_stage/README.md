@@ -26,7 +26,7 @@ Starting ART counts as being diagnosed. Coarse groups for the paper: undiagnosed
 
 **How runs compare:** in distribution, as in analyses 05–06: for each year and category, the share of that year's transmissions, median and 5–95% range over the 50 runs of each model, and the difference of means with its standard error. Years 2010, 2015, 2020 and 2024 (2025 is a partial year) are tabulated. Shares of the interrupted group are also set against MIHPSA Malawi's published range across models, 8.4–20.1% (`docs/prompts.md`).
 
-**Expected:** EMOD′ matched EMOD within noise on every target in analyses 04–06, so the shares should agree too. EMOD's dropout trap (`docs/emod_inventory.md`, problem 1) means few people restart ART after 2009, so `art_reinit_lt6m` and `off_later_*` should be small, and `off_first` large and growing.
+**Expected:** EMOD′ matched EMOD within noise on every target in analyses 04–06, so the shares should agree too. EMOD's dropout loop (`docs/emod_inventory.md`, problem 1) means few people restart ART after 2009, so `art_reinit_lt6m` and `off_later_*` should be small, and `off_first` large and growing.
 
 **Also checked:** that the categories partition the transmissions; Daniel's "diagnosed, not on ART" count, which went negative in his Rmd, recomputed his way on our runs to show why.
 

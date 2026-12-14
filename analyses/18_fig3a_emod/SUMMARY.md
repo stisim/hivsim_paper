@@ -25,7 +25,7 @@ Category mapping onto analysis 09's groups: undiagnosed = `undiagnosed`; diagnos
 | | On ART | 45.5 (text 46.1) | 12.6 (11.0–14.6) | 12.5 | 48.1 (43.2–52.5) | 48.3 (42.3–54.3) |
 | | Interrupted | 19.8 (text ≤ 20.1) | 54.5 (49.3–60.8) | 56.1 | 14.8 (11.9–18.9) | 15.1 (11.0–20.1) |
 
-Over time (`figures/shares_vs_figure.png`), the dropout-fix variants follow the figure's shape from 2000 to 2024. In 2010–2015 they are a few points short on undiagnosed (2015: 45 vs 49) and on interrupted (10 vs 13), and over on on-ART (34 vs 28). The PR #1 and mortality-fix variants diverge from 2012, when interrupted starts to take over. Diagnosed, never treated agrees in every variant (it comes before ART, so the dropout trap doesn't touch it).
+Over time (`figures/shares_vs_figure.png`), the dropout-fix variants follow the figure's shape from 2000 to 2024. In 2010–2015 they are a few points short on undiagnosed (2015: 45 vs 49) and on interrupted (10 vs 13), and over on on-ART (34 vs 28). The PR #1 and mortality-fix variants diverge from 2012, when interrupted starts to take over. Diagnosed, never treated agrees in every variant (it comes before ART, so the dropout loop doesn't touch it).
 
 ## New infections, national (median over 50 runs; `outputs/totals_by_variant.csv`)
 
@@ -46,5 +46,5 @@ With both fixes, the scaled and unscaled totals agree because the population is 
 - Figure 3A was digitised at ±1–2 points.
 - The published EMOD presumably used more parameter sets (or another selection) and possibly other report windows; Daniel's Rmd reads an experiment called `...recalib-transmission___2023_11_04`. 10 sets × 5 seeds is a sample, and the totals spread widely across sets. The 35% excess is about 1 SD of the run-to-run spread.
 - The caption doesn't say which ages its total counts. Ours is 15–64 recipients, as in Daniel's Rmd; all ages would be within 2%.
-- The fixed variants use the same calibrated parameter sets: nothing was recalibrated with the fixes in. That the shares match anyway supports Daniel's view that the dropout trap came in after the calibration used for MIHPSA.
+- The fixed variants use the same calibrated parameter sets: nothing was recalibrated with the fixes in. That the shares match anyway is consistent with the view that the dropout loop came in after the calibration used for MIHPSA.
 - The EMOD binary and EMOD′ (`emod_fixed`, analysis 17) agree: 2020 shares 36.7 / 4.4 / 45.0 / 13.9 here vs 35.6 / 3.4 / 48.1 / 12.9 there (set 0 only).

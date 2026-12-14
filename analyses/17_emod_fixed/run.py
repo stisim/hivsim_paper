@@ -1,5 +1,5 @@
 """
-Analysis 17: EMOD′ with its copied bugs fixed. See README.md.
+Analysis 17: EMOD′ with its copied input-file issues fixed. See README.md.
 
     python run.py identity   # build(all EMOD′) to 2025 (set 0, seed 1), every result and table, saved to compare with the parent commit's
     python run.py literal    # reenrol in the condensed cascade against Daniel's event in the literal cascade (set 0, 5 seeds)
@@ -27,7 +27,7 @@ PIDS, SEEDS, STOP = [0, 25, 50], 10, 2025
 FIXES = ['mortality', 'reenrol', 'art_male', 'risk_nodes', 'anc', 'pmtct']
 MODELS = dict(emod=None, emod_fixed='models/emod/v4/components_fixed.py', **{f'fix_{f}': f'analyses/17_emod_fixed/variants/{f}.py' for f in FIXES},
               fix_all='analyses/17_emod_fixed/variants/all.py') # Variant: factory file (None: EMOD′'s own)
-LABELS = dict(emod='EMOD′ (bugs copied)', emod_fixed='Daniel\'s fixes (mortality + reenrol)', fix_all='all six fixes', **{f'fix_{f}': f'fix {f}' for f in FIXES})
+LABELS = dict(emod='EMOD′ (input-file issues copied)', emod_fixed='Daniel\'s fixes (mortality + reenrol)', fix_all='all six fixes', **{f'fix_{f}': f'fix {f}' for f in FIXES})
 WPP_YEARS = [1990, 2000, 2010, 2020]
 
 

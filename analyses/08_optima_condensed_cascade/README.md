@@ -15,6 +15,6 @@
 **Expected differences in (i)**, by construction of the approximation:
 - Linkage and the start of ART after staging are taken as at once in `rates.py` (EMOD: 1–120 days in linking), so undx → svl/usvl is larger, and undx → care and care → svl/usvl smaller, than seen; the totals out of undx should agree better than the pairs.
 - First symptoms are tied to entering CD4 < 200; in EMOD they come a Weibull time before death.
-- The pre-ART check (every 182 days) is a rate; the testing loop and the dropout trap are shares from small ODEs, not people.
+- The pre-ART check (every 182 days) is a rate; the testing loop and the dropout loop are shares from small ODEs, not people.
 
-**Expected differences in (ii):** Optima's ART numbers are forced (`numtx`), EMOD's cascade is not, so the number on ART becomes an output; EMOD's dropout trap holds many people with HIV out of care; EMOD's arms fix suppression at ART start (no failure or viral load monitoring); and VMMC and PrEP are added, which Optima doesn't have.
+**Expected differences in (ii):** Optima's ART numbers are forced (`numtx`), EMOD's cascade is not, so the number on ART becomes an output; EMOD's dropout loop holds many people with HIV out of care; EMOD's arms fix suppression at ART start (no failure or viral load monitoring); and VMMC and PrEP are added, which Optima doesn't have.

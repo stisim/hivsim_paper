@@ -26,7 +26,7 @@ VARIANTS = ['compiled', 'condensed']
 GROUPS = dict(none=['None', 'TestingOnANC', 'TestingOnChild6w', 'TestingOnSymptomatic'], uptake=['HCTUptakeAtDebut', 'HCTUptakePostDebut'], testing=['HCTTestingLoop'],
               staging=['ARTStaging', 'ARTStagingDiagnosticTest'], preart=['LinkingToPreART', 'OnPreART'], linking=['LinkingToART'], on_art=['OnART'],
               out=['OnEffectiveART', 'OnNonSuppressiveART'], lost=['LostForever', 'LostForever_PEPFAR_cancelled']) # EMOD's InterventionStatus by place in care; those
-# with the statuses of out who are on ART (by ARTStatus) are on_art: EMOD keeps the status of the arm after dropout (the trap)
+# with the statuses of out who are on ART (by ARTStatus) are on_art: EMOD keeps the status of the arm after dropout (the dropout loop)
 CARE = {s: g for g, names in GROUPS.items() for s in names} | {g: g for g in GROUPS}
 
 

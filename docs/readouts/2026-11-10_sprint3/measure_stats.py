@@ -174,7 +174,7 @@ ROWS = [
          outputs='InsetChart, ReportHIVByAgeAndGender (by node, age, sex, Risk, ARTStatus), transmission/ART event reports'),
     dict(model="EMOD′ fixed (v4)", key='emod_prime', horizon='1960.5–2025', population='36,600 agents at start (100 people per agent), ~198k by 2025; 3 nodes',
          time_step='1 month', start_year=1960.5, param_sets="EMOD's 250 (same sets)", stochastic='yes; 10 sets × 3 seeds (analyses 04–06), 3 sets × 10 seeds (17)',
-         loc_key='emod_prime', loc_extra='common_cascade', fidelity="bugs copied: target medians within 0.96–1.003 of EMOD (analysis 04); condensed cascade 343/345 target points within 2 SE of the campaign (06); fixed: 2024 new infections ~42k vs 41.3k for EMOD with the same fixes (17, 18)",
+         loc_key='emod_prime', loc_extra='common_cascade', fidelity="input-file issues copied: target medians within 0.96–1.003 of EMOD (analysis 04); condensed cascade 343/345 target points within 2 SE of the campaign (06); fixed: 2024 new infections ~42k vs 41.3k for EMOD with the same fixes (17, 18)",
          outputs='EmodReport (EMOD\'s ReportHIVByAgeAndGender table), common Outputs (Fig 3A shares, cascade)'),
     dict(model='HIVsim Malawi (STIsim v4)', key='hivsim', horizon='1985–2025', population='~10,000 agents at start (762 people per agent), ~29k by 2025',
          time_step='1 month', start_year=1985, param_sets='1 (provisional: hivsim_malawi exp 03 best, models/hivsim/reference/pars.json)', stochastic='yes; 5 seeds (fit checks), 200 cells (analysis 16)',

@@ -60,7 +60,7 @@ Values are given for parameter set 0 unless they were calibrated. For calibrated
   - Table by sex, 21 age groups (0–100) and year (1952.5–2062.5).
   - The table holds deaths per person per year, but `ResultScaleFactor` = 1/365,000. **Every rate is therefore 1000 times too low** (known; `models/emod/README.md`).
 - **Migration**: none (`NO_MIGRATION`).
-- **Outputs driven**: population size and age structure, and through them births, ART counts and everything scaled. Because of the mortality bug the population grows about 4% a year and is about twice the census by 2008.
+- **Outputs driven**: population size and age structure, and through them births, ART counts and everything scaled. Because of the background-mortality scaling the population grows about 4% a year and is about twice the census by 2008.
 
 ### 2. Risk groups and sex work
 
@@ -314,7 +314,7 @@ All of these pathways are switched off for anyone whose `InterventionStatus` is 
 
 ## Problems found
 
-1. **The ART restart branch traps people who drop out from 2009 onwards.**
+1. **The ART restart branch gives no route back to ART for people who drop out from 2009 onwards.**
    - Dropout (`ARTDropout`) stops ART and sets `ARTStatus` to OffART, but leaves `InterventionStatus` at `OnEffectiveART` or `OnNonSuppressiveART`.
    - "Consider not dropping" then sends 85–95% to `OnART1`. The suppressive/non-suppressive choice at `OnART1` lists those two statuses as disqualifying, so no ART is given. `BaseIntervention::Distribute` checks `Disqualifying_Properties`: `campaign/Interventions.cpp:147,178`.
    - Only the dropout timer restarts. Every testing and linkage event is also disqualified for these statuses.
@@ -322,7 +322,7 @@ All of these pathways are switched off for anyone whose `InterventionStatus` is 
    - The output fits this:
      - OffART rises from 6% of PLHIV in 2010 to 46% in 2024 (set 0).
      - In 2020 only 354 of 18,921 OffART PLHIV agents (1.9%) were tested in the past year.
-   - This is probably the main reason ART coverage levels off at about 40%. How much the mortality bug adds is not known.
+   - This is probably the main reason ART coverage levels off at about 40%. How much the background-mortality scaling adds is not known.
 2. **Background mortality is 1000 times too low** (known): `ResultScaleFactor` in `Demographics_Malawi.json`.
 3. **The male non-suppressive ART mortality table has one row about 7 times too high.** For ART duration 182–365 days and CD4 ≥ 25, it holds 0.56 / 0.31 / 0.155 / 0.071 / 0.047 per year. The female row is 0.085 / 0.044 / 0.022 / 0.010 / 0.007, and the neighbouring male rows are 2–3 times the suppressive values, not 11 times. This looks like a typo.
 4. **Two calibrated condom parameters have no effect** (`Trns Condom Max`, `Infmrl Condoms Late`), and **one calibrated concurrency parameter is never used** (`Pr Ex Infmrl Male LOW`). See Calibration.
@@ -351,11 +351,11 @@ EMOD′ copies the problems above, so it reproduces the published model (decided
   - entry rates frozen after the 1975 burn-in;
   - correlated extra-relational flags, randomly rounded concurrency limits redrawn when `Risk` changes, and Risk-weighted partner choice;
   - coital dilution, the forced first act, and 7-day commercial relationships inside a monthly step.
-- **The cascade as a state machine.** About 60 events with `InterventionStatus` disqualification rules and zero-delay event chains, which EMOD resolves within one step because newly given interventions are updated in the same loop (`InterventionsContainer.cpp:212`). Reproducing the cascade means reproducing those semantics, including the dropout trap and the dead branches. A declarative transition table keyed on status would probably fit better than coded interventions.
+- **The cascade as a state machine.** About 60 events with `InterventionStatus` disqualification rules and zero-delay event chains, which EMOD resolves within one step because newly given interventions are updated in the same loop (`InterventionsContainer.cpp:212`). Reproducing the cascade means reproducing those semantics, including the missing route back after ART dropout and the dead branches. A declarative transition table keyed on status would probably fit better than coded interventions.
 - **ART mortality table**: the draw rule above and the 9-month failure before death.
 - **Random numbers**: EMOD's AES-counter streams can't be matched, so comparisons have to be distributional across seeds. P1's criterion already is.
 
 **Decisions needed before P1:**
 
-- Reproduce or fix the dropout trap, the mortality bug, the male mortality-table row and the ANC table. Each changes the fitted model.
+- Reproduce or fix the missing route back after ART dropout, the background-mortality scaling, the male mortality-table row and the ANC table. Each changes the fitted model.
 - Whether EMOD′ keeps the 1% population scale, including its truncation effects.

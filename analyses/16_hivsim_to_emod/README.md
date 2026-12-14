@@ -36,7 +36,7 @@ Step 11 of the first milestone (`docs/swap_design.md` §5): run the path and dec
 
 ## Addendum: the path to `emod_fixed` (added 9 Nov, before running)
 
-**Question:** with the EMOD′ end that matches the published figure, `emod_fixed` (analysis 17: Daniel's two fixes, `mortality` and `reenrol`; `models/emod/v4/components_fixed.py`), which steps of the path change, against the copied-bug EMOD′ above?
+**Question:** with the EMOD′ end that matches the published figure, `emod_fixed` (analysis 17: Daniel's two fixes, `mortality` and `reenrol`; `models/emod/v4/components_fixed.py`), which steps of the path change, against the copied-issues EMOD′ above?
 
 **Method:** as above (`run.py <cmd> --fixed`): config `to: emod_fixed`, `models: {emod_fixed: models/emod/v4/components_fixed.py}`, pair (hivsim 0, emod_fixed 0), the same 200 cells, order C, V, RN, D, from the `starsim-rc3` head. The fixes travel with the slots' parameter sets: `reenrol` with C (from HHHE on), `mortality` with D (EEEE only). So V and RN should be close to analysis 16's apart from what they inherit from C. Endpoint identity: EEEE-fixed (resumed from its burn-in) against `harness.make_sim(0, cascade=True, condensed=True, fixes=('mortality', 'reenrol'))`, and HHHH as before. Outputs and figures as above, with a `_fixed` suffix. Comparison: the 2020 headline (new infections and the four Fig 3A shares; all runs and conditional; take-off) for each step, against analysis 16's.
 

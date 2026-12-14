@@ -13,6 +13,6 @@
 - Traditional circumcision stays in EmodHIV (it is a property of the population, not the programme).
 - No InterventionStatus properties: a person has one place in care, and testing pathways reach those not in care (none, uptake, testing). EMOD's per-intervention disqualifying lists are condensed to that.
 - Waits (uptake, testing loop, pre-ART, dropout) belong to a place in care: one ends without effect if the person has moved on, rather than being removed when they move.
-- Ordering interactions are parameters: PMTCT's block for women sent to staging (`pmtct.blocked_if_staged`), the dropout trap (`dropout.p_restart` 0).
+- Ordering interactions are parameters: PMTCT's block for women sent to staging (`pmtct.blocked_if_staged`), the dropout loop (`dropout.p_restart` 0).
 
 **How runs compare:** as in analysis 05, in distribution: medians and ranges over the 30 runs of each.
