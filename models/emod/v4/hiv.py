@@ -505,6 +505,10 @@ class EmodT(ss.Disease):
         sti = np.maximum(np.where(self.sti.raw[src], h.STI_Coinfection_Transmission_Multiplier, 1), np.where(self.sti.raw[dst], h.STI_Coinfection_Acquisition_Multiplier, 1))
         return dict(idx=idx, src=src, dst=dst, p=self.p_act.raw[src]*sti*self.beta, type=e.type[idx], edges=e)
 
+    def age_years(self, uids):
+        """ Each one's age in years, for the woman's multiplier by age: EMOD's (`people.emod_age`, in days) """
+        return self.sim.people.emod_age.raw[uids]/365
+
     def exposures(self, a):
         """ Who is infected by the acts, and by which """
         none = ss.uids(), np.zeros(0, int)
@@ -514,7 +518,7 @@ class EmodT(ss.Disease):
         dst = a['dst']
         ok = ppl.alive.raw[dst] & ~self.hiv.infected.raw[dst]
         female = ppl.female.raw[dst]
-        acq = np.where(female, np.interp(ppl.emod_age.raw[dst]/365, h.Male_To_Female_Relative_Infectivity_Ages, h.Male_To_Female_Relative_Infectivity_Multipliers),
+        acq = np.where(female, np.interp(self.age_years(dst), h.Male_To_Female_Relative_Infectivity_Ages, h.Male_To_Female_Relative_Infectivity_Multipliers),
                        np.where(self.circumcised.raw[dst], 1 - self.inp.campaign.circ_efficacy, 1))
         acq = acq*np.where(self.prep_until.raw[dst] >= self.t.now('year'), 1 - self.prep_eff.raw[dst], 1)*ok
         n = e.acts[a['idx']].astype(int)

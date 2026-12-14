@@ -728,22 +728,40 @@ class OptimaH(ss.Disease):
 
 
 class OptimaS(ss.Intervention):
-    """ Optima's state in 1990: each population's shares of the 38 states, exactly in each population (with at least one agent in each state with people, as the declared engine) """
-    def __init__(self, host=None, name='optima_s', seed_offset=2601, **kwargs):
+    """
+    Optima's state in 1990: each population's shares of the 38 states, exactly in each population (with at least one
+    agent in each state with people, as the declared engine)
+
+    Args:
+        host (class): the CascadeHost of H's model
+        shares (array): states × populations, in place of Optima's own 1990 shares (e.g. another model's state, measured_state.py)
+        year (float): place the state at the first step at or after this year, on the people then; None (default), at the start
+        labeller (func): `labeller(sim, uids)`, each one's Optima population when D isn't Optima's (poplabel.emod_label); None, D's `optima_pop`
+    """
+    def __init__(self, host=None, name='optima_s', seed_offset=2601, shares=None, year=None, labeller=None, **kwargs):
         super().__init__(name=name, **kwargs)
         self.host_class, self.seed_offset = host, seed_offset
+        self.shares, self.year, self.labeller = shares, year, labeller
+        self.placed = False
         return
 
     def init_post(self):
         super().init_post()
+        if self.year is None:
+            self.place()
+        return
+
+    def place(self):
+        """ Place the state on the people now present """
+        self.placed = True
         sim = self.sim
         r = ref()
         names = [s.replace('-', '_') for s in r.settings['statelabels']]
         people0 = r.raw['people'][:, :, 0]
-        shares = people0/people0.sum(axis=0) # States × pops
+        shares = people0/people0.sum(axis=0) if self.shares is None else np.asarray(self.shares) # States × pops
         rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         uids = sim.people.auids
-        pop = pop_of(sim, uids)
+        pop = pop_of(sim, uids) if self.labeller is None else self.labeller(sim, uids)
         assert (pop >= 0).all(), 'S needs each agent\'s Optima population (D)'
         plan, wanted, placed = {}, np.zeros(len(names)), np.zeros(len(names))
         for g in range(NP):
@@ -786,6 +804,8 @@ class OptimaS(ss.Intervention):
         return
 
     def step(self):
+        if self.year is not None and not self.placed and self.t.now('year') >= self.year - 1e-9:
+            self.place()
         return
 
 

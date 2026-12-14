@@ -15,7 +15,9 @@ In a hybrid (`ctx.choice`), the factories fit the slots that aren't EMOD′'s wi
 (common/swaps/README.md, "Hybrids of the first path"): on HIVsim's D, RN is `EmodNetworkAt` and `EmodRiskAt` and the
 first of RN and V adds `EmodPeople`; on HIVsim's RN, T is `EmodTOnSti`; C runs the condensed cascade on the host of
 V's model, with what that model's `for_cascade()` gives, flows summed over nodes if V isn't EMOD′'s and scaled by the
-sim's people per agent if D isn't.
+sim's people per agent if D isn't. On Optima′'s D (analysis 37, st_on_optima.py): T is EmodT over Optima′'s one-off
+contacts (level 2), and S is EMOD′'s state in 1990 on Optima's populations (models/optima/v4/measured_state.py),
+placed by Optima's S. With another model's S on EMOD′'s D, D keeps EmodS's traditional circumcision, without seeding.
 """
 from pathlib import Path
 from types import SimpleNamespace
@@ -100,8 +102,23 @@ def with_network(ctx):
 
 
 def make_D(inp, ctx):
-    """ Demography: EMOD's population at 1% scale, from 1960.5 in monthly steps, ageing as EMOD does (not Starsim's) """
-    return dict(n_agents=int(inp.init_pop.sum()), start=inp.start, dt=1/12, aging=False, demographics=[EmodDemography(inp)])
+    """ Demography: EMOD's population at 1% scale, from 1960.5 in monthly steps, ageing as EMOD does (not Starsim's);
+    with another model's S (and no V), also EMOD's traditional circumcision (`circumcision()`) """
+    return dict(n_agents=int(inp.init_pop.sum()), start=inp.start, dt=1/12, aging=False, demographics=[EmodDemography(inp)], **circumcision(inp, ctx))
+
+
+def nobody(s):
+    """ A seeding rule that seeds no one """
+    return ss.uids()
+
+
+def circumcision(inp, ctx):
+    """ EmodS without its seeding (traditional circumcision only), when the hybrid's S is another model's and its V
+    isn't given (another model's S then seeds; circumcision at birth stays with EMOD′'s people) """
+    choice = getattr(ctx, 'choice', None) or {}
+    if 'V' in choice or own(ctx, 'S') or not with_hiv(ctx):
+        return {}
+    return dict(diseases=[EmodS(inp, net='emodnet' if own(ctx, 'RN') else 'structuredsexual', seeding=nobody)])
 
 
 def make_R(inp, ctx):
@@ -126,10 +143,13 @@ def make_N(inp, ctx):
 
 
 def make_T(inp, ctx):
-    """ Transmission: EmodT; on another model's RN (StructuredSexual), EmodTOnSti """
+    """ Transmission: EmodT; on another model's RN (StructuredSexual), EmodTOnSti; on Optima′'s D, over its one-off
+    contacts (level 2), EmodTOnActs (st_on_optima.py) """
     if not with_hiv(ctx):
         return {}
     beta = knob(ctx, 'beta') # Tier 2's transmission scale (common/knobs.py)
+    if on_optima(ctx):
+        return on_optima_t(inp, ctx, beta)
     if own(ctx, 'RN'):
         return dict(diseases=[EmodT(inp, beta=beta)])
     from adapters import EmodTOnSti
@@ -163,12 +183,43 @@ def seeding(inp, ctx):
 
 
 def make_S(inp, ctx):
-    """ Seeding, with traditional circumcision: EmodS, by `seeding()`'s rule """
+    """ Seeding, with traditional circumcision: EmodS, by `seeding()`'s rule; on Optima′'s D, EMOD′'s state in 1990
+    placed by Optima's S (`on_optima_s()`) """
+    if on_optima(ctx):
+        return on_optima_s(inp, ctx)
     if not own(ctx, 'V'):
         raise NotImplementedError("EMOD′'s S on another model's V isn't built")
     if not with_hiv(ctx):
         return {}
     return dict(diseases=[EmodS(inp, net='emodnet' if own(ctx, 'RN') else 'structuredsexual', seeding=seeding(inp, ctx))])
+
+
+def measured(ctx, slot):
+    """ EMOD′'s 1990 state and STI shares on Optima's populations (models/optima/v4/measured_state.py), for the cell's
+    parameter set of the model filling `slot` (pooled over sets without one) """
+    import measured_state
+    pid = (getattr(ctx, 'cell', None) or {}).get('pids', {}).get(ctx.choice[slot])
+    return measured_state.load('all' if pid is None else pid)
+
+
+def h_host(ctx):
+    """ The CascadeHost of the model filling H (or V) in the hybrid """
+    hm = ctx.models[ctx.choice.get('H', ctx.choice.get('V'))]
+    return hm.host_for(ctx) if hasattr(hm, 'host_for') else hm.HOST
+
+
+def on_optima_t(inp, ctx, beta):
+    """ EmodT over Optima′'s one-off contacts (st_on_optima.EmodTOnActs), with the STI flag's shares measured on EMOD′ """
+    if not ctx.models[ctx.choice['D']].network(ctx):
+        raise NotImplementedError("EMOD′'s T on Optima′'s D needs its network (level 2: the runner's option network=True)")
+    from st_on_optima import EmodTOnActs
+    return dict(diseases=[EmodTOnActs(inp, measured(ctx, 'T')[1], beta=beta)])
+
+
+def on_optima_s(inp, ctx):
+    """ EMOD′'s S on Optima′'s people: its state in 1990 by Optima population, measured on EMOD′'s runs, placed as Optima's S places its own """
+    from modules import OptimaS
+    return dict(interventions=[OptimaS(host=h_host(ctx), shares=measured(ctx, 'S')[0])])
 
 
 def make_C(inp, ctx):
