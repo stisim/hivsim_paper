@@ -32,7 +32,7 @@ SLOTS = ['D', 'RN', 'S', 'T', 'H', 'C']
 E, O, HV = 'emod', 'optima', 'hivsim'
 COUNTS = ['new_infections', 'plhiv', 'on_art_n', 'hiv_deaths']
 SHARES = ['undiagnosed', 'diagnosed_naive', 'on_art', 'interrupted']
-OTHER = ['art_coverage']
+OTHER = ['art_coverage', 'share_deaths_on_art']
 YEARS = [2020, 2024]
 
 
@@ -266,7 +266,7 @@ def from_means(src, df):
         d = d.set_index('output')
         m = {}
         for q in d.index:
-            k, f = names.get(q, q), 100 if q in names or q == 'art_coverage' else 1
+            k, f = names.get(q, q), 100 if q in names or q in ('art_coverage', 'share_deaths_on_art') else 1
             if k in COUNTS + SHARES + OTHER:
                 m[k] = dict(mean=d.at[q, 'mean']*f, lo=d.at[q, 'lo']*f, hi=d.at[q, 'hi']*f, n=int(d.at[q, 'n']))
         if 'art_coverage' in m and 'plhiv' in m: # Not stored: the product of the means (no interval)
@@ -331,7 +331,7 @@ def fig3a():
     out = {}
     for (model, y), d in f.groupby(['model', 'year']):
         out.setdefault(model, {})[int(y)] = {cat[c]: s for c, s in zip(d.category, d.share)}
-    return dict(shares=out, totals_2024={'EMOD': 30582, 'Optima HIV': 8459})
+    return dict(shares=out, totals_2024={'EMOD': 30582, 'Optima HIV': 8459, 'HIV Synthesis': 22689})
 
 
 def rounded(x):
