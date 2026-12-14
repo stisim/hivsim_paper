@@ -97,7 +97,7 @@ Files: `decomp3_art_infectiousness_lever_{2020,2024}.png/.svg`.
 | | 2020: new infections | 2020: on ART | 2024: new infections | 2024: on ART |
 |---|---|---|---|---|
 | EMOD′ with Optima′'s numbers | −4.7k (−5.6, −3.7) = **1.46×** gap −3.2k | −4.2 pts = **0.125** of −33.9 | −6.9k = **0.82×** gap −8.4k | −4.2 = 0.127 |
-| Optima′ with EMOD′'s numbers | +11.3k (9.7, 12.9) = **3.52×** gap | +3.8 pts = **0.113** | +14.1k = **1.68×** | +3.7 = 0.113 |
+| Optima′ with EMOD′'s numbers | +11.3k (9.7, 12.9) = **3.52×** gap | +3.9 pts = **0.113** | +14.1k = **1.68×** | +3.7 = 0.113 |
 
 **Takeaway (2020).** A handful of parameters moves new infections by 1.5–3.5 times the whole gap, but moves the on-ART share by only 11–13% of its 34-point gap. So the totals are sensitive to this lever while the on-ART share isn't. The on-ART share gap sits in who is on ART and who transmits (C, H and the parts not yet swapped), not in how infectious people on ART are.
 
@@ -106,6 +106,14 @@ Files: `decomp3_art_infectiousness_lever_{2020,2024}.png/.svg`.
 - Uncalibrated and not refit. Calibration would absorb part of the effect on infections, as it does for C and H (Figure 2).
 - The share of the gap uses analysis 32's own arms, with the gap treated as fixed (the interval covers only the paired Δ). The gap in totals is small (3.2k), so the infections ratio is sensitive to it. Read the Δ (−4.7k, +11.3k).
 - The lever isn't symmetric in form. Optima′ gets EMOD′'s two numbers without EMOD′'s ramp or failure timer, while EMOD′ keeps its ramp and failure on Optima′'s numbers.
+
+## Figure 4: HIVsim → EMOD′, every combination (analysis 38)
+
+Files: `decomp6_hivsim_emod_shapley_{2020,2024}.png/.svg`, made by `make_hivsim_shapley_figure.py` from `analyses/38_hivsim_bridges/outputs/shapley.csv`.
+
+**What it shows.** Each part's Shapley value over all 16 subsets of D, RN, V (S+T+H) and C between HIVsim and EMOD′, paired by cell with 95% t intervals, and their sum (EMOD′ own − HIVsim own). In 2020 the network carries most of the difference in the shares (undiagnosed −30.4 points, on ART +22.4, interrupted +8.0); the cascade carries undiagnosed −16.2 and interrupted +11.6; the disease mostly raises new infections (+11.1k); population moves no share by more than 1.3 points.
+
+**Caveats.** Uncalibrated; HIVsim's parameters provisional. New infections over 48 cells, shares over the 35 cells where every combination has shares defined. Differences between these builds, not the published models.
 
 ---
 

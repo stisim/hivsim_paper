@@ -84,7 +84,7 @@ def fig1a():
     fig.legend(*axes[0].get_legend_handles_labels(), loc='upper left', bbox_to_anchor=(0.025, 0.85), ncol=2, fontsize=17, handlelength=1.5)
     frame(fig, 'EMOD′ reproduces EMOD within run-to-run noise',
           'Same inputs, 10 parameter sets. Line: median of runs; band: 10–90% (EMOD 10 runs, EMOD′ 30)',
-          'Source: analysis 04. Original input files, bugs included (population ~2× Malawi): this checks the rebuild, not Malawi.\n'
+          'Source: analysis 04. Original input files, before the two fixes of analysis 17 (population ~2× Malawi): this checks the rebuild, not Malawi.\n'
           'Counts are agents × 100. 2020 medians, EMOD′/EMOD: new infections 0.99, PLHIV 0.96, on ART 0.96.')
     save(fig, 'fig1a_emod_rebuild_over_time')
 
@@ -108,7 +108,7 @@ def fig1b():
     fig.legend(*axes[0].get_legend_handles_labels(), loc='upper left', bbox_to_anchor=(0.025, 0.85), ncol=2, fontsize=17, handlelength=1.5)
     frame(fig, 'EMOD′ reproduces where EMOD\'s infections come from',
           'Share of sexual transmissions by the source partner\'s status. Median and 10–90% of 50 runs per model',
-          'Source: analysis 09; 133 of 144 category-years within 2 SE. Original files, so both copy the dropout bug ("interrupted" 50%;\n'
+          'Source: analysis 09; 133 of 144 category-years within 2 SE. Original files, so neither re-enrols after ART dropout ("interrupted" 50%;\n'
           'published EMOD 17%). With Daniel\'s fix, 2020 interrupted: binary 13.9%, EMOD′ 12.9% (analyses 18 and 17; EMOD′ set 0 only).')
     save(fig, 'fig1b_emod_rebuild_sources')
 
@@ -251,7 +251,7 @@ def fig2():
             t.set_fontweight('bold')
     handles = [plt.Rectangle((0, 0), 1, 1, color=CAT_COLOR[c]) for c in CATS]
     fig.legend(handles, [CAT_LABEL[c] for c in CATS], loc='upper left', bbox_to_anchor=(0.025, 0.86), ncol=4, fontsize=15, handlelength=1.0)
-    frame(fig, 'Our EMOD end is close to Figure 3A\'s split; our Optima end is not',
+    frame(fig, 'Our EMOD′ end is close to Figure 3A; our Optima′ end is not',
           'Share of new infections by the source partner\'s status (%), Malawi. Bold: Bansi-Matharu et al. 2025, Fig 3A',
           '* All ages (EMOD′ not census-rescaled); EMOD′ and Optima′: means of 48 runs. Others: ages 15–64; – not published; published Optima\n'
           '2020 read by eye from its Fig 1A. Our Optima project isn\'t MIHPSA\'s; its 2024 is a projection with inputs frozen at 2020.\n'
@@ -293,7 +293,7 @@ def fig3():
     handles = [plt.Rectangle((0, 0), 1, 1, color=CAT_COLOR[c]) for c in CATS]
     fig.legend(handles, [CAT_LABEL[c] for c in CATS], loc='upper left', bbox_to_anchor=(0.025, 0.86), ncol=4, fontsize=15, handlelength=1.0)
     mid = tk.set_index(tk.columns[0])
-    frame(fig, 'Swapping EMOD\'s parts into HIVsim lands on EMOD′',
+    frame(fig, 'Swapping EMOD′\'s parts into HIVsim lands on EMOD′',
           'One part at a time. 2020 share of new infections by the source\'s status (%), mean of 200 runs per step',
           'Source: analysis 16 (addendum: EMOD′ with Daniel\'s two fixes). Ends: 0 result arrays differ from each model built on its own\n'
           '(seed 1, to 2025). Middle steps take off in 72% and 82% of runs; values are over runs that took off. "Network" includes risk groups.\n'

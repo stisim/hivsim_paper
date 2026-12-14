@@ -40,6 +40,7 @@ The interim question was whether the method works. The [interim write-up](docs/i
 | Synthesis′ | First-draft translation; no Synthesis runs to check against | [Models: Synthesis](models/synthesis.qmd) |
 | TLO (Starsim port) | Someone else's port, run unmodified; checked only against published numbers | [Models: TLO](models/tlo.qmd) |
 | Swaps EMOD′ ↔ Optima′ | Interventions (C), natural history (H), C+H, both ways, uncalibrated and compensated; the network into Optima′ through EMOD′'s measured mixing | [Results](results.qmd) |
+| Swaps HIVsim ↔ EMOD′ | All 16 subsets of D, RN, V and C, uncalibrated (768 runs, no errors); HIVsim's cascade ↔ Optima′'s both ways | [analysis 38](analyses/38_hivsim_bridges/SUMMARY.md) |
 | Full path EMOD′ ↔ Optima′ with endpoint identity, and Shapley over all parts | Not yet: seeding, transmission, the partnership network and population remain (January to March 2027) | [Next steps](next.qmd) |
 | Endpoint identity | Shown on the HIVsim → EMOD′ path: both ends bit-identical (analysis 16) | [Method](method/index.qmd) |
 
