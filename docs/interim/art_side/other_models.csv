@@ -1,0 +1,45 @@
+model,period,metric,value,basis
+synthesis,2005-2009,dx_rate_m,0.13,measured: 18 accepted draws x 1 seed (export of synth-explore; script not in this repo)
+synthesis,2010-2014,dx_rate_m,0.21,measured
+synthesis,2015-2019,dx_rate_m,0.30,measured
+synthesis,2020-2024,dx_rate_m,0.28,measured
+synthesis,2005-2009,dx_rate_f,0.20,measured
+synthesis,2010-2014,dx_rate_f,0.38,measured
+synthesis,2015-2019,dx_rate_f,0.54,measured
+synthesis,2020-2024,dx_rate_f,0.59,measured
+synthesis,2005-2009,dx_symptom,0.67,measured (WHO4/TB/WHO3-triggered tests)
+synthesis,2010-2014,dx_symptom,0.45,measured
+synthesis,2015-2019,dx_symptom,0.28,measured
+synthesis,2020-2024,dx_symptom,0.22,measured
+synthesis,2005-2009,art_by_1y,0.66,measured (Kaplan-Meier)
+synthesis,2010-2014,art_by_1y,0.67,measured
+synthesis,2015-2019,art_by_1y,0.90,measured
+synthesis,2020-2024,art_by_1y,0.94,measured
+synthesis,2005-2009,art_by_5y,0.88,measured
+synthesis,2010-2014,art_by_5y,0.95,measured
+synthesis,2015-2019,art_by_5y,0.992,measured
+synthesis,2020-2024,art_by_5y,0.995,measured (extrapolated)
+synthesis,2005-2009,supp_6_12m,0.91,measured (VL<1000 at 6 and 12 months; mean of the two)
+synthesis,2010-2014,supp_6_12m,0.955,measured
+synthesis,2015-2019,supp_6_12m,0.935,measured
+synthesis,2020-2024,supp_6_12m,0.96,measured
+synthesis,2005-2009,stop_rate,0.019,measured (choice + supply)
+synthesis,2010-2014,stop_rate,0.019,measured
+synthesis,2015-2019,stop_rate,0.018,measured
+synthesis,2020-2024,stop_rate,0.019,measured
+synthesis,2005-2009,restart_1y,0.75,measured (Kaplan-Meier; restart needs 2 quarters off)
+synthesis,2010-2014,restart_1y,0.69,measured
+synthesis,2015-2019,restart_1y,0.68,measured
+synthesis,2020-2024,restart_1y,0.67,measured
+tlo,2010-2014,dx_rate,0.18,from parameters (annual poll x 0.75 x 1.1 as a hazard; not measured)
+tlo,2015-2019,dx_rate,0.30,from parameters
+tlo,2020-2024,dx_rate,0.25,from parameters
+tlo,2010-2014,supp_6_12m,0.84,from parameters (drawn at start; 2010-2014 mean)
+tlo,2015-2019,supp_6_12m,0.89,from parameters
+tlo,2020-2024,supp_6_12m,0.91,from parameters
+tlo,2010-2014,stop_rate,0.205,from parameters (0.95 retained per 3 months of dispensing)
+tlo,2015-2019,stop_rate,0.205,from parameters
+tlo,2020-2024,stop_rate,0.205,from parameters
+tlo,2010-2014,restart_1y,0.99,from parameters (99% offered a restart 3 months later)
+tlo,2015-2019,restart_1y,0.99,from parameters
+tlo,2020-2024,restart_1y,0.99,from parameters
