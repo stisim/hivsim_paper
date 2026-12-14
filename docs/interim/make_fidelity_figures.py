@@ -84,7 +84,7 @@ def fig1a():
     fig.legend(*axes[0].get_legend_handles_labels(), loc='upper left', bbox_to_anchor=(0.025, 0.85), ncol=2, fontsize=17, handlelength=1.5)
     frame(fig, 'EMOD′ reproduces EMOD within run-to-run noise',
           'Same inputs, 10 parameter sets. Line: median of runs; band: 10–90% (EMOD 10 runs, EMOD′ 30)',
-          'Source: analysis 04. Original input files, bugs included (population ~2× Malawi): this checks the rebuild, not Malawi.\n'
+          'Source: analysis 04. Original input files, before the two fixes of analysis 17 (population ~2× Malawi): this checks the rebuild, not Malawi.\n'
           'Counts are agents × 100. 2020 medians, EMOD′/EMOD: new infections 0.99, PLHIV 0.96, on ART 0.96.')
     save(fig, 'fig1a_emod_rebuild_over_time')
 
@@ -108,7 +108,7 @@ def fig1b():
     fig.legend(*axes[0].get_legend_handles_labels(), loc='upper left', bbox_to_anchor=(0.025, 0.85), ncol=2, fontsize=17, handlelength=1.5)
     frame(fig, 'EMOD′ reproduces where EMOD\'s infections come from',
           'Share of sexual transmissions by the source partner\'s status. Median and 10–90% of 50 runs per model',
-          'Source: analysis 09; 133 of 144 category-years within 2 SE. Original files, so both copy the dropout bug ("interrupted" 50%;\n'
+          'Source: analysis 09; 133 of 144 category-years within 2 SE. Original files, so neither re-enrols after ART dropout ("interrupted" 50%;\n'
           'published EMOD 17%). With Daniel\'s fix, 2020 interrupted: binary 13.9%, EMOD′ 12.9% (analyses 18 and 17; EMOD′ set 0 only).')
     save(fig, 'fig1b_emod_rebuild_sources')
 
