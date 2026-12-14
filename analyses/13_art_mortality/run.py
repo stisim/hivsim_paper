@@ -190,7 +190,7 @@ def run(kind, variants, seeds):
     with Pool(min(len(jobs), 60)) as pool:
         results = pool.map(run_one, jobs)
     for i, name in enumerate(['cohort', 'cd4', 'annual']):
-        pd.concat([r[i] for r in results]).to_csv(out / f'{kind}_{name}.csv', index=False)
+        pd.concat([r[i] for r in results]).to_csv(out / f'{kind}_{name}.csv.gz', index=False)
     return
 
 
@@ -360,7 +360,7 @@ HIVD = ['art_death', 'post_art_death', 'hiv_death', 'aids_death']
 
 def cohort_rates(kind, variant='base'):
     """ HIV deaths per 100 person-years on ART (suppressed or not), by CD4 at first start and time since it """
-    c = pd.read_csv(out / f'{kind}_cohort.csv')
+    c = pd.read_csv(out / f'{kind}_cohort.csv.gz')
     c = c[(c.variant == variant) & (c.status != 'off_after_art')]
     g = c.assign(hivd=c[HIVD].sum(axis=1)).groupby(['cd4_0', 'dur'])[['py', 'hivd']].sum()
     rate = (100*g.hivd/g.py).unstack()[DUR_LABELS].reindex(CD4_LABELS)
@@ -369,7 +369,7 @@ def cohort_rates(kind, variant='base'):
 
 
 def malawi_summary():
-    a, c = pd.read_csv(out / 'malawi_annual.csv'), pd.read_csv(out / 'malawi_cohort.csv')
+    a, c = pd.read_csv(out / 'malawi_annual.csv.gz'), pd.read_csv(out / 'malawi_cohort.csv.gz')
     unaids = pd.read_csv(malawi_repo / 'hivsim/data/malawi_hiv_calib.csv', index_col='year')['hiv.new_deaths']
     c['hivd'] = c[HIVD].sum(axis=1)
     rows = []
@@ -425,7 +425,7 @@ def plot():
     plt.close(fig)
 
     # 2. CD4 on ART by time since start (HIVsim, Malawi)
-    cd = pd.read_csv(out / 'malawi_cd4.csv')
+    cd = pd.read_csv(out / 'malawi_cd4.csv.gz')
     cd = cd[cd.variant == 'base'].groupby(['cd4_0', 'dur'])[['cd4_sum', 'n']].sum()
     cd = (cd.cd4_sum/cd.n).unstack()[DUR_LABELS].reindex(CD4_LABELS)
     fig, ax = plt.subplots(figsize=(5, 3.4), constrained_layout=True)
@@ -441,7 +441,7 @@ def plot():
     plt.close(fig)
 
     # 3. Malawi HIV deaths by variant against UNAIDS and Optima
-    a = pd.read_csv(out / 'malawi_annual.csv')
+    a = pd.read_csv(out / 'malawi_annual.csv.gz')
     unaids = pd.read_csv(malawi_repo / 'hivsim/data/malawi_hiv_calib.csv', index_col='year')['hiv.new_deaths']
     opt = pd.read_csv(repo / 'models/optima/reference/optima_malawi_totals.csv')
     unaids_plhiv = pd.read_csv(malawi_repo / 'hivsim/data/malawi_hiv_calib.csv', index_col='year')['hiv.infected']
