@@ -208,7 +208,10 @@ def optima_tables():
     man = pd.read_csv(out / 'manifest.csv')
     man = man[man.error.isna()].drop_duplicates(['hybrid', 'cell'])
     arm = {swaps.name(c): a for a, c in OPTIMA.items()}
-    sc = dict(hivsim=scales()['hivsim'], optima=float(t27.optima_scale()))
+    sc = dict(optima=float(t27.optima_scale()))
+    for m in ('components', 'modules'): # Both models name their modules so; let HIVsim's import its own
+        sys.modules.pop(m, None)
+    sc['hivsim'] = scales()['hivsim']
     rows = []
     for r in man.itertuples():
         q = t27.quantities(pd.read_csv(out / r.hybrid / f'{r.cell}.csv.gz'), sc[OPTIMA[arm[r.name]]['D']])
