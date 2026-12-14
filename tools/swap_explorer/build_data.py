@@ -9,7 +9,9 @@ Inputs (committed per-cell or per-hybrid tables; a missing file is skipped with 
 - analyses/36_network_swap/outputs/cells.csv: into Optima′ (level 2 network), arms own, N, C+H, C+H+N and EMOD′'s own runs.
   Not on this branch yet; it is picked up as soon as the file exists.
 - analyses/38_hivsim_bridges/outputs/cells.csv: HIVsim ↔ EMOD′, every subset of D, RN, V, C (16 hybrids), uncalibrated, 48 cells.
+- analyses/38_hivsim_bridges/outputs/cells_optima.csv: HIVsim ↔ Optima′, both ends and the cascade each way (HHHO, OOOH), 16 cells.
 - analyses/16_hivsim_to_emod/outputs/means_fixed.csv: HIVsim → EMOD′ (fixed) path, means and 95% CIs per hybrid (no per-cell table).
+Complete lattices of hybrids (every subset of some parts) are found in each per-cell source, and each part's Shapley value is computed per cell.
 - tools/swap_explorer/data/trajectories.csv: yearly series where stored runs exist (written by --trajectories).
 
 To add a source: give its file and a function from (direction, arm) to the slot choice in SOURCES below.
