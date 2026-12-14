@@ -68,7 +68,7 @@ The three places where the models are likely to differ most each sit inside one 
 | | EMOD′ | Optima′ | HIVsim |
 |---|---|---|---|
 | What drives ART | Individual chances: testing, eligibility by CD4 and WHO stage (CD4 < 200 from 2004, rising to < 500 by 2014), linkage, start 1–120 days later. **No target** | **Number on ART forced to data** each year, filled from people in care, lowest CD4 first until 2018 | **Number on ART forced to data** each year, filled from people diagnosed, by low CD4 and care-seeking |
-| Who stops | Dropout after 5.6 years on ART on average | Loss from care, at rates by group that fall over time | Everyone stops after about 3 years on average |
+| Who stops | Dropout after 5.6 years on ART on average | Loss from care, at rates by group that fall over time | Everyone stops after about 3 years on average, but is restarted in the same step while the number on ART is below target, so measured interruptions are about zero (analysis 13; docs/interim/art_side) |
 | Who comes back | 5% lost for good; the rest offered a return, which 85–95% take (from 2009) | Return to care at rates that rise over time | Restarted straight away whenever the target needs them |
 | After 2020 | Same rules | Shares on ART and suppressed held at their 2020 values | Number on ART from data to 2025 |
 
