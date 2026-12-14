@@ -66,7 +66,7 @@ def panel(ax, cells, clo, q, title, sc, first_row):
         lab = LABEL[a]
         if len(r):
             r = r.iloc[0]
-            clear = q != 'new_infections' or abs(r.gap) > 2*abs(r.gap_hi - r.gap) # New infections: only if the gap is at least twice its 95% half-width
+            clear = abs(r.gap) > 2*abs(r.gap_hi - r.gap) # Only where the gap is at least twice its 95% half-width
             lab += f'\n{r.share:.2f}' if clear else '\n–'
         labels.append(lab)
     if first_row:
@@ -94,9 +94,10 @@ def main():
     fig.suptitle(f'Into Optima′ (level 2), {YEAR}: N = EMOD′\'s mixing as one-off contacts; C+H = EMOD′\'s interventions and natural history',
                  x=0.01, ha='left', fontsize=15, y=0.995)
     fig.text(0.01, 0.01, f'Mean over {n} cells (EMOD′ sets 0, 25, 50 × 16 seeds), 95% t intervals. Numbers under each arm: share of the gap (EMOD′ own − Optima′ own) it closes, paired by cell;\n'
-             '1 = all of it, below 0 = away from EMOD′; new infections: "–" where the gap is within noise. Dashed lines: the two models\' own. EMOD′ own is the same in every row. Analysis 36.',
+             '1 = all of it, below 0 = away from EMOD′; "–" where the gap is less than twice its 95% half-width. Dashed lines: the two models\' own. EMOD′ own is the same in every row.\n'
+             'Uncalibrated, N and C+H+N let Optima′\'s epidemic fade (PLHIV in 2020 about 0.46M and 0.21M, against 1.1M), so their shares are of a waning epidemic. Analysis 36.',
              fontsize=10.5, color=INK2, ha='left', va='bottom')
-    fig.tight_layout(rect=(0, 0.1 if len(cals) == 1 else 0.055, 1, 0.965))
+    fig.tight_layout(rect=(0, 0.13 if len(cals) == 1 else 0.07, 1, 0.965))
     for ext in ('png', 'svg'):
         fig.savefig(f'{OUT}/decomp5_network_swap_{YEAR}.{ext}', dpi=200 if ext == 'png' else None)
     print(f'{OUT}/decomp5_network_swap_{YEAR}.png')

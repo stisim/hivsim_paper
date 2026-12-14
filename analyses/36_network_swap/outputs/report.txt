@@ -70,3 +70,90 @@ Levels: mean (95% t interval) over cells; new infections and PLHIV in thousands,
     CHN  Δ       +16.7 (+14.3, +19.1)  share   1.74 ( 1.48,  1.99)  remains          -7.1 (-9.5, -4.7)
     Shapley (2×2, paired): N +14.7 (+12.8, +16.6) = 1.53 of the gap; CH +2.0 (+0.2, +3.8) = 0.21 of the gap; interaction -4.4 (-7.9, -0.8) = -0.46 of the gap
 
+=== Analysis 36: the network swap into Optima′ (level 2), 48 cells (EMOD′ sets [0, 25, 50]), compensated ===
+
+Levels: mean (95% t interval) over cells; new infections and PLHIV in thousands, shares in % of sexual transmissions; EMOD′ is its own runs (as calibrated)
+
+2020            new infections               undiagnosed   diagnosed never treated                    on ART               interrupted                     PLHIV  prevalence %  took off
+  own           25.1k (24.4, 25.8)         32.0 (31.0, 33.0)         45.3 (44.4, 46.3)         14.9 (14.3, 15.6)            7.7 (7.3, 8.2)  1021.8k (1013.4, 1030.2)          5.15     48/48
+  N             14.6k (14.0, 15.1)         40.8 (39.3, 42.4)         38.5 (36.8, 40.1)         12.7 (11.8, 13.7)            8.0 (7.2, 8.8)     845.3k (833.4, 857.1)          4.26     48/48
+  CH            52.2k (51.0, 53.3)         55.2 (54.3, 56.1)            3.3 (3.0, 3.6)         31.8 (31.0, 32.7)           9.6 (9.2, 10.1)  1012.0k (1004.3, 1019.8)          5.10     48/48
+  CHN           27.7k (27.0, 28.5)         43.2 (42.1, 44.2)            5.4 (4.8, 5.9)         37.2 (36.2, 38.2)         14.2 (13.5, 15.0)     872.5k (866.6, 878.3)          4.40     48/48
+  emod          38.1k (36.4, 39.7)         34.2 (33.2, 35.3)            5.0 (4.6, 5.3)         46.8 (45.9, 47.6)         14.0 (13.5, 14.6)     914.5k (877.3, 951.8)          5.05     48/48
+
+2024            new infections               undiagnosed   diagnosed never treated                    on ART               interrupted                     PLHIV  prevalence %  took off
+  own           19.6k (19.1, 20.2)         30.7 (29.5, 32.0)         38.6 (37.3, 39.9)         22.0 (21.0, 23.1)            8.6 (7.8, 9.4)  1042.5k (1033.5, 1051.5)          4.81     48/48
+  N                9.5k (9.1, 9.9)         35.5 (33.7, 37.4)         32.6 (30.9, 34.3)         21.5 (20.0, 22.9)          10.5 (9.5, 11.4)     811.2k (799.4, 823.1)          3.74     48/48
+  CH            53.0k (51.8, 54.2)         53.4 (52.4, 54.3)            2.5 (2.2, 2.7)         33.1 (32.3, 33.9)         11.1 (10.6, 11.6)  1102.9k (1094.8, 1110.9)          5.09     48/48
+  CHN           24.0k (23.2, 24.7)         38.5 (37.3, 39.7)            3.0 (2.6, 3.4)         41.7 (40.5, 42.9)         16.7 (15.9, 17.6)     854.6k (848.3, 860.9)          3.94     48/48
+  emod          38.1k (36.4, 39.8)         31.7 (30.5, 33.0)            3.0 (2.7, 3.4)         49.6 (48.4, 50.7)         15.7 (15.0, 16.3)     958.2k (919.4, 997.1)          4.75     48/48
+
+2020: gap = EMOD′ − Optima′ own (Welch 95%); each arm − own, paired by cell (95%), and share of the gap closed (gap fixed); what remains = EMOD′ − arm (Welch 95%)
+  new infections           own   25.1k  EMOD′   38.1k  gap +13.0k (+11.2, +14.7)
+    N    Δ       -10.5k (-11.4, -9.6)  share  -0.81 (-0.88, -0.74)  remains      +23.5k (+21.8, +25.2)
+    CH   Δ      +27.1k (+25.7, +28.5)  share   2.09 ( 1.98,  2.19)  remains      -14.1k (-16.1, -12.1)
+    CHN  Δ         +2.6k (+1.7, +3.6)  share   0.20 ( 0.13,  0.27)  remains       +10.3k (+8.6, +12.1)
+    Shapley (2×2, paired): N -17.5k (-18.3, -16.7) = -1.35 of the gap; CH +20.1k (+19.3, +21.0) = 1.55 of the gap; interaction -13.9k (-15.6, -12.3) = -1.07 of the gap
+  undiagnosed              own    32.0  EMOD′    34.2  gap +2.2 (+0.8, +3.6)
+    N    Δ         +8.8 (+7.1, +10.6)  share   3.98 ( 3.18,  4.78)  remains          -6.6 (-8.4, -4.8)
+    CH   Δ       +23.2 (+21.9, +24.5)  share  10.45 ( 9.86, 11.05)  remains       -21.0 (-22.3, -19.6)
+    CHN  Δ        +11.2 (+9.8, +12.5)  share   5.02 ( 4.41,  5.64)  remains         -8.9 (-10.4, -7.5)
+    Shapley (2×2, paired): N -1.6 (-2.7, -0.5) = -0.72 of the gap; CH +12.8 (+11.7, +13.9) = 5.75 of the gap; interaction -20.9 (-23.2, -18.5) = -9.41 of the gap
+  diagnosed never treated  own    45.3  EMOD′     5.0  gap -40.3 (-41.3, -39.3)
+    N    Δ          -6.8 (-8.9, -4.8)  share   0.17 ( 0.12,  0.22)  remains       -33.5 (-35.1, -31.9)
+    CH   Δ       -42.0 (-42.9, -41.1)  share   1.04 ( 1.02,  1.06)  remains          +1.7 (+1.2, +2.1)
+    CHN  Δ       -39.9 (-40.9, -39.0)  share   0.99 ( 0.97,  1.01)  remains          -0.4 (-1.1, +0.2)
+    Shapley (2×2, paired): N -2.4 (-3.4, -1.4) = 0.06 of the gap; CH -37.5 (-38.4, -36.7) = 0.93 of the gap; interaction +8.9 (+6.8, +11.1) = -0.22 of the gap
+  on ART                   own    14.9  EMOD′    46.8  gap +31.8 (+30.8, +32.9)
+    N    Δ          -2.2 (-3.3, -1.2)  share  -0.07 (-0.10, -0.04)  remains       +34.1 (+32.8, +35.3)
+    CH   Δ       +16.9 (+15.8, +18.0)  share   0.53 ( 0.50,  0.57)  remains       +14.9 (+13.8, +16.1)
+    CHN  Δ       +22.3 (+21.1, +23.4)  share   0.70 ( 0.66,  0.74)  remains         +9.6 (+8.3, +10.8)
+    Shapley (2×2, paired): N +1.6 (+0.9, +2.3) = 0.05 of the gap; CH +20.7 (+19.8, +21.6) = 0.65 of the gap; interaction +7.6 (+5.8, +9.4) = 0.24 of the gap
+  interrupted              own     7.7  EMOD′    14.0  gap +6.3 (+5.6, +7.0)
+    N    Δ          +0.3 (-0.5, +1.0)  share   0.04 (-0.08,  0.17)  remains          +6.0 (+5.1, +7.0)
+    CH   Δ          +1.9 (+1.3, +2.6)  share   0.30 ( 0.20,  0.41)  remains          +4.4 (+3.7, +5.1)
+    CHN  Δ          +6.5 (+5.5, +7.5)  share   1.03 ( 0.87,  1.20)  remains          -0.2 (-1.2, +0.7)
+    Shapley (2×2, paired): N +2.4 (+1.8, +3.0) = 0.39 of the gap; CH +4.1 (+3.3, +4.8) = 0.65 of the gap; interaction +4.3 (+3.3, +5.4) = 0.69 of the gap
+
+2024: gap = EMOD′ − Optima′ own (Welch 95%); each arm − own, paired by cell (95%), and share of the gap closed (gap fixed); what remains = EMOD′ − arm (Welch 95%)
+  new infections           own   19.6k  EMOD′   38.1k  gap +18.5k (+16.7, +20.2)
+    N    Δ       -10.1k (-10.8, -9.5)  share  -0.55 (-0.59, -0.51)  remains      +28.6k (+26.9, +30.3)
+    CH   Δ      +33.4k (+32.0, +34.9)  share   1.81 ( 1.73,  1.89)  remains      -14.9k (-17.0, -12.9)
+    CHN  Δ         +4.4k (+3.6, +5.1)  share   0.24 ( 0.19,  0.28)  remains      +14.1k (+12.3, +15.9)
+    Shapley (2×2, paired): N -19.6k (-20.3, -18.9) = -1.06 of the gap; CH +24.0k (+23.2, +24.7) = 1.30 of the gap; interaction -18.9k (-20.8, -17.1) = -1.02 of the gap
+  undiagnosed              own    30.7  EMOD′    31.7  gap +1.0 (-0.7, +2.7)
+    N    Δ          +4.8 (+2.6, +6.9)  share   4.72 ( 2.61,  6.82)  remains          -3.8 (-5.9, -1.6)
+    CH   Δ       +22.6 (+21.0, +24.3)  share  22.35 (20.72, 23.97)  remains       -21.6 (-23.1, -20.1)
+    CHN  Δ          +7.8 (+6.2, +9.4)  share   7.69 ( 6.12,  9.25)  remains          -6.8 (-8.4, -5.1)
+    Shapley (2×2, paired): N -5.0 (-6.3, -3.8) = -4.97 of the gap; CH +12.8 (+11.5, +14.2) = 12.66 of the gap; interaction -19.6 (-22.3, -17.0) = -19.37 of the gap
+  diagnosed never treated  own    38.6  EMOD′     3.0  gap -35.5 (-36.8, -34.3)
+    N    Δ          -6.0 (-8.3, -3.8)  share   0.17 ( 0.11,  0.23)  remains       -29.5 (-31.2, -27.8)
+    CH   Δ       -36.1 (-37.4, -34.9)  share   1.02 ( 0.98,  1.05)  remains          +0.6 (+0.2, +1.0)
+    CHN  Δ       -35.6 (-36.9, -34.2)  share   1.00 ( 0.96,  1.04)  remains          +0.0 (-0.5, +0.5)
+    Shapley (2×2, paired): N -2.7 (-3.9, -1.6) = 0.08 of the gap; CH -32.8 (-33.8, -31.8) = 0.92 of the gap; interaction +6.6 (+4.3, +8.9) = -0.19 of the gap
+  on ART                   own    22.0  EMOD′    49.6  gap +27.5 (+26.0, +29.1)
+    N    Δ          -0.6 (-2.4, +1.2)  share  -0.02 (-0.09,  0.05)  remains       +28.1 (+26.3, +29.9)
+    CH   Δ        +11.0 (+9.8, +12.2)  share   0.40 ( 0.36,  0.44)  remains       +16.5 (+15.1, +17.9)
+    CHN  Δ       +19.7 (+17.9, +21.4)  share   0.72 ( 0.65,  0.78)  remains          +7.8 (+6.2, +9.5)
+    Shapley (2×2, paired): N +4.0 (+2.8, +5.3) = 0.15 of the gap; CH +15.6 (+14.6, +16.7) = 0.57 of the gap; interaction +9.2 (+7.1, +11.3) = 0.34 of the gap
+  interrupted              own     8.6  EMOD′    15.7  gap +7.0 (+6.0, +8.0)
+    N    Δ          +1.8 (+0.6, +3.1)  share   0.26 ( 0.08,  0.44)  remains          +5.2 (+4.1, +6.3)
+    CH   Δ          +2.5 (+1.7, +3.3)  share   0.36 ( 0.24,  0.47)  remains          +4.5 (+3.7, +5.3)
+    CHN  Δ          +8.1 (+7.0, +9.3)  share   1.15 ( 0.99,  1.32)  remains          -1.1 (-2.1, -0.0)
+    Shapley (2×2, paired): N +3.7 (+3.0, +4.5) = 0.53 of the gap; CH +4.4 (+3.6, +5.2) = 0.62 of the gap; interaction +3.8 (+2.2, +5.4) = 0.54 of the gap
+
+Fitted knobs (refit by pair; score: the refit's emulated score, mean squared distance in sds over the stopping rule's parts)
+                                                                          name          key     beta  art_uptake    score  edge  stages
+            D=optima,N=optima,S=optima,T=optima,H=optima,C=optima,network=True  {"emod": 0} 0.978572    1.342573 2.015310  True       3
+            D=optima,N=optima,S=optima,T=optima,H=optima,C=optima,network=True {"emod": 25} 0.961761    1.377928 2.112690 False       2
+            D=optima,N=optima,S=optima,T=optima,H=optima,C=optima,network=True {"emod": 50} 0.961761    1.414214 2.018623 False       2
+D=optima,N=optima,S=optima,T=optima,H=optima,C=optima,mixing=emod,network=True  {"emod": 0} 1.383910    0.893475 5.585958 False       2
+D=optima,N=optima,S=optima,T=optima,H=optima,C=optima,mixing=emod,network=True {"emod": 25} 1.285652    0.798298 4.873105 False       2
+D=optima,N=optima,S=optima,T=optima,H=optima,C=optima,mixing=emod,network=True {"emod": 50} 1.342573    0.830038 4.256819 False       3
+                D=optima,N=optima,S=optima,T=optima,H=emod,C=emod,network=True  {"emod": 0} 1.013081    1.194370 3.819643 False       2
+                D=optima,N=optima,S=optima,T=optima,H=emod,C=emod,network=True {"emod": 25} 1.021897    1.209994 4.056675 False       2
+                D=optima,N=optima,S=optima,T=optima,H=emod,C=emod,network=True {"emod": 50} 1.013081    1.209994 3.998123 False       2
+    D=optima,N=optima,S=optima,T=optima,H=emod,C=emod,mixing=emod,network=True  {"emod": 0} 1.617482    1.017480 4.128634 False       2
+    D=optima,N=optima,S=optima,T=optima,H=emod,C=emod,mixing=emod,network=True {"emod": 25} 1.496145    1.030790 3.739778 False       2
+    D=optima,N=optima,S=optima,T=optima,H=emod,C=emod,mixing=emod,network=True {"emod": 50} 1.515717    1.044274 3.788885 False       2
+
