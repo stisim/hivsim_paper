@@ -363,9 +363,11 @@ class OptimaDR(ss.Demographics):
             'conceived', 'preg_until', 'pmtct_eff', 'pmtct_until'} # Arrivals aren't pregnant
 
     def clone(self, new, donors):
-        """ New agents as copies of others: every array of the people and modules but Starsim's own and the population's """
+        """ New agents as copies of others: every array of the people and modules but Starsim's own, the population's
+        and the networks' (a copy has none of its donor's partnerships, queue entries or partnership flags) """
+        nets = set(self.sim.networks.keys())
         for key, arr in self.sim.people.states.items():
-            if key in self.SKIP or getattr(arr, 'shared', None) is not None:
+            if key in self.SKIP or getattr(arr, 'shared', None) is not None or key.split('.')[0] in nets:
                 continue
             arr[new] = arr.raw[donors]
         return

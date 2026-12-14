@@ -15,6 +15,15 @@ EMOD into Optima′ (analysis 27). components.make_H gives `EmodHOnOptima` and c
   record (`people.cx_place`) where the table cascade has one. CD4 bands come from EmodH's CD4 count (no acute
   band), as on EmodHost. `switch_arm` changes nothing, as on EmodHost (analysis 23's provisional decision 5, D14).
   `rate_scale()` is D's background survival only (EmodH has no `hiv_survival()`, so 1 for H's part).
+- `EmodNetworkOnOptima`: EMOD′'s network (N) on Optima′'s people, the network swap's step 3 (docs/components.md;
+  analysis 39). D, and with it who sells or buys sex, stay Optima's: a person's Risk is HIGH while in Optima's FSW or
+  Clients population; otherwise their own LOW or MEDIUM, drawn when first seen with EMOD's probability by node
+  (`p_low`), and MEDIUM once they have left sex work (as EMOD's dropout sets it). Their node is drawn when first seen
+  from EMOD's initial population by node. Ages are Optima's (`people.age`); debut ages are the network's own, as in
+  EMOD. As `adapters.EmodNetworkAt` on HIVsim's D, the network starts with no relationships and warms up before the
+  first step: 5 years of its own steps with time frozen, setting the queue-entry rates by EMOD's rule from the
+  population then (all types, the commercial ones from Optima's sex workers and clients at the start) and freezing
+  them, as EMOD's are frozen after its burn-in.
 """
 import numpy as np
 import starsim as ss
@@ -23,6 +32,9 @@ from cascade_host import art_tables
 from common.cascade.interface import CascadeHost
 from common.cascade.pathways import CARE, LOST
 from modules import ModulesHost, bg_survival
+from adapters import EmodNetworkAt
+from network import EmodNetwork, nb_seed
+from risk import LOW, MEDIUM, HIGH
 
 
 class EmodHOnOptima(EmodH):
@@ -91,3 +103,57 @@ class EmodHOnOptimaHost(ModulesHost):
     # Measurement
     def cascade_stage(self, uids):
         return dict(diagnosed=self.dis.diagnosed.raw[uids], on_art=self.dis.on_art(uids), suppressive=self.ppl.arm.raw[uids] == 1)
+
+
+class EmodNetworkOnOptima(EmodNetworkAt):
+    """ EmodNetwork on Optima′'s people, with EMOD's Risk and node from Optima's populations: see the module docstring """
+    def __init__(self, inp, warmup=5*365, **kwargs):
+        super().__init__(inp, risk=None, warmup=warmup, burnin_risk=False, **kwargs)
+        self.define_states(ss.IntArr('base_risk', default=-1)) # LOW or MEDIUM outside sex work; -1 not yet seen
+        return
+
+    def init_pre(self, sim):
+        super().init_pre(sim)
+        self.attr_rng = np.random.default_rng(sim.pars.rand_seed + 7)
+        return
+
+    def set_attributes(self):
+        """ Node and Risk for everyone alive, from Optima's populations (see the module docstring) """
+        import poplabel as pl
+        ppl = self.sim.people
+        au = ppl.auids
+        new = au[self.base_risk.raw[au] < 0]
+        if len(new):
+            share = self.inp.init_pop/self.inp.init_pop.sum()
+            node = self.attr_rng.choice(len(share), size=len(new), p=share)
+            self.node[new] = node
+            self.base_risk[new] = np.where(self.attr_rng.random(len(new)) < self.inp.p_low[node], LOW, MEDIUM)
+        pop = ppl.optima_pop.raw[au]
+        high = (pop == pl.FSW) | (pop == pl.CLIENTS)
+        left = au[~high & (self.risk.raw[au] == HIGH)]
+        self.base_risk[left] = MEDIUM
+        self.risk[au] = np.where(high, HIGH, self.base_risk.raw[au])
+        return
+
+    def warm_up(self):
+        """ The warm-up (see the module docstring), at the first step """
+        self.warmed = True
+        if self.own_stream:
+            nb_seed(int(self.rng.integers(2**31)))
+        n = int(np.ceil(self.warmup/self.dt_days))
+        record, self.record = self.record, False
+        for _ in range(n):
+            EmodNetwork.step(self)
+        self.record = record
+        self.burnin_left = 0 # Rates frozen from here
+        for k in self.results.keys():
+            if k.startswith('new_'):
+                self.results[k][self.ti] = 0
+        return
+
+    def step(self):
+        self.set_attributes()
+        if not self.warmed:
+            self.warm_up()
+        super().step()
+        return

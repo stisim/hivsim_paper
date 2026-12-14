@@ -132,8 +132,13 @@ class OptimaNetT(OptimaT):
     Transmission over `OptimaActs` (see the module docstring), with `OptimaT`'s arguments, its sources (place × CD4
     band through the host) and its circumcision state
 
+    Over another model's network (the network swap's step 3), each edge is a partnership in the step: if the network
+    isn't one way, both partners are exposed to each other; if its edges have `acts` (whole acts in the step), the
+    edge's hazard is acts × the per-act hazard, i.e. 1 − (1 − q)^acts for the partnership-step; its `condoms` is the
+    share of its acts with a condom, as on Optima's acts.
+
     Args:
-        network (str): the name of the network
+        network (str): the name of the network (None: the sim's one network)
     """
     def __init__(self, network='optima_acts', **kwargs):
         super().__init__(**kwargs)
@@ -149,6 +154,9 @@ class OptimaNetT(OptimaT):
         t[0, 1] = sp['transmfr']
         self.pertrans = t*self.beta
         self.effcondom = sp['effcondom']
+        if self.netname is None:
+            assert len(sim.networks) == 1, f'OptimaNetT without a network name needs one network, not {len(sim.networks)}'
+            self.netname = sim.networks[0].name
         return
 
     def start_step(self):
@@ -175,17 +183,27 @@ class OptimaNetT(OptimaT):
     def hazards(self):
         """ Each act's hazard, for acts from an infectious partner to someone susceptible (present at the step's start, not dying or leaving): (exposed, partners, hazards) """
         sim, ppl = self.sim, self.sim.people
-        e = sim.networks[self.netname].edges
-        src, dst = np.asarray(e.p1), np.asarray(e.p2)
+        net = sim.networks[self.netname]
+        e = net.edges
+        src, dst, cond = np.asarray(e.p1), np.asarray(e.p2), np.asarray(e.condoms)
+        acts = np.asarray(e.acts, float) if 'acts' in net.meta else None # Whole acts per edge in the step (another model's partnerships); None, one act per edge
+        if not getattr(net, 'one_way', False): # Partnerships: both ways
+            src, dst, cond = np.concatenate([src, dst]), np.concatenate([dst, src]), np.concatenate([cond, cond])
+            acts = None if acts is None else np.concatenate([acts, acts])
         n = self.n_start
         ok = (src < n) & (dst < n)
-        src, dst, cond = src[ok], dst[ok], np.asarray(e.condoms)[ok]
+        if acts is not None:
+            ok &= acts > 0
+        src, dst, cond = src[ok], dst[ok], cond[ok]
+        acts = None if acts is None else acts[ok]
         ok = (self.rel[src] > 0) & ~self.hiv.infected.raw[dst] & ~leaving(ppl, dst, self.ti)
         src, dst, cond = src[ok], dst[ok], cond[ok]
         male = ~ppl.female.raw
         q = self.pertrans[male[dst].astype(int), male[src].astype(int)]*(1 - cond*self.effcondom)*self.rel[src]
         c = (self.circumcised.raw[dst] & male[dst]).astype(int)
         hz = -np.log1p(-np.minimum(q, 1))*self.mult[pop_of(sim, dst), c]
+        if acts is not None:
+            hz = hz*acts[ok]
         return dst, src, hz
 
     def step(self):

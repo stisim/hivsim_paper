@@ -11,7 +11,8 @@ putting them together in the runner's canonical order, so `build(all Optima′)`
   transmission over them. `make_RN` gives nothing. With `MIXING` (or the context's `mixing`; the network swap's middle
   step), N's acts and condom use are another model's measured mixing (measured_mixing.py) in place of Optima's: `'emod'`
   for EMOD′'s, for the cell's EMOD′ parameter set if the cell has one, else pooled over sets; or a table. It implies
-  level 2.
+  level 2. With another model's N (the runner's `N=emod`: EMOD′'s network on Optima′'s people, the swap's step 3), T is
+  `acts.OptimaNetT` over that network.
 - H: `OptimaH`; S: `OptimaS` (Optima's 1990 state); V: T, H and S (the runner's coarse slot).
 - C: Optima's cascade as a table (common/cascade/tables/malawi_optima_params.csv, analysis 23), run as agents by
   `common.cascade.pathways.TableCascade` on the host of H's model (or V's), with the people per agent of D's model
@@ -117,9 +118,15 @@ def make_R(params, ctx):
     return {}
 
 
+def foreign_n(ctx):
+    """ Whether the hybrid's N is another model's (the network swap's step 3: e.g. EMOD′'s network on Optima′'s D) """
+    choice = getattr(ctx, 'choice', None) or {}
+    return 'N' in choice and Path(ctx.models[choice['N']].make_N.__code__.co_filename).resolve().parent != HERE
+
+
 def network(ctx):
-    """ Whether Optima′'s mixing is a network (level 2): the context's `network`, else `NETWORK`; always with a measured mixing """
-    if mixing(ctx) is not None:
+    """ Whether Optima′'s mixing is a network (level 2): the context's `network`, else `NETWORK`; always with a measured mixing or another model's N """
+    if mixing(ctx) is not None or foreign_n(ctx):
         return True
     return getattr(ctx, 'network', None) if getattr(ctx, 'network', None) is not None else NETWORK
 
@@ -149,10 +156,12 @@ def make_RN(params, ctx):
 
 
 def make_T(params, ctx):
-    """ Optima's force of infection by population pair (level 1), or transmission over N's acts (level 2) """
+    """ Optima's force of infection by population pair (level 1), or transmission over N's acts (level 2; over another
+    model's network, the sim's one network, if N is that model's) """
     if network(ctx):
         import acts as on
-        return dict(diseases=[on.OptimaNetT(host=host_of(ctx), beta=knob(ctx, 'beta'))])
+        net = dict(network=None) if foreign_n(ctx) else {}
+        return dict(diseases=[on.OptimaNetT(host=host_of(ctx), beta=knob(ctx, 'beta'), **net)])
     import modules as om
     return dict(diseases=[om.OptimaT(host=host_of(ctx), beta=knob(ctx, 'beta'))])
 

@@ -1,0 +1,2 @@
+Analysis 36's own (Optima′ (level 2)), cell p0_s1, rebuilt with this code against its stored run (889ce983a70d): identical (36 years × 24 columns)
+Analysis 36's N (N: EMOD′'s mixing (step 2)), cell p0_s1, rebuilt with this code against its stored run (895280418c2e): identical (36 years × 24 columns)
