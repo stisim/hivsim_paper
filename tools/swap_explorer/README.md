@@ -20,7 +20,8 @@ Needs pandas, numpy and scipy (e.g. `conda run -n hp_v4`). The script prints wha
 | Source | File | What it gives |
 |---|---|---|
 | Analysis 33 | `analyses/33_release_furthest/outputs/cells.csv` | EMOD′ ↔ Optima′: own, C, H, C+H both ways; uncalibrated and compensated; 48 cells; 2020 and 2024 |
-| Analysis 36 | `analyses/36_network_swap/outputs/cells.csv` | Into Optima′ (level 2): own, N (EMOD′'s measured mixing), C+H, C+H+N, and EMOD′'s own runs. Not on this branch yet: picked up as soon as the file exists (checked against the network-swap branch's table on 13 Dec) |
+| Analysis 36 | `analyses/36_network_swap/outputs/cells.csv` | Into Optima′ (level 2): own, N (EMOD′'s measured mixing), C+H, C+H+N, and EMOD′'s own runs |
+| Analysis 37 | `analyses/37_more_combos/outputs/cells.csv` | S (seeding: the other model's 1990 state) and T (transmission) both ways: into EMOD′ every subset of {C+H, S, T}; into Optima′ (level 2) every subset of {C+H, N, S, T}; uncalibrated and compensated (into EMOD′ compensated is cell set 25 only) |
 | Analysis 16 | `analyses/16_hivsim_to_emod/outputs/means_fixed.csv` | HIVsim → EMOD′ (fixed) path: C, then V (S+T+H), then RN, then D; means and 95% CIs only (no per-cell table) |
 | Figure 3A | `common/fig3a_malawi.csv` | The published shares, 2020 and 2024 |
 | Trajectories | `data/trajectories.csv` | Yearly mean and 2.5–97.5% across cells for EMOD′, Optima′ and EMOD′ + Optima′'s C (uncalibrated), from the stored runs of analyses 31–32 |
@@ -29,4 +30,4 @@ To add a source, add an entry to `SOURCES` in `build_data.py`: its file, and a f
 
 ## What's built
 
-12 of the 729 possible picks (8 compensated); 14 once analysis 36's table is in. The rest show as "not built yet", with the reason and the nearest built combinations. A lattice of the HIVsim ↔ EMOD′ parts (D, RN, V, C) was tried on 13 Dec: only analysis 16's path builds; the other 11 subsets fail for want of bridges (HIVsim's cascade on EMOD′'s disease, HIVsim's disease on EMOD′'s network, EMOD′'s network under HIVsim's disease).
+32 slot combinations (28 also compensated), counting EMOD′'s measured mixing in Optima′ (N) as its own pick; analysis 37 gives every subset of {C+H, S, T} into EMOD′ and of {C+H, N, S, T} into Optima′. The rest show as "not built yet", with the reason and the nearest built combinations. A lattice of the HIVsim ↔ EMOD′ parts (D, RN, V, C) was tried on 13 Dec: only analysis 16's path builds; the other 11 subsets fail for want of bridges (HIVsim's cascade on EMOD′'s disease, HIVsim's disease on EMOD′'s network, EMOD′'s network under HIVsim's disease).
