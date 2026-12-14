@@ -1,0 +1,14 @@
+# Bansi-Matharu et al. 2026 (PLoS Med 23(9): e1004864, doi 10.1371/journal.pmed.1004864), Malawi, 2025:
+# HIV-related deaths, total and share (%) by cascade status at death. Read with pd.read_csv(path, comment='#').
+# total: Optima HIV 4,580 and TLO 17,835 are stated in the paper's text. EMOD 10,392 is as recorded in
+#   docs/tlo/scoping.md; it is not in the text, and Fig 2 reads about 10,100 (consistent within digitising error).
+#   HIV Synthesis isn't stated in the text: about 5,600, read off Fig 2's Malawi panel (2024-2025; the same reading
+#   gives Optima 4,460, EMOD 10,090, TLO 17,420, so it runs 2-3% low; +-~300).
+# shares: digitised from Fig 3A's Malawi bars (pixel colours, +-1 point). They match the text's ranges: on ART
+#   40% (EMOD) to 76% (TLO); interrupted 21% (TLO) to 53% (EMOD); Optima undiagnosed 25%, diagnosed not on ART 27%.
+# Categories: undiagnosed; diagnosed_naive (diagnosed, not yet started ART); on_art; interrupted (ART interrupted).
+model,total,total_source,undiagnosed,diagnosed_naive,on_art,interrupted
+EMOD,10392,docs/tlo/scoping.md (Fig 2 reads ~10100),0.0,7.0,40.3,52.7
+Optima HIV,4580,paper text,24.4,26.8,45.4,3.5
+HIV Synthesis,5600,read off Fig 2 (approximate),7.8,1.5,59.1,31.6
+TLO,17835,paper text,0.7,1.8,76.8,20.7
