@@ -121,14 +121,41 @@ class EmodPeople(ss.Demographics):
         return
 
     def read_risk(self, uids):
-        """ EMOD's Risk and STI flag from StructuredSexual's risk group and sex work """
-        net = self.sim.networks[self.risk_net]
-        sw = net.fsw.raw[uids] | net.client.raw[uids]
-        self.risk[uids] = np.where(sw, HIGH, np.where(net.risk_group.raw[uids] == 0, LOW, MEDIUM))
-        new = uids[~self.sti_drawn.raw[uids] & (self.sim.people.age.raw[uids] >= net.debut.raw[uids])]
-        self.new_debuts = new if self.ti else ss.uids() # Those past debut at the start aren't debuting (as EmodRiskAt's start history)
-        self.sti_drawn[new] = True
-        self.sti[new[self.rng.random(len(new)) < self.inp.campaign.p_sti[self.risk.raw[new]]]] = True
+        read_risk(self, uids)
+        return
+
+
+def read_risk(mod, uids):
+    """ EMOD's Risk and STI flag from StructuredSexual's risk group and sex work (for `EmodPeople` or `EmodRiskOnSti`) """
+    net = mod.sim.networks[mod.risk_net]
+    sw = net.fsw.raw[uids] | net.client.raw[uids]
+    mod.risk[uids] = np.where(sw, HIGH, np.where(net.risk_group.raw[uids] == 0, LOW, MEDIUM))
+    new = uids[~mod.sti_drawn.raw[uids] & (mod.sim.people.age.raw[uids] >= net.debut.raw[uids])]
+    mod.new_debuts = new if mod.ti else ss.uids() # Those past debut at the start aren't debuting (as EmodRiskAt's start history)
+    mod.sti_drawn[new] = True
+    mod.sti[new[mod.rng.random(len(new)) < mod.inp.campaign.p_sti[mod.risk.raw[new]]]] = True
+    return
+
+
+class EmodRiskOnSti(ss.Demographics):
+    """ EMOD's Risk and STI flag read from `StructuredSexual` (as `EmodPeople(risk_net=)`), on EMOD′'s own demography,
+    which has the other people fields; after it in the demographics (analysis 38) """
+    def __init__(self, inp, risk_net='structuredsexual', name='emodriskonsti', **kwargs):
+        super().__init__(name=name, **kwargs)
+        self.inp, self.risk_net = inp, risk_net
+        self.define_states(ss.BoolArr('sti_drawn', default=False))
+        self.new_debuts = ss.uids()
+        return
+
+    def init_pre(self, sim):
+        super().init_pre(sim)
+        self.risk = sim.people.add_state(ss.IntArr('risk', default=-1))
+        self.sti = sim.people.add_state(ss.BoolArr('sti', default=False))
+        self.rng = np.random.default_rng(sim.pars.rand_seed + 6)
+        return
+
+    def step(self):
+        read_risk(self, self.sim.people.auids)
         return
 
 
@@ -151,24 +178,28 @@ def EmodHIVOnSti(inp, net='structuredsexual', **kwargs):
 
 
 class EmodHostOnSti(EmodHost):
-    """ EmodHost (the condensed cascade's host on EmodH) on STIsim's demography with `EmodPeople`: pregnancy from
-    `ss.Pregnancy`; debut from EmodNetworkAt's, or else StructuredSexual's (with debuts from `EmodPeople`) """
+    """ EmodHost (the condensed cascade's host on EmodH) on STIsim's demography with `EmodPeople`, or on StructuredSexual:
+    pregnancy from `ss.Pregnancy` (or EMOD′'s demography's, without it); debut from EmodNetworkAt's, or else
+    StructuredSexual's (with debuts from `EmodPeople`, or on EMOD′'s demography `EmodRiskOnSti`) """
     def __init__(self, sim):
         super().__init__(sim)
-        self.preg = sim.demographics.pregnancy
+        self.preg = sim.demographics.get('pregnancy')
         self.emodnet = 'emodnet' in sim.networks
         self.net = sim.networks['emodnet' if self.emodnet else 'structuredsexual']
         return
 
     def pregnant(self, uids):
-        return self.preg.P.raw[uids]
+        return self.preg.P.raw[uids] if self.preg is not None else super().pregnant(uids)
 
     def post_debut(self, uids):
         age = self.ppl.emod_age.raw[uids]/365 if self.emodnet else self.ppl.age.raw[uids] # As each network reads debut
         return age >= self.net.debut.raw[uids]
 
     def debuts(self):
-        return super().debuts() if self.emodnet else self.sim.demographics.emoddemog.new_debuts
+        if self.emodnet:
+            return super().debuts()
+        d = self.sim.demographics
+        return d.emoddemog.new_debuts if hasattr(d.emoddemog, 'new_debuts') else d.emodriskonsti.new_debuts
 
 
 class EmodRiskAt(EmodRisk):

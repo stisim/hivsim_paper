@@ -24,7 +24,7 @@ from common.transmission import TransmissionLog, classify, COARSE, COARSE_ORDER
 
 BANDS = np.arange(0, 100, 5) # Lower edges of the age bands (the last is 95+)
 COLS = ['pop', 'infected', 'diagnosed', 'on_art', 'suppressed', 'new_infections', 'hiv_deaths', 'hiv_deaths_on_art']
-SEXUAL = ('structuredsexual',) # Routes in a Starsim infection log that count as sexual transmissions
+SEXUAL = ('structuredsexual', 'emodnet') # Routes in a Starsim infection log that count as sexual transmissions (STIsim's network; EMOD′'s, with STIsim's HIV on it)
 
 
 def sexual_pairs(sim):
