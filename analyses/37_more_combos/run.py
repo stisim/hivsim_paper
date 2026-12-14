@@ -6,7 +6,7 @@ and (into Optima′) N, at analysis 33/36's cells. See README.md. Env: PYTHONNOU
     python run.py state                 # models/optima/v4/emod_state_1990.csv, and outputs/state_checks.txt
     python run.py smoke DIR ARM STOP    # one arm (DIR emod or optima), cell p0_s1, to STOP
     python run.py runs DIR CORES [ARMS] # a direction's arms (comma-separated; default all), uncalibrated: raw_results/swaps_a37
-    python run.py refit DIR CORES [ARMS]# their knobs refitted by pair: outputs/fits_DIR.json (merged with what's there)
+    python run.py refit DIR CORES [ARMS [SEEDS]] # their knobs refitted by pair (SEEDS per design point, default 3): outputs/fits_DIR.json (merged)
     python run.py comp DIR CORES [ARMS] # the arms at their fitted knobs (compensated)
     python run.py pilot CORES           # every arm both ways, first seed of each pair (3 cells)
     python run.py check                 # arms already run in analyses 33 and 36: identical here (outputs/prior_check.txt)
@@ -233,11 +233,11 @@ def check():
     print('\n'.join(L))
 
 
-def refit_arms(direction, cores, arm_list=None):
+def refit_arms(direction, cores, arm_list=None, seeds=3):
     """ Tier 2's refit (beta, art_uptake; common/swaps/refit.py) of the arms, by pair: merged into outputs/fits_<direction>.json """
     from common.swaps import refit
     T = time.time()
-    fits = refit.refit(config(direction, arm_list), out=STORE, cores=cores)
+    fits = refit.refit(config(direction, arm_list), out=STORE, cores=cores, seeds=seeds)
     OUT.mkdir(exist_ok=True)
     f = fits_file(direction)
     old = pd.DataFrame(json.loads(f.read_text())) if f.exists() else pd.DataFrame()
@@ -368,7 +368,7 @@ if __name__ == '__main__':
     elif cmd in ('runs', 'comp'):
         runs(a[0], int(a[1]), a[2].split(',') if len(a) > 2 else None, 'compensated' if cmd == 'comp' else 'uncalibrated')
     elif cmd == 'refit':
-        refit_arms(a[0], int(a[1]), a[2].split(',') if len(a) > 2 else None)
+        refit_arms(a[0], int(a[1]), a[2].split(',') if len(a) > 2 else None, int(a[3]) if len(a) > 3 else 3)
     elif cmd == 'pilot':
         pilot(int(a[0]))
     elif cmd == 'check':
