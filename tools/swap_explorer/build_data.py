@@ -12,6 +12,8 @@ Inputs (committed per-cell or per-hybrid tables; a missing file is skipped with 
 - tools/swap_explorer/data/trajectories.csv: yearly series where stored runs exist (written by --trajectories).
 
 To add a source: give its file and a function from (direction, arm) to the slot choice in SOURCES below.
+Only the data block is rewritten; the page's text, including the About tab (the intent, then the technical notes, with
+a link to the docs site in site/), is edited in index.html itself.
 Needs only pandas and numpy (any environment).
 """
 import os
