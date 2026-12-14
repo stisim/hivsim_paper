@@ -1,0 +1,6 @@
+emod own: 6 of 6 cell-years identical to analysis 33 (3 cells)
+emod CH: 6 of 6 cell-years identical to analysis 33 (3 cells)
+optima own: 6 of 6 cell-years identical to analysis 36 (3 cells)
+optima N: 6 of 6 cell-years identical to analysis 36 (3 cells)
+optima CH: 6 of 6 cell-years identical to analysis 36 (3 cells)
+optima CHN: 6 of 6 cell-years identical to analysis 36 (3 cells)

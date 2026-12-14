@@ -464,9 +464,9 @@ function notBuiltWhy(c) {
   if (ms.has('hivsim') && ms.has('optima')) return 'HIVsim ↔ Optima′ swaps aren\'t built yet (Optima\'s cascade into HIVsim is written but has never been run).';
   if (ms.has('hivsim') && c.D === 'emod') return 'HIVsim\'s parts on EMOD′\'s population aren\'t built (no bridges yet; the HIVsim → EMOD′ path runs from HIVsim\'s end).';
   if (ms.has('hivsim')) return 'From HIVsim, only one path is built: EMOD′\'s cascade, then its disease (seeding, transmission and natural history together), then its network, then its population.';
-  if (c.S !== c.D || c.T !== c.D) return 'Seeding and transmission haven\'t been swapped on their own between EMOD′ and Optima′ yet (next on the core path).';
   if (c.D !== c.RN && c.D === 'emod') return 'Optima′\'s network (level 2) into EMOD′ isn\'t built.';
-  if (c.D !== c.RN) return 'EMOD′\'s mixing into Optima′ is analysis 36 (network-swap branch); rebuild the data once it is merged.';
+  if (c.C !== c.H) return 'C and H are swapped separately only on their own (analysis 33); with S, T or the network they go together (analyses 36, 37).';
+  if (c.D !== c.RN || c.S !== c.D || c.T !== c.D) return 'Not built: analysis 37 has every subset of C+H, S and T into EMOD′, and of C+H, the network (EMOD′\'s measured mixing), S and T into Optima′.';
   return 'Population swaps between EMOD′ and Optima′ aren\'t built yet.';
 }
 
@@ -580,7 +580,7 @@ function renderAbout() {
     <li><b>HIVsim → EMOD′</b> (analysis 16, fixed EMOD′): one path, C, then V (S+T+H), then RN, then D. Uncalibrated only, one parameter set per model, HIVsim's parameters provisional. Other subsets of these parts were checked on 13 Dec and fail to build: there are no bridges yet for HIVsim's cascade on EMOD′'s disease, HIVsim's disease on EMOD′'s network, or EMOD′'s network under HIVsim's disease.</li>
     <li><b>EMOD′'s mixing into Optima′</b> (analysis 36): arms own, N, C+H, C+H+N, on Optima′ with a network (level 2). ${SRC.a36 ? 'Included. "RN from EMOD′" there means EMOD′\'s measured mixing as one-off contacts, not EMOD′\'s partnership network.' : 'On the network-swap branch; it appears here once its table is merged and the data rebuilt.'}</li>
   </ul>
-  <p>${n('uncalibrated')} combinations are built uncalibrated and ${n('compensated')} compensated, of ${3 ** SLOTS.length} possible picks. Not built: HIVsim ↔ Optima′ in either direction; anything from EMOD′'s end towards HIVsim; S, T, RN and D swaps between EMOD′ and Optima′ (S and T are next on the core path; RN is analysis 36); and any mix of all three models.</p>
+  <p>${n('uncalibrated')} combinations are built uncalibrated and ${n('compensated')} compensated, of ${3 ** SLOTS.length} possible picks. Not built: HIVsim ↔ Optima′ in either direction; anything from EMOD′'s end towards HIVsim; D between EMOD′ and Optima′, EMOD′'s actual network in Optima′ and Optima′'s network in EMOD′ (into Optima′, the network is EMOD′'s measured mixing, analysis 36); C and H apart together with S, T or the network (analysis 37 swaps them as C+H); and any mix of all three models.</p>
   <h2>Caveats</h2>
   <ul>
     <li><b>Noise.</b> These are agent-based runs. Differences of a point or two in a share, or a few percent in a count, are often within noise; read the intervals. The gap in total new infections between EMOD′ and Optima′ is small (about 3k) next to the effect of single parts, so a share of that gap isn't meaningful and isn't shown.</li>

@@ -8,6 +8,7 @@ Inputs (committed per-cell or per-hybrid tables; a missing file is skipped with 
 - analyses/33_release_furthest/outputs/cells.csv: EMOD′ ↔ Optima′, arms own, C, H, C+H, both directions, uncalibrated and compensated.
 - analyses/36_network_swap/outputs/cells.csv: into Optima′ (level 2 network), arms own, N, C+H, C+H+N and EMOD′'s own runs.
   Not on this branch yet; it is picked up as soon as the file exists.
+- analyses/37_more_combos/outputs/cells.csv: S and T both ways, with C+H, and N into Optima′ (level 2); uncalibrated and compensated.
 - analyses/16_hivsim_to_emod/outputs/means_fixed.csv: HIVsim → EMOD′ (fixed) path, means and 95% CIs per hybrid (no per-cell table).
 - tools/swap_explorer/data/trajectories.csv: yearly series where stored runs exist (written by --trajectories).
 
@@ -53,6 +54,20 @@ def a36_choice(direction, arm):
     return {'own': full(O), 'N': full(O, RN=E), 'CH': full(O, C=E, H=E), 'CHN': full(O, RN=E, C=E, H=E), 'emod': full(E)}[arm]
 
 
+def a37_choice(direction, arm):
+    """ Analysis 37's arms: `own`, or units swapped from the other model in the order CH (C and H), N (EMOD′'s measured
+    mixing, into Optima′ only), S, T, e.g. `CHNST` """
+    x = other(direction)
+    sw, rest = {}, '' if arm == 'own' else arm
+    for u, slots in (('CH', ('C', 'H')), ('N', ('RN',)), ('S', ('S',)), ('T', ('T',))):
+        if rest.startswith(u):
+            sw.update({s: x for s in slots})
+            rest = rest[len(u):]
+    if rest:
+        raise KeyError(arm)
+    return full(direction, **sw)
+
+
 def a16_choice(direction, short):
     """ Analysis 16's hybrids are named D, RN, V, C (H = HIVsim, E = EMOD′); V is S, T and H together """
     m = {'H': HV, 'E': E}
@@ -70,7 +85,11 @@ SOURCES = [
          label='Analysis 36: EMOD′\'s mixing into Optima′ (network swap)',
          note='Optima′ with a network (level 2, one-off contacts). "RN from EMOD′" here is EMOD′\'s measured mixing (acts and condom use by Optima population pair) as one-off contacts: the middle step, not EMOD′\'s partnership network. 48 cells as analysis 33.',
          ends=lambda direction: (('optima', 'own'), ('optima', 'emod'))),
-    dict(id='a16', path='analyses/16_hivsim_to_emod/outputs/means_fixed.csv', kind='means', choice=a16_choice, priority=3, direction='hivsim',
+    dict(id='a37', path='analyses/37_more_combos/outputs/cells.csv', kind='cells', choice=a37_choice, priority=3,
+         label='Analysis 37: seeding and transmission both ways, with C+H and N',
+         note='Subsets of C+H, S and T into EMOD′, and of C+H, N, S and T into Optima′ (level 2, one-off contacts; N is EMOD′\'s measured mixing). S is the epidemic\'s state in 1990: Optima\'s placed on EMOD′\'s people; EMOD′\'s measured on its own runs and placed on Optima′\'s. T into Optima′ is EMOD\'s per-act transmission over the one-off contacts. Into Optima′, own, N, C+H and C+H+N are analysis 36\'s runs (rerun on 3 cells here, identical). 48 cells as analysis 33; both ends are this table\'s own arms (Optima′ on level 2). Compensated: every arm refitted by pair.',
+         ends=lambda direction: ((direction, 'own'), (other(direction), 'own'))),
+    dict(id='a16', path='analyses/16_hivsim_to_emod/outputs/means_fixed.csv', kind='means', choice=a16_choice, priority=4, direction='hivsim',
          label='Analysis 16: HIVsim → EMOD′ path (fixed EMOD′)',
          note='One path, swapping EMOD′\'s parts into HIVsim in the order C, then S+T+H together (EMOD′\'s disease), then RN, then D. 200 seeds, one parameter set each (HIVsim provisional, uncalibrated; EMOD′ set 0 with the two fixes of analysis 17). Older pins (Starsim 4.0.0rc3). Means over all cells, including runs whose epidemic did not take off.',
          ends=lambda direction: ((direction, 'HHHH'), (direction, 'EEEE'))),
