@@ -1,0 +1,7 @@
+#!/bin/bash
+# Build the site: write the generated files (scripts/build.py), then render with Quarto. Run from anywhere.
+# Preview while editing: run this once, then `quarto preview` from site/.
+set -e
+cd "$(dirname "$0")"
+python3 scripts/build.py
+quarto render "$@"

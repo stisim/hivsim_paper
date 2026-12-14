@@ -1,0 +1,16 @@
+---
+title: "Decomposition figures"
+subtitle: "Waterfalls both ways, what refitting absorbs, the infectiousness-on-ART lever, and the network swap"
+---
+
+This page is [figures_decomposition.md](../docs/interim/figures_decomposition.md), with each figure shown after the paragraph that names it: the waterfalls in both directions (2020 and 2024, uncalibrated and compensated), what refitting absorbs, and the infectiousness-on-ART lever. The figures are made by `docs/interim/make_decomposition_figures.py`, which reads stored outputs only. The network swap figure follows at the end.
+
+{{< include ../_gen/decomposition.md >}}
+
+## Figure 5: the network swap
+
+Made by `docs/interim/make_network_swap_figure.py` from [analysis 36](../analyses/36_network_swap/SUMMARY.md): Optima′ with EMOD′'s measured mixing as one-off contacts (N), alone and added to C+H, uncalibrated and compensated. Numbers on the [Results](../results.qmd#the-network-swap) page.
+
+![Network swap into Optima′, 2020.](../docs/interim/figures/decomp5_network_swap_2020.png)
+
+![Network swap into Optima′, 2024.](../docs/interim/figures/decomp5_network_swap_2024.png)

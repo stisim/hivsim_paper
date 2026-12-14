@@ -1,0 +1,89 @@
+---
+title: "Parts"
+subtitle: "The slots every model is cut into, what each supplies, and the decisions taken"
+---
+
+For a swap to mean something, each part has to do the same job in every model, and parts have to talk to each other only in agreed ways ([components.md](../docs/components.md)). The parts are Starsim's own module types: demographics, networks, diseases, interventions and analyzers. How they connect is as in any Starsim model: the network gives the disease its contacts; the disease decides who is infected and how infection progresses; interventions read people's state and act on it; the population adds and removes people; measurement only watches.
+
+## One page per part
+
+Each opens with a side-by-side comparison of how the five models fill the part, then the figures.
+
+| Page | Slots | Figures |
+|---|---|---|
+| [Population](demography.qmd) | D | Comparison to come (another branch) |
+| [Network](network.qmd) | RN, N | The same people under HIVsim's and EMOD′'s networks (snapshot, swimlanes, summary, age mixing, animation); Optima′'s levels; the network swap |
+| [Transmission and seeding](transmission.qmd) | T, S | Comparison to come (another branch) |
+| [Natural history](natural-history.qmd) | H | The infectiousness-on-ART lever; comparison to come (another branch) |
+| [Interventions and ART](interventions.qmd) | C | The cascade side by side: the 4 × 5 grid, measured rates, and both figures |
+
+## The slots
+
+| Slot | Name | What it supplies | Reads from | Interface |
+|---|---|---|---|---|
+| **D** | Population (demography) | Births, pregnancies, deaths from other causes, ageing; Optima's forcing of group sizes to data | Nothing | Life events (pregnancy, birth with mother, debut, age); partly inside `CascadeHost` |
+| **RN** | Risk and network | Who has sex with whom, how often, with condoms or not; risk groups and sex work. In Optima′ the populations are also its risk groups, so D and RN go together on Optima paths | D | Contact edges (`p1`, `p2`, acts, condoms); Optima's population label on every agent |
+| **N** | Network (arm name) | In analysis 36 only: EMOD′'s *measured* mixing (acts and condom use by population pair) as Optima′'s one-off contacts; not EMOD′'s partnership network | D | As RN |
+| **S** | Seeding | How and when the epidemic starts | D, H | H's `seed()` or `infect()` |
+| **T** | Transmission | Chance of infection per act (by sex, condoms, the source's infectiousness) and the calibrated transmission level | RN's edges; H's `infectiousness()` | `infect(uids, source)` into H |
+| **H** | Natural history | CD4 and stages, HIV deaths, infectiousness by stage, ART's biology (in the rebuilds, ART's effect sizes travel with H) | T (new infections); C (`start_art`, `stop_art`) | The H interface: `infectiousness()`, `cd4()`, `who_stage()`, `on_art()`, `suppressed()` |
+| **C** | Cascade (interventions) | Testing, linkage, ART start, stop and restart, PMTCT, VMMC, PrEP | H, D, RN through the host | `CascadeHost`; the cascade table |
+| **V** | Disease, whole | S + T + H together: the slot of the first HIVsim → EMOD′ path (analysis 16), before the disease was split | | |
+| **X** | Solver | Optima's equations or agents; every Optima′ hybrid runs as agents | | |
+| **M** | Measurement | The outputs, including each infection's source and each person's cascade stage | Everything; changes nothing | `common/outputs.py`, `cascade_stage()` on every host |
+
+: The slots ([naming.md](../docs/naming.md), [swap_design.md](../docs/swap_design.md) §1.3 and §2.3a). Starsim doesn't enforce interfaces, so these are our own layer, enforced by our tests.
+
+**The H interface** is what lets natural history swap between EMOD′ and Optima′: T reads H only through `infectiousness()`, and C reads it only through the host, so a hybrid's T and C never need to know whose H it is ([swap_design.md](../docs/swap_design.md), §2.3a). EMOD′'s disease was split into S, T and H modules bit-identically; Optima′ was rebuilt as agent modules on the same interface, matching its declared form in distribution ([analysis 26](../analyses/26_optima_modules/SUMMARY.md)).
+
+## The cascade table
+
+The cascade (C) is the one part with a shared form across models: the **condensed cascade** (`common/cascade/`), in which each model's cascade is a table of parameter rows, run by one mechanism through `CascadeHost`.
+
+| | EMOD′ | Optima′ | HIVsim |
+|---|---|---|---|
+| Table | EMOD's campaign condensed into 49 rows (43 deliveries); within noise of the literal campaign ([analysis 06](../analyses/06_condensed_cascade/SUMMARY.md)) | Optima's cascade as 35 rows, with two new pathway types: **rates** (per-step probabilities by group and year) and **levels** (a number on ART filled by a priority rule, shares held from a year) ([analysis 23](../analyses/23_optima_cascade_table/SUMMARY.md)) | Not yet a table: the main work to bring HIVsim in |
+| Drive | Flows: probabilities and delays; no target | Stock: number on ART forced to data | Stock: number on ART forced to data |
+
+Rows are grouped by pathway (testing, linkage, ART start, stopping, return, targets), so swapping only the stop and return rows, or only the target, is a change of table rows: the "ART-logic lever". The [cascade, side by side](interventions.qmd) page measures how each model's cascade behaves with the same definitions.
+
+## The network levels
+
+Optima is the one model that isn't already agents on a network, so its network part is built in levels ([components.md](../docs/components.md); [Optima′](../models/optima.qmd)): level 1, Optima's average force of infection on agents; **level 2, one-off contacts** by Optima's acts between populations (built and checked, [analysis 34](../analyses/34_optima_network/SUMMARY.md)); level 3, lasting partnerships; level 4, heterogeneity within groups.
+
+With level 2, the network swap can go through a middle step, so that no partnership durations need to be chosen for Optima:
+
+1. one-off contacts with Optima's mixing (level 2);
+2. one-off contacts with **EMOD′'s measured mixing**: the acts between each pair of Optima's populations, measured on EMOD′'s runs (the N arm, [analysis 36](../analyses/36_network_swap/SUMMARY.md));
+3. EMOD′'s actual partnership network.
+
+Going from 1 to 2 measures who mixes with whom; going from 2 to 3 measures partnership structure (lasting partnerships, concurrency, partners already infected). The [networks](network.qmd) page shows what the three kinds of network look like on the same people.
+
+## Where we expect the differences
+
+The three places where the models are likely to differ most each sit inside one part ([components.md](../docs/components.md)):
+
+| Lever | Part | EMOD′ | Optima′ | HIVsim |
+|---|---|---|---|---|
+| **Who starts, stops and continues ART** | C | Individual chances; CD4 and WHO-stage eligibility; no target; dropout after 5.6 years on average | Number on ART forced to data, lowest CD4 first until 2018; loss from care at falling rates | Number on ART forced to data; stops refilled in the same step |
+| **Infectiousness on ART** (relative to untreated chronic) | H | Suppressed 0.04 (after a 6-month ramp); not suppressed 0.65, then full once treatment fails | Suppressed **0**; not suppressed 0.5 | Suppressed 0.01; not suppressed 0.65 |
+| **The network** | RN | Transitory, informal, marital, commercial; 3 regions | Acts per year between 39 groups (level 2: one-off contacts) | Stable, casual, one-time, sex work; matched by age |
+
+## The decisions of 13 December
+
+Recorded under each question in [components.md](../docs/components.md), "Decisions needed".
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Where ART's effect on the body belongs (disease or intervention) | **Open**, to settle with the HIVsim work in January. EMOD and HIVsim keep the effect sizes in the intervention, Optima in the disease. Either way they stay a separable lever; in the rebuilds as built they travel with H (analysis 33) |
+| 2 | Who changes the outcome of a regimen after ART starts | Failure on ART belongs to the disease; re-suppression through viral-load testing to interventions. Where HIVsim lacks a core feature the others have, it is added as an intervention |
+| 3 | Optima's network from its mixing matrices | Yes: level 2 as the equivalent agent-based Optima; the network swap through the other model's measured mixing; levels 3 and 4 as sensitivity analyses |
+| 4 | Where mother-to-child transmission belongs | The disease |
+| 5 | What "sex worker" means in the outputs | Each model reports current sex workers and clients |
+| 6 | Optima's start year | 1990 for hybrids on Optima's population |
+| 7 | How infectiousness translates when the disease comes from another model | Relative to the model's own untreated chronic stage |
+| 8 | Optima's PMTCT, infant diagnosis and PrEP | Move into Optima's interventions, and check the results stay within noise |
+| 9 | Signing off Optima′ | Signed off |
+| 10 | Scope for 15 December | A demonstration that the method works (the [interim write-up](../docs/interim/README.md)) |
+
+**Decision 7 matters for the size of H's effect.** With infectiousness relative to each model's own untreated chronic stage, swapping H swaps the *shape* of infectiousness over stage and ART, while T keeps each model's calibrated level. The size of H's effect on new infections depends on this choice ([figures_decomposition.md](../docs/interim/figures_decomposition.md)).

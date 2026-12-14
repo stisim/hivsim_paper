@@ -1,0 +1,64 @@
+---
+title: "EMOD and EMOD′"
+subtitle: "IDM's EMOD-HIV Malawi model, and our part-by-part rebuild of it in Starsim"
+---
+
+## The original
+
+**EMOD** is the Institute for Disease Modeling's EMOD-HIV program, and the published Malawi model run in it (Bansi-Matharu et al. 2025; the PLoS Med 2026 deaths paper). It is individual-based: people form transitory, informal, marital and commercial partnerships in three regions, progress through CD4 and WHO stages, and move through a detailed campaign of testing, staging, linkage, ART, dropout and return. Its numbers on ART come out of individual rules; there is no target. The Malawi calibration is 250 resampled parameter sets (129 distinct). We rerun it with the published `emod-hiv` 2.37.0 binary (analysis 01; inventory in [emod_inventory.md](../docs/emod_inventory.md)).
+
+**The reference runs.** Our first reruns used a later campaign file (2025) with two fixes from the EMOD team (background mortality, and re-enrolment after ART dropout; [analysis 17](../analyses/17_emod_fixed/SUMMARY.md)). They gave the published Figure 3A shares but about 35% too many infections over all 250 sets ([analysis 25](../analyses/25_emod_all_sets/SUMMARY.md)). With the files the published runs used (November 2023), real EMOD gives the published total and shares ([analysis 30](../analyses/30_emod_campaign_2022/SUMMARY.md)):
+
+| 2024, new infections 15–64 (all 250 sets) | Median | 5–95% | Sets at or below 30,582 |
+|---|---|---|---|
+| 2025 campaign, both fixes (analysis 25) | 40,900 | 30,700–60,100 | 4% |
+| **2023 files as published** (analysis 30) | **32,800** | 22,800–45,100 | 42% |
+| Published | 30,582 | | |
+
+: Figure 3A's shares with the 2023 files are within 2.7 points of the published ones in 2020 and 2024 ([figures_fidelity.md](../docs/interim/figures_fidelity.md), Fig 1d).
+
+![Real EMOD with the 2023 campaign gives the published answer (analysis 30; figures_fidelity.md, Fig 1d).](../docs/interim/figures/fig1d_emod_2023_campaign.png)
+
+## What we rebuilt, and how faithfully
+
+**EMOD′** is EMOD's Malawi model rebuilt in Starsim, one part at a time, each part checked against EMOD on the same parameter sets before the next was added.
+
+| Part checked | Result | Analysis |
+|---|---|---|
+| Network and demography, without HIV | Every statistic compared agrees within a few percent, 1961–2025: population by age, sex and region; relationship types by sex and age; concurrency; formation rates; durations; coital acts; age differences; risk mixing; contacts per FSW and client | [02](../analyses/02_emod_network/SUMMARY.md) |
+| Transmission and natural history, without testing or treatment | EMOD's epidemic within the spread of seeds, for 3 sets: prevalence by age, sex and region; PLHIV; deaths; time from infection to death; who infects whom | [03](../analyses/03_emod_hiv_natural_history/SUMMARY.md) |
+| The whole model, with the campaign interpreted | Within run-to-run noise: median ratios EMOD′/EMOD 0.96–1.003 over 345 target points; 2020 medians, new infections 0.99, PLHIV 0.96, on ART 0.96 | [04](../analyses/04_emod_full/SUMMARY.md) |
+| The campaign compiled into 95 Starsim deliveries | The same as the interpreter in distribution: all 345 target points within 2 SE | [05](../analyses/05_emod_compiled_cascade/SUMMARY.md) |
+| The campaign condensed into one 49-row table (the shared cascade) | Less than run-to-run noise on every measure: 343 of 345 target points within 2 SE | [06](../analyses/06_condensed_cascade/SUMMARY.md) |
+| Transmissions by the source's cascade stage (Figure 3A's categories) | 133 of 144 category-years within 2 SE, 1995–2024 | [09](../analyses/09_transmission_by_cascade_stage/SUMMARY.md) |
+| With the two fixes, no recalibration | Fit to the common targets: score 108 → 7.5. 2020 shares 35.6 / 3.4 / 48.1 / 12.9 against EMOD's binary 36.7 / 4.4 / 45.0 / 13.9 (analysis 18) | [17](../analyses/17_emod_fixed/SUMMARY.md) |
+| On released Starsim 4.0.1 | The same model in distribution (1 of 36 comparisons flagged) | [33](../analyses/33_release_furthest/SUMMARY.md) |
+
+: Fidelity of EMOD′. Shares are undiagnosed / diagnosed never treated / on ART / interrupted, % of sexual transmissions.
+
+![EMOD′ reproduces EMOD within run-to-run noise: new infections, PLHIV and on ART, 1990–2024, 10 EMOD runs and 30 EMOD′ runs on the same 10 sets (analysis 04; figures_fidelity.md, Fig 1a).](../docs/interim/figures/fig1a_emod_rebuild_over_time.png)
+
+![EMOD′ reproduces where EMOD's infections come from, 2000–2024, 50 runs each (analysis 09; figures_fidelity.md, Fig 1b).](../docs/interim/figures/fig1b_emod_rebuild_sources.png)
+
+**Caveats, from the fidelity notes** ([figures_fidelity.md](../docs/interim/figures_fidelity.md)):
+
+- The time-series checks (analyses 04 and 09) use the original input files, before the two fixes: they check the rebuild, not the model's fit to Malawi. There is no time-series comparison of the fixed binary and fixed EMOD′ on the same sets.
+- EMOD′ is built on the 2025 campaign, whose totals are 25–30% above the published figure. It is to be rebuilt on the 2023 files and rechecked in January.
+- EMOD′'s random numbers are drawn per module from positional NumPy streams, so common random numbers are weak on EMOD′'s parts ([method: CRN](../method/crn.qmd)).
+
+## How it maps onto the parts
+
+| Part | In EMOD′ | Code |
+|---|---|---|
+| D | EMOD's demography: 3 regions, agents × 100 | `EmodDemography` |
+| RN | Risk (low/medium by region; high while selling or buying sex) and the partnership network; formation rates frozen after 1975 | `EmodRisk`, `EmodNetwork` |
+| S, T, H | EMOD's HIV module, split into seeding, transmission and progression (bit-identical to the unsplit module) | `EmodHIV` → S, T, `EmodH` |
+| C | The condensed cascade (`common/cascade/`), with EMOD's campaign as a table, talking to the disease only through `CascadeHost` | `EmodHost` |
+
+ART's effect sizes (infectiousness 0.04 suppressed after a 6-month ramp, 0.65 not suppressed, mortality tables) are carried by the ART intervention in EMOD, which hands them to the disease at ART start. In the rebuild as built they travel with H when parts are swapped ([analysis 33](../analyses/33_release_furthest/SUMMARY.md)).
+
+## Status
+
+- Reference settled (analysis 30). EMOD′ on the 2023 campaign, and its fidelity rechecked: January.
+- Swapped with Optima′ (C, H, C+H, both ways: analyses 24, 27–29, 33), into HIVsim (all parts, analysis 16), and its measured mixing into Optima′ (analysis 36).
+- Open: making EMOD′'s random streams safe for common random numbers would change all EMOD′ runs and the identity tests; a decision for Robyn (analysis 40).

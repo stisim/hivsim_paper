@@ -1,0 +1,29 @@
+---
+title: "Natural history (H)"
+subtitle: "How infection progresses, how infectious people are, and what ART does to the body"
+---
+
+## Side by side
+
+| | EMOD′ | Optima′ | HIVsim | Synthesis′ (draft) | TLO (Starsim port) |
+|---|---|---|---|---|---|
+| **Progression** | A prognosis (Weibull time to death, by age at infection) drawn at infection; CD4 follows it; WHO stages by time to death | 6 CD4 bands, with progression and death rates per band | CD4 continuous: acute, latent, falling | Viral load and CD4 each quarter; adherence; 26 resistance mutations; toxicity; HIV-related events | A Weibull time to AIDS by age, then AIDS death; no CD4, no viral load, no stages |
+| **Infectiousness by stage** | Acute and late multipliers; by relationship | By CD4 band (`cd4trans`); lower once diagnosed (`effdx`, in T) | Acute and late multipliers | By viral-load band | 1 for everyone infected and not suppressed |
+| **On ART, suppressed** (relative to untreated chronic) | 0.04, after a 6-month ramp | **0** | 0.01, after a 6-month ramp | By viral load | 0; progression halted |
+| **On ART, not suppressed** | 0.65, then full (AIDS level) once treatment fails | 0.5 | 0.65 | By viral load | As untreated (as we read the code) |
+| **Failure from suppressed** | A timer per person on the non-suppressive regimen | 2% a year, until 2020 | Off | Resistance and adherence | None |
+| **Where ART's effect sizes sit** | The ART intervention, handed to the disease | The disease (`txfactor`) | The ART intervention (Starsim modifiers) | The disease | The disease's events |
+
+: From [components.md](../docs/components.md) ("How transmissible people on ART are"), [synthesis_scoping.md](../docs/synthesis_scoping.md) and [tlo/scoping.md](../docs/tlo/scoping.md). Where ART's effect sizes belong is decision 1, still open; in the rebuilds as built they travel with H (analysis 33).
+
+**The H interface** lets natural history swap between EMOD′ and Optima′: T reads H only through `infectiousness()`, and C reads it only through the host ([Parts](index.qmd); [swap_design.md](../docs/swap_design.md) §2.3a). With decision 7, infectiousness from another model's H is relative to the base model's own untreated chronic stage, so swapping H swaps the *shape* of infectiousness over stage and ART, while T keeps each model's calibrated level.
+
+## What swapping H does
+
+H drives the number of new infections: as a two-slot Shapley value, −32.3k into EMOD′ and +38.8k into Optima′ in 2020 (uncalibrated), 10–12 times the gap in totals; about 73% and 28% of that is absorbed by refitting ([analysis 29](../analyses/29_h_refit/SUMMARY.md); [Results](../results.qmd)). The infectiousness-on-ART lever alone, swapped as parameters, moves new infections by more than the whole gap in 2020 but the on-ART share by only about 12% of its gap ([analysis 32](../analyses/32_art_infectiousness/SUMMARY.md)).
+
+![The infectiousness-on-ART lever, 2020 (figures_decomposition.md, Figure 3).](../docs/interim/figures/decomp3_art_infectiousness_lever_2020.png)
+
+## The comparison, with figures
+
+{{< include ../_gen/nat_hist_side.md >}}

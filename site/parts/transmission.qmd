@@ -1,0 +1,24 @@
+---
+title: "Transmission and seeding (T, S)"
+subtitle: "The chance of infection per act, the calibrated transmission level, and how the epidemic starts"
+---
+
+## Side by side
+
+| | EMOD′ | Optima′ | HIVsim | Synthesis′ (draft) | TLO (Starsim port) |
+|---|---|---|---|---|---|
+| **Unit of transmission** | Per act, by relationship type and condom use | Per act; whole and fractional acts in each 0.2-year step | Per act | Per partner per quarter, by the source's viral-load band; no acts, no condom efficacy | A yearly mean-field force by sex: β · (unsuppressed of the other sex) / (susceptibles + them) |
+| **Arithmetic** | Multiplies probabilities per act | Optima's force of infection, with its `force` and `inhomo` multipliers | Multiplies hazards | Probability per partner-quarter | Probability = force × individual relative risk; a second draw for FSW (×7.8) |
+| **Calibrated level** | EMOD's per-act probability (the `beta` knob scales it) | Optima's per-act probabilities | `beta_m2f` | A draw from the prior per run | β = 0.14379 per year |
+| **Seeding** | Seeding from 1983, after a 1960.5 start and network burn-in | Optima's 1990 starting state, by population | Prevalence set at the 1985 start, inside `sti.HIV` | About 80 people seeded in 1989.25 | Prevalence by age and sex from data in 2010; no epidemic before |
+| **Sources of infection** | Traced (each infection's source) | Drawn from the parts of the force | Traced (infection log) | Drawn from population proportions | Proportional (mean-field), in our tables |
+
+: From [swap_design.md](../docs/swap_design.md) §1.4, [components.md](../docs/components.md), [synthesis_scoping.md](../docs/synthesis_scoping.md) and [tlo/scoping.md](../docs/tlo/scoping.md).
+
+**Each T keeps its own arithmetic** when swapped; T reads the network's edges (acts, condoms) and H's `infectiousness()`. The ends agree on the total number of infections only because each model's calibrated transmission level offsets its natural history: that is why "parts not yet swapped" is large for new infections ([Results](../results.qmd)). S and T are the next swaps on the core path.
+
+**Seeding** changes counts but not shares: on the HIVsim → EMOD′ path, each step's share Δ stays within 0.03 under every seeding rule, while count Δs depend on it, and conditioning on take-off doesn't fix that ([analysis 21](../analyses/21_seeding/SUMMARY.md)).
+
+## The comparison, with figures
+
+{{< include ../_gen/transmission_side.md >}}

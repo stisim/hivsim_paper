@@ -1,0 +1,31 @@
+---
+title: "Models"
+subtitle: "Five models of Malawi's HIV epidemic, and what we have in Starsim for each"
+---
+
+A name without a prime is the original model or its published results; a prime marks our Starsim rebuild ([Naming](../docs/naming.md)). Our comparisons are between models we can run in Starsim: EMOD′, Optima′ and HIVsim now; Synthesis′ and TLO (Starsim port) once they have bridges to the others' parts.
+
+| | Original | In Starsim | Checked against the original? | Swaps so far | Page |
+|---|---|---|---|---|---|
+| **EMOD** | IDM's EMOD-HIV; the published Malawi model (250 calibrated parameter sets) | **EMOD′**, our rebuild, part by part | Yes: within run-to-run noise, network, natural history, campaign and sources of infection (analyses 02–06, 09) | C, H, C+H with Optima′, both ways; all of its parts into HIVsim (one path); its measured mixing into Optima′ | [EMOD and EMOD′](emod.qmd) |
+| **Optima HIV** | Compartmental; our 2022 Malawi project (not the calibration MIHPSA published) | **Optima′**: level 0 (equations), level 1 (agents), level 2 (agents with one-off contacts) | Yes: within 2% every year 2000–2020, except new infections in 2017 and 2020 (2.2%, 2.4%); signed off 13 Dec | C, H, C+H with EMOD′, both ways; EMOD′'s measured mixing in place of its own | [Optima and Optima′](optima.qmd) |
+| **HIVsim** | STIsim's HIV model as configured for Malawi | Natively Starsim (no prime) | Not a rebuild; nothing to check against. Parameter set provisional | HIVsim → EMOD′, every part in turn (analysis 16) | [HIVsim](hivsim.qmd) |
+| **HIV Synthesis** | UCL's individual-based model in SAS | **Synthesis′**, our first-draft translation | Not yet: no Synthesis runs to check against; compared only with published numbers | None yet: its own runs only | [Synthesis and Synthesis′](synthesis.qmd) |
+| **TLO** | Thanzi La Onse, a whole-health-system model in Python | **TLO (Starsim port)**: Cliff Kerr's port, run unmodified | Only through TLO's published numbers | None yet: its own runs only | [TLO (Starsim port)](tlo.qmd) |
+
+: The models. Fidelity numbers are on each model's page, with the analyses they come from.
+
+## How each model fills the parts
+
+The parts are defined on the [Parts](../parts/index.qmd) page. In short: D population, RN risk and network, S seeding, T transmission, H natural history, C cascade and interventions.
+
+| Part | EMOD′ | Optima′ | HIVsim | Synthesis′ (draft) | TLO (Starsim port) |
+|---|---|---|---|---|---|
+| D | EMOD's demography (3 regions; agents × 100) | 39 populations (sex × 5-year age; FSW, clients, MSM), sizes forced to data; also its risk groups | STIsim's demography, `ss.Pregnancy` | A closed cohort entering at 15 | TLO's demography and lifestyle modules, from 2010 |
+| RN | Partnerships: transitory, informal, marital, commercial; risk by region | Level 1: none (average force of infection). Level 2: one-off contacts by Optima's acts between populations | `StructuredSexual`: stable, casual, one-time, sex work | New partners drawn from population totals; one virtual long-term partner | None: a mean-field force by sex, once a year |
+| S | EMOD's seeding | Optima's 1990 starting state | Inside `sti.HIV` (V) | About 80 people seeded in 1989 | Prevalence from data in 2010 |
+| T | Per act, by relationship and condom | Per act, Optima's probabilities with its `force` and `inhomo` multipliers | Inside `sti.HIV` (V) | Per partner per quarter, by viral-load band | Inside the force of infection |
+| H | CD4 and WHO stages, Weibull prognosis by age | CD4 bands, Optima's progression | Inside `sti.HIV` (V) | Viral load and CD4, adherence, resistance | Weibull time to AIDS; no CD4 |
+| C | The condensed cascade: EMOD's campaign as a 49-row table | Optima's cascade as a 35-row table; number on ART forced to data | STIsim's testing, ART (number on ART forced to data), VMMC | Individual rates; guidelines adopted per person | Health-system interactions; stock-outs |
+
+: Where each model's mechanisms sit. Sources: [components.md](../docs/components.md), [synthesis_scoping.md](../docs/synthesis_scoping.md), [tlo/scoping.md](../docs/tlo/scoping.md).

@@ -1,0 +1,50 @@
+---
+title: "Optima and Optima′"
+subtitle: "Optima HIV's Malawi project, and our rebuild: from equations to agents to a network"
+---
+
+## The original
+
+**Optima HIV** is a compartmental model. Malawi's project has 39 populations (FSW, clients and MSM aged 15–49, and women and men in 5-year age bands from 0–4 to 85+), each split by CD4 band and place in the care cascade. Infection comes from an average force of infection: acts per year between populations (regular, casual, commercial), condom use, per-act transmission probabilities, and a heterogeneity factor for FSW and clients. The number on ART is forced to data each year, filled from people in care, lowest CD4 first until 2018. The time step is 0.2 years (inventory in [optima_inventory.md](../docs/optima_inventory.md)).
+
+**Our Optima project** is the 2022 Malawi project (`Malawi_20220912.prj`, saved by Optima 2.11.4 in September 2022), rerun on Optima HIV 2.12.2. It is **not** the calibration MIHPSA published: our rerun and Optima′ both differ from the published Figure 3A panel, in shares and totals, from 2000 on ([analysis 19](../analyses/19_fig3a_optima/SUMMARY.md)). So the Optima end of every comparison is ours. MIHPSA's project would replace it if it becomes available.
+
+## What we rebuilt, and how faithfully
+
+**Optima′** is Optima rebuilt in Starsim. Optima is the one model that isn't already agents on a network, so its rebuild goes in levels, each checked before the next ([components.md](../docs/components.md)):
+
+| Level | What it is | Should it match Optima? | Status and check |
+|---|---|---|---|
+| 0 | Optima′ as equations (ODE) | It is the reference | Within 2% of our Optima project every year 2000–2020, except new infections in 2017 (2.2%) and 2020 (2.4%). Signed off 13 Dec ([analysis 23](../analyses/23_optima_cascade_table/SUMMARY.md) acceptance log; decision 9) |
+| 1 | Agents in Optima's compartments, infected by Optima's average force of infection | Yes | Within 0.35% of level 0 on every output's 2000–2020 mean at 400,000 agents; no year more than 1.6% off ([analysis 20](../analyses/20_optima_agents/SUMMARY.md)). As separate swappable modules, the same in distribution ([analysis 26](../analyses/26_optima_modules/SUMMARY.md)) |
+| 2 | One-off contacts: every act with an agent drawn from the partner population, by Optima's acts per year and condom use | Yes, in distribution | Built 13 Dec. Against level 1 at 100,000 agents, 40 seeds: counts within −0.14% to +0.12% on average; Figure 3A shares within 0.25 points; prevalence by group within 0.11 points ([analysis 34](../analyses/34_optima_network/SUMMARY.md)) |
+| 3 | Partnerships that last: durations and concurrency | No: this changes the model | To build, as a sensitivity analysis |
+| 4 | Behaviour that varies between people within a group | No | To build, as a sensitivity analysis |
+
+: The levels of Optima′. Every assumption in the conversion is labelled as inherited from Optima, needed for equivalence, or newly introduced; new assumptions start at level 3.
+
+**Why level 2 should match exactly.** Optima already works per act with a fresh partner for every act: within each 0.2-year step, each act's partner is infected with that group's prevalence. That is what one-off contacts are. So level 2 reproduces Optima, not only approximately, and needs no partnership durations ([components.md](../docs/components.md)).
+
+![Optima′ reproduces Optima, as equations and as agents: absolute % difference over 2000–2020 for six outputs, with a line at 2% (analyses 20, 23, 26; figures_fidelity.md, Fig 1c).](../docs/interim/figures/fig1c_optima_rebuild.png)
+
+**Caveats** ([figures_fidelity.md](../docs/interim/figures_fidelity.md)): the 2017 and 2020 excess in new infections also appears in Optima's own code run at a smaller time step, so it comes from how Optima holds its cascade shares from 2020, not from the rebuild. The reference is our 2022 project. Single agent years have a standard error of about 1% for flows, so the worst single years (3.3% infections, 3.9% deaths for the modules) are mostly noise.
+
+## How it maps onto the parts
+
+| Part | In Optima′ | Notes |
+|---|---|---|
+| D (with RN) | Optima's demography: populations forced to data | Optima's 39 groups are both population and risk, so on Optima paths D and RN swap together |
+| RN / N | Level 2: `OptimaActs`, each person's own acts with partner populations | The **N** arm of analysis 36 replaces Optima's acts and condoms with EMOD′'s measured mixing |
+| S | Optima's 1990 starting state | Optima hybrids start in 1990 (decision 6) |
+| T | Optima's per-act probabilities, with `force` and `inhomo` | At level 2, transmission over the contacts (`OptimaNetT`) |
+| H | `OptimaH`: CD4 bands, progression, deaths, ART's effect (suppressed 0, not suppressed 0.5) | Optima holds ART's effect sizes in the disease (`txfactor`) |
+| C | Optima's cascade as a `common/cascade` table (35 rows), with rate and level pathways | [Analysis 23](../analyses/23_optima_cascade_table/SUMMARY.md); PMTCT, infant diagnosis and PrEP move into it (decision 8) |
+| X | Equations or agents | Every Optima′ hybrid runs as agents |
+
+To take other models' parts, Optima′ also needed a **population label** on other models' agents (each EMOD′ or HIVsim agent gets an Optima population from age, sex and current sex work; [analysis 22](../analyses/22_optima_host/SUMMARY.md)) and `CascadeHost` on its own agents.
+
+## Status
+
+- Signed off 13 Dec (decision 9), at levels 0–2.
+- Swapped with EMOD′: C, H, C+H both ways (analyses 24, 27–29, 33); EMOD′'s measured mixing into level 2 (analysis 36).
+- To do: HIVsim ↔ Optima′; levels 3 and 4 as sensitivity analyses; reconciling the acts between populations (they differ by up to 13–21% between the two sides for regular and casual partners), which a two-sided network at level 3 needs.

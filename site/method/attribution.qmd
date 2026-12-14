@@ -1,0 +1,56 @@
+---
+title: "Gap closure and Shapley values"
+subtitle: "How a swap's effect is turned into a part's share of the disagreement"
+format:
+  html:
+    from: markdown+gfm_auto_identifiers+lists_without_preceding_blankline # With $ for maths, unlike the rest of the site
+---
+
+## Share of the gap closed
+
+For a hybrid on base model A taking parts from model B, paired by cell:
+
+$$\text{share of the gap closed} = \frac{\text{hybrid} - \text{A own}}{\text{B own} - \text{A own}}$$
+
+0 means no change from the base; 1 means the hybrid lands on the other model; above 1 overshoots; below 0 moves away. It is always computed within one analysis, against its own two ends ([Naming](../docs/naming.md)).
+
+**What it isn't.** It is not "percentage explained": parts interact, so the shares of different parts needn't add to 1. And where the gap is small next to its noise, the share is meaningless and isn't shown: the gap in total new infections between EMOD′ and Optima′ is about 3k, while single parts move totals by tens of thousands, so a share of that gap isn't reported. Read the Δ instead.
+
+## Paths and orders
+
+A sequential path, A → B in a given order, gives each step's Δ; the steps sum to B − A exactly, by endpoint identity. But a part's effect depends on what has already been swapped. In direction 1 (EMOD′ taking Optima′'s parts), for new infections in 2020 ([figures_decomposition.md](../docs/interim/figures_decomposition.md)):
+
+| | Swapped first | Swapped second |
+|---|---|---|
+| C (Optima′'s cascade) | +15.8k | −1.5k |
+| H (Optima′'s natural history) | −23.6k | −40.9k |
+
+The interaction is −17.3k (−19.5k to −15.1k). One order isn't "right"; this is why each part is reported both ways, and summarised by a Shapley value.
+
+## Shapley values
+
+The **Shapley value** of a part is its average Δ over all orders of swapping ([swap_design.md](../docs/swap_design.md) §2.5). For parts N, with v(S) the output of the hybrid with the parts in S from B and the rest from A:
+
+$$\phi_i = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!\,(n-|S|-1)!}{n!}\,\big[v(S \cup \{i\}) - v(S)\big]$$
+
+The values sum to v(B) − v(A) and don't depend on order. With two parts (C and H), each value is the mean of the part's Δ when swapped first and when swapped second; Shapley C + Shapley H equals the C+H hybrid's paired Δ exactly (checked to 1e-11). With three (C+H and N in analysis 36), the split is reported as N / C+H / interaction.
+
+| Design | What it gives | Hybrids for n parts | n = 4 / 8 |
+|---|---|---|---|
+| Sequential (one order) | Δ per step; sums to B − A | n + 1 | 5 / 9 |
+| Shapley (all orders) | φ per part; order-free | 2ⁿ | 16 / 256 |
+| Sampled orders | An unbiased estimate of Shapley | about m(n − 1) for m orders | for n ≥ 10 |
+
+: The cost of the lattice is not compute (16 hybrids is about 10 minutes on the 160-core machine) but adapters: every part of one model has to run with every combination of the other's.
+
+**Uncertainty:** a Δ (or φ) per cell, then the mean over cells with a 95% t interval (48 cells for EMOD′ ↔ Optima′: EMOD′ parameter sets 0, 25 and 50 × 16 seeds). The spread over parameter sets is to be reported separately from the spread over seeds. "Parts not yet swapped" (the other end minus the furthest hybrid) has an unpaired (Welch) interval, because the ends are different models.
+
+## The waterfall
+
+![Direction 1, EMOD′ → Optima′, 2020, uncalibrated: one panel per quantity, from EMOD′'s own value through Shapley C and Shapley H to the parts not yet swapped and Optima′'s own value. The markers show where each bar would end if its part were swapped first or second; the hatched bar is the infectiousness-on-ART lever, run alone and not part of the chain (figures_decomposition.md, Figure 1).](../docs/interim/figures/decomp1_waterfall_emod_2020_uncalibrated.png)
+
+![Direction 2, Optima′ → EMOD′, 2020, uncalibrated.](../docs/interim/figures/decomp1_waterfall_optima_2020_uncalibrated.png)
+
+The numbers behind these figures are on the [Results](../results.qmd) page.
+
+**Caveats** ([figures_decomposition.md](../docs/interim/figures_decomposition.md)): averaging the two orders can put a bar below 0% (the interrupted panel in direction 1) although no hybrid has a negative share. The undiagnosed panel's share-of-gap numbers are large because that gap is small (5 points). Shapley values are one fair split, not the only one, which is why the order markers are on the bars.
