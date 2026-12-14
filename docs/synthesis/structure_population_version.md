@@ -126,7 +126,7 @@ The rules are reapplied after the fact in `create_wide_file_malawi_27Feb25.sas` 
 - **Most likely: branch `Deaths-cascade`** (by the paper's first author). Its Malawi files are mid-2024 core snapshots with the April 2024 source code: `mlw12Jun24` (a0b60c61), `mlw18Jul24` (bf2a4097), `MLW04Dec24`, `MLW21Jan25`, `MLW27Feb25` (65dc1147), with `create_wide_file_malawi_27Feb25.sas` (Mar 2025).
   - Guess: June/July 2024 for the first submission, Feb 2025 for revisions or the PLoS Med deaths paper. **Not confirmed.**
   - `MLW21Jan25`'s header says the Malawi age categories were missing before: the age distribution changed between versions.
-  [text removed from history]
+  - `mlw24Jun24`, in the copy on the public branch, contains unresolved merge markers (Malawi vs SA include); we used MLW21Jan25 instead. To clarify with UCL: which file produced the published Malawi runs?
   - Zimbabwe has a `*_Figshare.sas` copy, so code may be deposited on Figshare.
 - **Ask UCL for:**
   - the file and commit behind the published Malawi Figure 3A, with its parameter include;
