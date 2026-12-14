@@ -91,6 +91,14 @@ def test_emod_trivial_swap(emod_ref):
     assert swaps.differences(sim, emod_ref) == []
 
 
+def test_emod_trivial_swap_st(emod_ref):
+    """ S and T from 'emod_b' (EMOD′'s factories under another name) in fine slots: still EMOD′ exactly (catches EMOD′'s
+    D adding its circumcision-only EmodS, for another model's S, when the S is its own) """
+    cfg = emod_cfg(emod_b=True)
+    sim = swaps.build(dict(D='emod', RN='emod', S='emod_b', T='emod_b', H='emod', C='emod'), swaps.cells(cfg)[0], cfg).run()
+    assert swaps.differences(sim, emod_ref) == []
+
+
 def test_emod_run_and_outputs(tmp_path):
     """ The pool's stored outputs for the EMOD′ endpoint: yearly outputs and targets measured """
     cfg = dict(emod_cfg(), hybrids=[ALL])

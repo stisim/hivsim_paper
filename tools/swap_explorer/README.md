@@ -24,6 +24,7 @@ Needs pandas, numpy and scipy (e.g. `conda run -n hp_v4`). The script prints wha
 | Analysis 36 | `analyses/36_network_swap/outputs/cells.csv` | Into Optima′ (level 2): own, N (EMOD′'s measured mixing), C+H, C+H+N, and EMOD′'s own runs |
 | Analysis 38 | `analyses/38_hivsim_bridges/outputs/cells.csv` | HIVsim ↔ EMOD′: every subset of D, RN, V (S+T+H), C (16 hybrids), with analysis 38's bridges; uncalibrated; 48 cells; 2010, 2020 and 2024 (shown before analysis 16 where both have a hybrid) |
 | Analysis 38 (Optima′) | `analyses/38_hivsim_bridges/outputs/cells_optima.csv` | HIVsim ↔ Optima′: both ends (HHHH, OOOO) and the cascade each way (HHHO, OOOH); 16 cells; uncalibrated |
+| Analysis 37 | `analyses/37_more_combos/outputs/cells.csv` | S (seeding: the other model's 1990 state) and T (transmission) both ways: into EMOD′ every subset of {C+H, S, T}; into Optima′ (level 2) every subset of {C+H, N, S, T}; uncalibrated and compensated (into EMOD′ compensated is cell set 25 only) |
 | Analysis 16 | `analyses/16_hivsim_to_emod/outputs/means_fixed.csv` | HIVsim → EMOD′ (fixed) path: C, then V (S+T+H), then RN, then D; means and 95% CIs only (no per-cell table) |
 | Figure 3A | `common/fig3a_malawi.csv` | The published shares, 2020 and 2024 |
 | Synthesis′ | `data/model_runs.csv` (from `raw_results/synthesis/draws200_quarter`) | Its own runs: the 66 of 600 runs (200 draws × 3 seeds) that pass Synthesis's Malawi windows, with SAS 3321–3323 read as executed (analysis 43, `docs/synthesis/first_run.md`), yearly 1990–2024 per run; drawn (proportional) source shares; HIV deaths by status at death |
@@ -37,4 +38,4 @@ Whole models without swaps are in `MODEL_RUNS`, apart from `SOURCES`. To add a s
 
 ## What's built
 
-29 of the 15,625 possible picks with five models uncalibrated (8 compensated), including the own runs of Synthesis′ and TLO (Starsim port), all 16 subsets of D, RN, V and C between HIVsim and EMOD′ (analysis 38) and the cascade swap between HIVsim and Optima′. The rest show as "not built yet", with the reason and the nearest built combinations.
+47 slot combinations with five models (counting EMOD′'s measured mixing in Optima′ as its own pick), including: every subset of {C+H, S, T} into EMOD′ and of {C+H, N, S, T} into Optima′ (analysis 37); EMOD′'s partnership network in Optima′ (analysis 39); all 16 subsets of D, RN, V and C between HIVsim and EMOD′ (analysis 38) and the cascade swap between HIVsim and Optima′; and the own runs of Synthesis′ and TLO (Starsim port). The rest show as "not built yet", with the reason and the nearest built combinations.

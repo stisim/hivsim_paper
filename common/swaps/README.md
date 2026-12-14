@@ -131,3 +131,14 @@ The prenatal network is made by HIVsim's V (`make_H`), not its N (same modules, 
 `models/optima/v4/components.py` (not in `MODELS`, so a config gives it under `models:`) builds Optima′ as agent modules: D is `OptimaDR` (with R), T `OptimaT`, H `OptimaH`, S `OptimaS` and C the table cascade. `make_R`, `make_N` and `make_RN` give nothing, since Optima's R is in its populations (D) and it has no network (its T is the force of infection by population pair, D12). So the hybrid `D=optima,T=optima,H=optima,S=optima,C=optima` is `components.make_sim()` exactly (`tests/test_optima_modules.py`).
 
 The core path's NT and DR steps (§2.3a: X, C, H, S, NT, DR) swap two canonical slots at once. The runner's `slots` take canonical names only, so a config for them gives `hybrids` outright. A composite slot name in `slots` (`'NT'`, expanded to N and T; `'DR'`, to D and R) would make the sequential path and the lattice work as for one slot (EMOD′'s factories have `make_R` and `make_N` apart already).
+
+## Seeding and transmission between EMOD′ and Optima′ (analysis 37)
+
+Both models' S and T now swap, so with C and H the disease part swaps whole. Optima′'s side needs its network (level 2, `network=True`) for EMOD′'s T.
+
+| Slot | Into EMOD′ (Optima's, on EMOD′'s D and RN) | Into Optima′ (EMOD′'s, on Optima′'s D, level 2) |
+|---|---|---|
+| T | `st_on_emod.OptimaTOnEmod`: level 2's per-act transmission (`acts.OptimaNetT`) over EMOD′'s network, both ways on each discordant edge, each act at Optima's probability × condoms × infectiousness × `alleff`, `force`, inhomo by Optima population (`poplabel.emod_label`); EMOD's mother-to-child transmission stays with its D | `st_on_optima.EmodTOnActs`: EmodT over `OptimaActs`, one way (the partner to the person whose act it is), each edge one act; EMOD's STI flag drawn once per person from EMOD′'s 1990 share in their population (`measured_state.py`); Optima's D keeps its births' mother-to-child transmission |
+| S | `OptimaS(year=1990, labeller=emod_label)`: Optima's 1990 state placed on EMOD′'s people at 1990.0, each population's shares exactly; EMOD's seeding off, its traditional circumcision kept by D (`components.circumcision`) | `OptimaS(shares=...)`: EMOD′'s state at the end of 1989 by Optima population, CD4 band and place, measured on EMOD′'s own runs (analysis 33's cells, per set: `models/optima/v4/emod_state_1990.csv`) |
+
+So S here is "the epidemic's state in 1990": EMOD′'s S into Optima′ carries EMOD′'s 1980s (its seeding, network, T and H to 1990), as N's measured mixing carries EMOD′'s network.

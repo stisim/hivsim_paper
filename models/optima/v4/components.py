@@ -14,6 +14,9 @@ putting them together in the runner's canonical order, so `build(all Optima′)`
   level 2. With another model's N (the runner's `N=emod`: EMOD′'s network on Optima′'s people, the swap's step 3), T is
   `acts.OptimaNetT` over that network.
 - H: `OptimaH`; S: `OptimaS` (Optima's 1990 state); V: T, H and S (the runner's coarse slot).
+- On EMOD′'s D and RN (analysis 37, st_on_emod.py): T is `OptimaTOnEmod`, level 2's transmission over EMOD′'s
+  network; S is `OptimaS` placed in 1990 on EMOD′'s people by their Optima population (EMOD′'s D then keeps its
+  traditional circumcision without its seeding).
 - C: Optima's cascade as a table (common/cascade/tables/malawi_optima_params.csv, analysis 23), run as agents by
   `common.cascade.pathways.TableCascade` on the host of H's model (or V's), with the people per agent of D's model
   (its `SCALE`) for the table's numbers (number on ART, viral-load monitoring).
@@ -155,9 +158,22 @@ def make_RN(params, ctx):
     return {}
 
 
+def on_emod(ctx):
+    """ Whether the hybrid's D is EMOD′'s (its factory's code is in EMOD′'s folder) """
+    choice = getattr(ctx, 'choice', None) or {}
+    return 'D' in choice and Path(ctx.models[choice['D']].make_D.__code__.co_filename).resolve().parent == EMOD
+
+
 def make_T(params, ctx):
     """ Optima's force of infection by population pair (level 1), or transmission over N's acts (level 2; over another
-    model's network, the sim's one network, if N is that model's) """
+    model's network, the sim's one network, if N is that model's); on EMOD′'s D (and RN), transmission as level 2's
+    over EMOD′'s network (st_on_emod.py) """
+    if on_emod(ctx):
+        from st_on_emod import OptimaTOnEmod
+        d = ctx.choice['D']
+        if Path(ctx.models[ctx.choice.get('RN', d)].make_RN.__code__.co_filename).resolve().parent != EMOD:
+            raise NotImplementedError("Optima′'s T on EMOD′'s D needs EMOD′'s RN (its network)")
+        return dict(diseases=[OptimaTOnEmod(ctx.pars[d], host=host_of(ctx), beta=knob(ctx, 'beta'))])
     if network(ctx):
         import acts as on
         net = dict(network=None) if foreign_n(ctx) else {}
@@ -173,8 +189,11 @@ def make_H(params, ctx):
 
 
 def make_S(params, ctx):
-    """ Optima's state in 1990 """
+    """ Optima's state in 1990; on EMOD′'s D, placed in 1990 on EMOD′'s people by their Optima population (st_on_emod.py) """
     import modules as om
+    if on_emod(ctx):
+        from poplabel import emod_label
+        return dict(interventions=[om.OptimaS(host=host_of(ctx), year=START, labeller=emod_label)])
     return dict(interventions=[om.OptimaS(host=host_of(ctx))])
 
 
