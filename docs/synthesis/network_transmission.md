@@ -27,7 +27,7 @@
 Each item: what it is, line refs, the part it maps to, difficulty (S/M/L).
 
 **A. Number of new condomless partners (`newp`).** Network. M.
-[text removed from history]
+- Men (3591–3787): 15 sampled 4-state transition matrices (`sex_beh_trans_matrix_m`) on last period's category (0, 1–3, 4–9, ≥10), with fixed spreads within categories, up to 35. The ≥10 branch uses `e` without a fresh draw, so it reuses the value drawn earlier in the step (3784–3785); to clarify with UCL whether a new draw is intended.
 - Women (3878–3965): 15 sampled matrices, 0 vs ≥1; values up to 3, or up to 9 under age 25.
 - Multiplier `rred`, the product of:
   - newp_factor;
@@ -136,13 +136,13 @@ Each item: what it is, line refs, the part it maps to, difficulty (S/M/L).
 ## Risks
 
 1. **Figure 3A's on-ART vs interrupted split isn't computed by this code**: only diagnosed and naive, drawn after the fact from VL-group shares. Ask UCL how the published split was made.
-[text removed from history]
+2. **The virtual long-term partner, kept in balance by rules** (thresholds, forced resets, dissolutions), can't be reproduced as edges. Exact equivalence needs a virtual-partner state; swapping needs a new interface.
 3. **No condoms or acts.** A per-partnership vs per-act choice is needed before Synthesis ↔ other disease or network swaps mean anything.
 4. **Feedback balancing** (`rred_balance`, cumulative `rred_a` rescaling) depends on population size and on the previous step's summaries. Matches will be in distribution only, and the rescaling can drift.
 5. **No clients** (decision 5).
 6. **Parameters are sampled per run**: 15 × 15 transition matrices, 6 × 6 mixing matrices, `rred_a_p`, `fold_*`. A reference Synthesis′ needs UCL's Malawi parameter sets.
-[text removed from history]
-   [text removed from history]
+7. **Details to copy for equivalence:**
+   - the reuse of the earlier `e` draw at 3784 (to clarify with UCL);
    - the fixed 0.05 per period for long-term partners who aren't suppressed;
    - one age band per step.
 
@@ -162,7 +162,7 @@ Each item: what it is, line refs, the part it maps to, difficulty (S/M/L).
 - `SynthT`: per-partner-per-quarter probability by VL band with the jitter after `fold_tr_newp`; acquisition multipliers; new partners first (min(Poisson, newp), tried in turn), then the long-term partner; records of route, source VL band, source status and source uid.
 - Two modes. `proportional` is Synthesis. `traced` draws new partners as agents of the opposite sex in the chosen band, in proportion to last step's newp; by default the number of infected partners keeps Synthesis's capped Poisson, and `cap='binomial'` draws all partners from the whole pool.
 
-[text removed from history]
+**The infection-source split in MLW21Jan25** (7755–8100; shares 21620–21680; weights 14885–14990). For a new partner: diagnosed with the share diagnosed in the source's VL band × resistance cell, weighted by np = ep + newp, both sexes and all ages; then never treated with the share never treated among the diagnosed; then on ART with the share on ART among those who started (`t_p_onart`), else off ART. For the long-term partner: diagnosed and on ART from `epdiag_tm1`/`epart_tm1`; diagnosed and off ART → never treated with the band's share; started → on or off ART with `t_p_onart`, even when `epart_tm1` says on ART (to clarify with UCL whether this is by design). Implemented as written, with the resistance cells pooled. The finer split (< 6 months, 1st interruption, …) isn't implemented; its ep branch uses `t_p_onart_lt6m_nvs` for > 6 months too (8070; to clarify with UCL whether the < 6 months share is intended there).
 
 **Checks (tests; each made to fail by a deliberate break)**
 - One-step newp transitions equal each person's matrix row, s2..s4 × rred. Category shares by sex and band after 80 steps equal the mean stationary distribution (with `feedback=False`, which holds rred fixed). Age bands of new partners follow the mixing matrix.
@@ -173,14 +173,14 @@ Each item: what it is, line refs, the part it maps to, difficulty (S/M/L).
   - jitter before `fold_tr_newp`;
   - long-term partner also tried after a new-partner infection;
   - rred on s1;
-  - a wrong spread;
+  - an altered spread;
   - transposed mixing;
-  [text removed from history]
+  - traced partners drawn uniformly, from the same sex, or binomially;
   - status naive/on ART swapped.
 
 **Departures from Synthesis**
 - The resistance cells of the source-status shares are pooled. This is the same in distribution when transmitted resistance follows the cell's share.
-[text removed from history]
+- The ≥10 men's spread uses a fresh uniform; Synthesis reuses the step's earlier `e` (3624; see Risks 7).
 - newp is 0 from 65; Synthesis leaves the last value, which enters some totals.
 - MSM and PWID are off, as are the SW programme, condom intervention and COVID branches, and superinfection.
 - In traced mode the long-term partner stays virtual, so its source status is drawn as in Synthesis.

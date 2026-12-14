@@ -39,13 +39,15 @@ Off: toxicity (no adherence decrement, interruption or death term from it), CVD,
 islatravir, PrEP at infection and PrEP resistance, PMTCT single-dose NVP resistance and its loss, sex-worker and POC-VL
 adherence effects, pop-wide TLD, MSM and PWID.
 
-[text removed from history]
-[text removed from history]
-  [text removed from history]
-- `r_3tc` is 1 with `zero_3tc_activity_m184` and K65R (or Q151M), not with M184V (L12031).
-[text removed from history]
-  [text removed from history]
-  [text removed from history]
+Points to clarify with the Synthesis team (our reading of the SAS; followed as read unless noted):
+- On ART, the interruption block floors CD4 at the pre-stop value (L9147); later, `cd4 = cd4_tm1 + cc_tm1` (L11001) sets
+  CD4 from the unfloored change, so the floor only sets `resumec`, which we don't find reset. To clarify: is the floor
+  meant to carry through to `cd4`?
+- `r_3tc` is 1 with `zero_3tc_activity_m184` and K65R (or Q151M), not with M184V (L12031). To clarify: is M184V intended?
+- `altered_adh_sec_line` (added to `adhav` on second and third line, L9424) is not assigned a value in MLW21Jan25 as we
+  read it, so `adhav` would be missing and adherence on second line 0 (missing < 0 → 0, L10017) except for the women's
+  override. Here it is a parameter, default 0 (no change), and `sas_missing_adh_sec_line=True` follows the SAS as read.
+  To clarify: is it set elsewhere?
 """
 from pathlib import Path
 import numpy as np
@@ -91,7 +93,7 @@ DEFAULTS = dict(
     red_adh_tb_adc=0.10,            # 0.1·exp(0.5N) L550
     red_adh_multi_pill_pop=0.10,    # {0.05 0.10 0.15}·exp(0.5N) L594
     add_eff_adh_nnrti=0.10,         # 0.10·exp(0.3N) L554
-    [text removed from history]
+    altered_adh_sec_line=0.0,       # not assigned in MLW21Jan25 as we read it (see docstring)
     sas_missing_adh_sec_line=False,
     # Resistance
     rate_res_ten=0.2,               # {0.1 0.2 0.3} L590
@@ -583,7 +585,7 @@ class SynthHIV(ss.Disease):
             c = fall(vl[sel], *steps)
             z = np.maximum(floor[sel], cd4_tm1[sel] + c)
             resumec[sel] |= (z == floor[sel])
-            [text removed from history]
+            cc[sel] = c # The floor isn't carried to cd4 at step 7, as SAS's cd4 = cd4_tm1 + cc_tm1
         big = (toffart > 0) & (diff > 300)
         cc[big] = fall(vl[big], -200, -160, -120)
         self.resumec[uids] = resumec

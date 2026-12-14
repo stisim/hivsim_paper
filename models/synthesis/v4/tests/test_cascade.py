@@ -111,8 +111,8 @@ def expected(years, female, cas, sens=None):
 
 
 def test_diagnosis_and_art_follow_parameters():
-    """ Cumulative diagnosis and ART start by year, by sex, within Monte Carlo error of a direct calculation (catches a
-    [text removed from history]
+    """ Cumulative diagnosis and ART start by year, by sex, within Monte Carlo error of a direct calculation (catches an
+    altered testing rate, year, interval, targeting, sensitivity, hard-to-reach share, guideline window or initiation
     probability); no ART before guidelines allow it, and the regimens by year """
     n = 40_000
     sim = ss.Sim(n_agents=n, start=1984, stop=2026, dt=0.25, diseases=MockHIV(), interventions=SynthCascade(**PARS), rand_seed=3, verbose=0)
@@ -144,7 +144,7 @@ def test_diagnosis_and_art_follow_parameters():
         for name, obs, exp in (('ever tested', ~np.isnan(last), first.sum()), ('tested in the last year', last >= steps[-4], tests[-4:].sum())):
             z = (obs.mean() - exp)/np.sqrt(exp*(1 - exp)/neg.sum())
             assert abs(z) < 4.5, f'{name}, female={fem}: obs {obs.mean():.4f} exp {exp:.4f}'
-    [text removed from history]
+    # Tests a year, everyone (catches an altered repeat-test interval or the fall after 2022)
     obs_tests = np.asarray(cas.results.n_tests)
     for y in range(2011, 2026):
         m = (years >= y) & (years < y + 1)
@@ -231,7 +231,7 @@ class MockPop(ss.Demographics):
 
 def test_every_pathway_fires():
     """ With events, partners, sex work and pregnancy, every pathway happens and the cascade's places stay consistent
-    [text removed from history]
+    (catches a pathway that never fires because its condition can't be met, or people in two places) """
     pars = dict(circ_inc_rate=0.01, prob_vl_meas_done=1.0, rate_int_choice=0.02, prob_supply_interrupted=0.01, prep_cov={2018.25: 0, 2020: 0.3})
     sim = ss.Sim(n_agents=20_000, start=1984, stop=2026, dt=0.25, diseases=EventfulHIV(), networks=MockPartners(), demographics=MockPop(),
                  interventions=SynthCascade(**pars), rand_seed=5, verbose=0)

@@ -42,7 +42,7 @@ drawn from the band's people with HIV, the rest from those without (`cap='poisso
 partner from the whole band instead (each infected with the band's prevalence independently).
 
 Deliberate departures (see the report of 13 Dec): MSM and PWID are off; the SW programme, condom-intervention and
-[text removed from history]
+COVID branches are off; the ≥10 men's spread uses a fresh uniform where Synthesis reuses the step's earlier `e` (3624; to clarify with UCL); people 65
 and over have newp 0 (Synthesis leaves their last value, which only enters some totals).
 """
 import numpy as np
@@ -435,7 +435,7 @@ class SynthPartners(ss.Network):
         grp = pick(np.cumsum(s, 1), rng.random(n))
         e = rng.random(n)
         nm = np.select([grp == 1, grp == 2], [np.select([e < 0.5, e < 0.8], [1, 2], 3), 4 + np.searchsorted([0.35, 0.56, 0.73, 0.86, 0.95], e, side='right')], 0)
-        [text removed from history]
+        e10 = rng.random(n) # Synthesis reuses the step's earlier e here (3624)
         nm = np.where(grp == 3, np.array([10, 15, 20, 25, 30, 35])[np.searchsorted([0.60, 0.80, 0.90, 0.95, 0.99], e10, side='right')], nm)
         # newp, women (3742–3826)
         catw = (newp_tm1 >= 1).astype(int)

@@ -22,17 +22,21 @@ this file), ``run`` (SAS 132; a label), costs (SAS 1013-1087), the sexual-behavi
 and age-mixing matrices selected by ``sex_beh_trans_matrix_*`` /
 ``sex_age_mixing_matrix_*`` (SAS 3519 on; network part), person-level draws.
 
-[text removed from history]
-[text removed from history]
-   [text removed from history]
-   [text removed from history]
-   [text removed from history]
+Ambiguities: points to clarify with the Synthesis team, followed as we read them
+(see ``NOTES`` for the list)
+1. ``prob_stop_breastfeeding_yr2`` is not assigned a value in the files we have:
+   SAS 199 samples into ``..._yr1`` again, so ``yr1`` takes the second draw
+   (0.07/0.13/0.20) and ``yr2`` is missing. SAS 4567 compares ``xx < .``, which is
+   then false, so nobody stops breastfeeding in year 2 by that route. Followed:
+   ``yr2 = nan``. To clarify: is ``yr2`` set elsewhere?
 2. The include overrides values after other parameters have been derived from the
    core draws: ``self_test_targeting = test_targeting`` (SAS 406) keeps the core
    draw of ``test_targeting``, not the Malawi redraw; the cap
    ``if circ_inc_rate=0.1 then rel_incr_circ_post_2013 = min(.., 1)`` (SAS 702)
    uses the core draw of ``circ_inc_rate``, which Malawi then fixes at 0.001.
+   To clarify: is this order intended?
 3. ``* fold_change_in_risk_base_rate = 0.85;`` (MW 39) is a comment: the value stays 1.
+   To clarify: is 0.85 meant to apply for Malawi?
 4. Draws on branches not taken leave SAS missing values, here ``nan`` (the
    sex-worker programme parameters when ``sw_program = 0``).
 5. In-loop redraws (outside the parameter section, so not in ``sample()``): at
@@ -43,8 +47,10 @@ and age-mixing matrices selected by ``sex_beh_trans_matrix_*`` /
    person, ``ych_risk_beh_newp`` is reassigned from the previous ``randvar`` and
    ``ych2_risk_beh_newp`` is redrawn from a 7-point distribution around 1. The
    run-level values below then only act in the first quarter (1984, before
-   [text removed from history]
-   [text removed from history]
+   ``rred_rc`` uses them from 1995). This is our reading of SAS's comment rules and
+   we can't check it without SAS; the Figshare (Zimbabwe) deposit, stripped of
+   comments, lacks these lines. See ``IN_LOOP``. To clarify: are these lines run,
+   and is the run-level trend intended?
 """
 
 import numpy as np
@@ -154,7 +160,7 @@ class Beta(_Cont):
 class D:
     """One draw: SAS name, distribution, SAS line, optional condition (a Python expression
     over the parameters drawn so far) and the value set when the condition is false
-    [text removed from history]
+    (None: leave as is, nan if unset)."""
 
     def __init__(self, name, dist, line, key=None, when=None, otherwise=None, src=None):
         self.name, self.dist, self.line = name, dist, line
@@ -657,7 +663,7 @@ NOTES = __doc__[__doc__.index('Ambiguities'):]
 def _derive_section1(p, draws):
     """Dependencies inside SAS 125-949, before the include."""
     p['p_hard_reach_m'] = p['p_hard_reach_w'] + p['hard_reach_higher_in_men']             # SAS 176
-    [text removed from history]
+    p['prob_stop_breastfeeding_yr2'] = nan                                                # SAS 198-199: not assigned (note 1)
     p['rate_loss_nnres_pmtct_min'] = p['rate_loss_nnres_pmtct_maj']                       # SAS 281
     p['fold_change_yw'] = draws['tmp@287'] * p['fold_change_w']                           # SAS 287
     p['self_test_targeting'] = p['test_targeting']                                        # SAS 406 (core draw, note 2)
@@ -738,7 +744,7 @@ def _derive_after_include(p):
         p['sens_primary'], p['sens_vct'], p['spec_vct'] = p['sens_primary_testtype3'], 0.98, 0.992
     elif p['hivtest_type'] == 4:
         p['sens_primary'], p['sens_vct'], p['spec_vct'] = 0.75, 0.98, 1
-    [text removed from history]
+    # SAS 1092-1097: constants on the same line follow the beta draws, so the constants are used
     p['util_hiv'] = 0.98
     p['util_tox'] = 0.75 if p['greater_disability_tox'] == 1 else 0.95
     p['util_non_tb_who3'], p['util_tb'], p['util_adc'] = 0.78, 0.60, 0.46

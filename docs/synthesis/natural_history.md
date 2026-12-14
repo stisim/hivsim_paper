@@ -143,7 +143,7 @@ Each: what it does, line refs, the part it maps to, couplings, difficulty (S/M/L
 
 **k. Hypertension and CVD in people with HIV** (L13213–13300; parameters ~L1100–1156). Population/other. Switch off: L to port, negligible for Figure 3A.
 - IHD and stroke risk ÷ `risk_cvd_hiv` (1.2)^k by VL ≥ 1000 and CD4 < 500.
-[text removed from history]
+- `vg1000` is assigned only in the output section (L15401), so this reads last period's value (to clarify with UCL: is the lag intended?).
 
 **l. MTCT** (L11108–11150). Disease (decision 4). S as counters.
 - **At birth:** `u` is multiplied by 1000 if VL ≤ 3, by 2 at 3–4, by 1 at 4–5, and halved above 5; ×10 more if ART started within 3 months at adherence ≥ 0.8. Transmission if `u < rate_birth_with_infected_child` (0.3–0.6). So about 0.0003–0.0006 at VL ≤ 3, 0.15–0.3 at 3–4, 0.3–0.6 at 4–5, up to 1 above 5.
@@ -284,6 +284,6 @@ A reduced H is M; a faithful H is L.
    - `vg1000` is lagged in CVD;
    - transmission uses the previous period's summaries.
 
-   [text removed from history]
+   Easy to get subtly different at dt = 0.25. Another dt would need the ts1m rescalings.
 6. **Resistance scope:** 26 mutations with per-drug rules, the largest single piece of work, with no counterpart in the other models. Its effect on Figure 3A is unknown until tested with it off.
 7. **MTCT form:** Synthesis has no infected children. Decision 4's mother–child link would add something new: harmless for adult incidence, but to be labelled newly introduced.

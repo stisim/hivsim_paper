@@ -32,9 +32,9 @@ def category(newp, male):
 
 def test_newp_matrices_and_age_bands():
     """ With rred held fixed (feedback off) and no HIV: (a) each step's newp category given last step's is drawn with
-    [text removed from history]
-    category boundary); (b) after 80 steps the shares in each category by sex and age band equal the mean of each
-    [text removed from history]
+    the person's row of the sampled matrix, s2..s4 × rred (catches a transposed row/column, rred applied to s1, a
+    shifted category boundary); (b) after 80 steps the shares in each category by sex and age band equal the mean of each
+    person's stationary distribution (catches spreads that put newp in another category, so the chain drifts);
     (c) new partners' age bands follow the mixing matrix by own band (catches a transposed matrix) """
     obs, exp = {}, {}
     mix_obs = {0: np.zeros((5, 5)), 1: np.zeros((5, 5))}
@@ -136,8 +136,8 @@ def test_traced_matches_proportional():
     distribution in the two modes, and their cascade status nearly so (Synthesis weights the cascade shares by all
     partners, np = ep + newp, and traced sources are weighted by newp, which in one population differ by a point or two
     even though the mock's cascade is independent of activity); and each traced source is an agent with HIV of the
-    [text removed from history]
-    [text removed from history]
+    opposite sex in the person's chosen band (catches partners drawn uniformly instead of by newp, from the other sex
+    or band, the Poisson cap lost, or the source's status misread) """
     import pandas as pd
     logs = {}
     for mode, seeds in (('proportional', (11, 12, 13)), ('traced', (11, 12, 13))):

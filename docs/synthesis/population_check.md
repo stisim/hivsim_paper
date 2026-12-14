@@ -13,11 +13,11 @@
 
 1. **The other-cause table has no calendar trend in MLW21Jan25.** It is SA 1997 throughout (12777-12809, 13201-13233). Core's linear 1989 → GBD 2019 version (core 13721-13800) isn't in the Malawi file. So there's no 1989 interpolation or backward extrapolation to do for the target. Core's version is there as `ac_table='core'`, and it barely changes the 15+ trajectory (relative to 2022.5: 0.354, 0.495, 0.679 in 1990, 2000, 2010, against 0.366, 0.510, 0.692).
 2. **The HIV-positive table has no × 0.93** (non-HIV TB applies only to HIV-negatives). SynthPop applies the TB factor only to people who are not `hiv.infected`.
-[text removed from history]
-[text removed from history]
+3. **`prob_stop_breastfeeding_yr2` is not assigned a value in the files we have.** Line 199 samples into `_yr1` a second time, so `_yr1` ∈ {0.07, 0.13, 0.20} and `_yr2` is missing. As we read it, nobody stops in year 2, and everyone still breastfeeding stops at 2 years. Followed here. To clarify with UCL: is `_yr2` set elsewhere, or is line 199 meant to sample `_yr2`?
+4. **With 2 or more new partners, our reading gives pregnancy one draw fewer than the number of partners:** the extra-partner loop starts at partner 2 and the single-partner clause needs `newp = 1` (4484-4496). Followed here. To clarify with UCL: is this by design?
 5. **The fertility × 1.75 doesn't apply to Malawi.** It is tied to `inc_cat = 1`; Malawi sets `inc_cat = 5` (956-958).
 6. **About 1.5% of the cohort is dropped at the start** (ages below −74, 1473-1476). The cohort is 98.5k, not 100k.
-[text removed from history]
+7. **For SBP ≥ 180 the slow-down doesn't apply in our reading:** that branch reads `abp`, which we don't find assigned (3206). Followed here. To clarify with UCL: is `abp` set elsewhere, or is another variable intended?
 8. **A woman can conceive again 5 steps after conceiving**, i.e. 2 steps after the birth. The start date is cleared after the conception check (4557), and the step right after a birth is blocked (4482).
 
 ## Checks (no HIV, stub partners)
@@ -54,7 +54,7 @@
 
 - The formula is reproduced: the last two rows agree.
 - With a long-term partner, conception is fast (about 0.6 per woman-year at risk under 35). Women with a long-term partner from 15 reach 10 children by their late 30s; that cap and "wants no more" halve the rate at 35-44.
-[text removed from history]
+- What the population produces therefore depends on `ep` prevalence by age from the real network. The stub's flat 60% gives about 0.18-0.20 births per woman 15-49 a year, close to WPP's level but with a different age shape (too high at 15-19). Recheck with SynthPartners.
 
 ## Open
 

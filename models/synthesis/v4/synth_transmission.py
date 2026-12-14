@@ -29,7 +29,7 @@ attribution 7755–8100), over `network.SynthPartners`.
     band and cascade status those at the step's start.
   - The long-term partner is virtual in both: its status is the network's `epdiag`/`epart` of last step, and, when
     diagnosed and not on ART, never treated with the VL band's share; started ART → on ART with the band's share,
-    [text removed from history]
+    including when it is known to be on ART (8023–8090, followed as read; to clarify with UCL).
 - **Seeding** (7175–7180): in the step at `startyr` (1989.25, also for Malawi), after transmission, people 15–64 with
   `newp` ≥ `newp_seed` (7) not yet infected are infected with probability 0.8, in primary infection, with no
   transmitted resistance; recorded with route 2 and category −1 (no source). (MSM seeding is off, as MSM are.)

@@ -40,7 +40,7 @@ sex and 5-year age band, probability 1 − exp(−dt·rate) per step.
 `prob_pregnancy` = `prob_pregnancy_base` × an age factor (by age at the start of the step) with a long-term partner
 (`ep` = 1), × `fold_tr_newp` per new partner (`newp`), read from the network `synth_partners`. One draw covers the
 long-term partner and a single new partner together; with `newp` ≥ 2 there are `newp` − 1 further draws (the loop
-[text removed from history]
+starts at partner 2, 4490-4496), followed as read (to clarify with UCL whether a draw per partner is intended). ÷ 5 once she wants no more children (`rate_want_no_more_children` a step
 from 25 to 54), 0 at 10 or more children, and 0 for the 5% with `low_preg_risk`. None in the first 3 steps (`t ge 4`).
 Pregnancy lasts 3 steps (`pregnant`), the birth is in the 4th, and the next conception is possible from the 6th (the
 start date is cleared only after the conception check, and a birth blocks the step after it). No child agents: births
@@ -54,8 +54,8 @@ The states stay on SynthPop.
 
 **Breastfeeding** (4561-4573) starts at birth; it stops with probability `prob_stop_breastfeeding_yr1` a step in the
 first year and `_yr2` in the second, and at 2 years. In MLW21Jan25 the `_yr2` line samples `_yr1` again (199), so
-[text removed from history]
-default (`pars.sample()` or `sample_pop_pars()` give that); set `prob_stop_breastfeeding_yr2` to a number to change it.
+`_yr1` is drawn from {0.07, 0.13, 0.20} and `_yr2` is not assigned a value in the files we have: nobody stops in year
+2 before 2 years (to clarify with UCL: is `_yr2` set elsewhere?). Followed by default (`pars.sample()` or `sample_pop_pars()` give that); set `prob_stop_breastfeeding_yr2` to a number to change it.
 """
 import numpy as np
 import starsim as ss
@@ -76,8 +76,8 @@ POP_PARS = dict(
     fold_preg5564          = 0.0,         # 186
     rate_want_no_more_children = 0.005,   # 188, per step
     prob_pregnancy_base    = lambda rng: round(0.06 + rng.random()*0.05, 3), # 191, rounded at 959; × 1 for inc_cat 5 (956-958)
-    [text removed from history]
-    [text removed from history]
+    prob_stop_breastfeeding_yr1 = ([0.07, 0.13, 0.20], None), # 196 then 199: the yr2 line samples into yr1
+    prob_stop_breastfeeding_yr2 = np.nan, # 198-199: not assigned (missing)
     fold_tr_newp           = ([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1/0.8, 1/0.6, 1/0.4], None), # 289; the network's too
     fold_change_ac_death_rate_m = 1.0,    # 324
     fold_change_ac_death_rate_w = 1.0,    # 324
@@ -305,7 +305,7 @@ class SynthPop(ss.Demographics):
         dt = self.t.dt_year
 
         # Blood pressure (3199-3209): 115 up to 15.25, then +1 with probability prob_sbp_increase (÷1.5 per 20 mmHg
-        [text removed from history]
+        # above 140; the 180+ line reads `abp`, which we don't find assigned, so 180+ rises at the full rate, as read; to clarify with UCL)
         sbp = self.sbp.raw[uids]
         sbp = np.where(age <= 15.25 + 1e-9, 115.0, sbp)
         a = rng.random(len(uids))
