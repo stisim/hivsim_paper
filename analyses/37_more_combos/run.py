@@ -299,6 +299,12 @@ def cells_of(direction, calibration, prior=False):
         have = c.groupby('arm').cell.nunique().to_dict() if len(c) else {}
         p = prior_cells(direction, calibration, have)
         c = pd.concat([c[~c.arm.isin(p.arm.unique())] if len(c) else c, p.drop(columns=[k for k in ('took_off',) if k in p])], ignore_index=True)
+    if calibration == 'compensated' and len(c): # A fit whose design runs all died out has no score (NaN targets): its pair is dropped from the direction, so the lattice stays paired
+        f = pd.DataFrame(json.loads(fits_file(direction).read_text()))
+        bad = sorted({p for _, r in f[f.score.isna()].iterrows() for p in r.pairs})
+        if bad:
+            print(f'{direction} compensated: pairs {bad} dropped (a fit failed: {sorted(set(f[f.score.isna()].name))})')
+            c = c[~c.cell.str.match('|'.join(f'p{p}_' for p in bad))]
     took = c[c.year == 2020].set_index(['arm', 'cell']).prev.ge(t.TAKEOFF).rename('took_off')
     return c.join(took, on=['arm', 'cell'])
 
