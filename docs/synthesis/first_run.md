@@ -2,6 +2,19 @@
 
 *13 Dec 2026, branch `synth-explore`. All five parts together (`components.make_sim`, proportional mode, 100,000 cohort), run by `models/synthesis/v4/run_malawi.py`. Outputs are in `raw_results/synthesis/{single,draws20,draws200}/`, which is gitignored. The interface decisions are in `core_interfaces.md`, "Integration". National numbers are scaled as Synthesis scales them: × 11.85M / modelled 15+ in 2022.5 (about 465–535).*
 
+## Update, 13 Dec (analysis 43, `analyses/43_synth_diagnostics/`)
+
+- **The 42k was partly seed selection.** The 18 draws were accepted on seed 1, a high seed for them. Over 20 seeds the same draws give a median of 31k in 2024 (30k among runs passing the windows).
+- **The executed reading of SAS 3321–3323 fits better.** Read that way (`ych_reading='quarter'`: per-person, per-quarter redraws), the 200-draw × 3-seed rejection accepts 66 of 600 runs (11.0%). Their 2024 median is 26.1k (p10–p90 6.8–52.7k), against 35.0k for the run-level trend (61 of 600) and 22,689 published.
+- **The Figure 3A gap stays** under either reading (81 / 0 / 11 / 5 against 68 / 4 / 17 / 11).
+  - Traced attribution changes the shares by under 2 points.
+  - The roughly 58% primary share comes from two SAS features Synthesis′ copies: partners weighted by their newp of the quarter they were infected, and the long-term partner's same-quarter primary rule.
+- **HIV deaths are 3.6k, about 0.64× the published level in every status.** The SAS terms H omits (co-trimoxazole, prophylaxis, IRIS) would lower deaths further.
+- **Seeding** is the SAS's and gives a median of 31 seeded people, not 80. A 4× cohort halves the spread between seeds and lowers 2024 infections by 29%.
+- The explorer now shows the 66 `quarter` runs. Synthesis′'s default stays `run`, pending UCL.
+
+The sections below are the first run as of 13 Dec, unchanged.
+
 ## Rejection windows (MLW21Jan25 23215–23221)
 
 Prevalence 15–49 must be 0.08–0.19 in 1998.5 and 1999.5, 0.07–0.20 in 2004.5 and 0.07–0.13 in 2016.5. VL < 1000 among all people with HIV aged 15–64 (`p_vl1000`) must be ≥ 0.75 in 2020.
