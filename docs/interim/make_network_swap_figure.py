@@ -8,8 +8,9 @@ Reads analyses/36_network_swap/outputs/{cells,closure}.csv; writes
 docs/interim/figures/decomp5_network_swap_YEAR.{png,svg}.
 
 Each panel: one quantity (new infections, the four Figure 3A shares), each arm's mean over cells
-with its 95% t interval, from Optima′'s own (level 2) to EMOD′'s own. Dashed lines: the two ends.
-Under each swapped arm, the share of the gap it closes (paired by cell; 1 = all of it).
+with its 95% t interval, from Optima′'s own (level 2) to EMOD′'s own; one row per calibration
+(uncalibrated; compensated if analysis 36's refit has run). Dashed lines: the two ends. Under each
+swapped arm, the share of the gap it closes (paired by cell; 1 = all of it).
 """
 import sys
 
@@ -48,45 +49,54 @@ def ci(x):
     return m, m - h, m + h
 
 
+def panel(ax, cells, clo, q, title, sc, first_row):
+    x = np.arange(len(ARMS))
+    lev = {a: ci(cells[cells.arm == a][q]*sc) for a in ARMS}
+    for end in ('own', 'emod'):
+        ax.axhline(lev[end][0], color=COL[end], lw=1, ls=(0, (4, 3)), zorder=1)
+    for i, a in enumerate(ARMS):
+        m, lo, hi = lev[a]
+        ax.plot([i, i], [lo, hi], color=COL[a], lw=2.5, solid_capstyle='round', zorder=2)
+        ax.plot(i, m, 'o', ms=9, color=COL[a], mec='white', mew=2, zorder=3)
+    top = max(v for a in ARMS for v in lev[a][1:])
+    ax.set_ylim(0, top*1.08 if q == 'new_infections' else min(100, top*1.1))
+    labels = []
+    for a in ARMS:
+        r = clo[(clo.arm == a) & (clo.quantity == q)]
+        lab = LABEL[a]
+        if len(r):
+            r = r.iloc[0]
+            clear = q != 'new_infections' or abs(r.gap) > 2*abs(r.gap_hi - r.gap) # New infections: only if the gap is at least twice its 95% half-width
+            lab += f'\n{r.share:.2f}' if clear else '\n–'
+        labels.append(lab)
+    if first_row:
+        ax.set_title(title, loc='left', pad=10)
+    ax.set_xticks(x, labels, fontsize=10.5, linespacing=1.15)
+    ax.set_xlim(-0.5, len(ARMS) - 0.5)
+    ax.grid(axis='y', color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    for s in ('top', 'right'):
+        ax.spines[s].set_visible(False)
+    ax.tick_params(length=0)
+
+
 def main():
     cells = pd.read_csv(f'{A36}/cells.csv')
     clo = pd.read_csv(f'{A36}/closure.csv')
     cells, clo = cells[cells.year == YEAR], clo[clo.year == YEAR]
+    cals = [c for c in ('uncalibrated', 'compensated') if c in set(cells.calibration)]
     n = cells.cell.nunique()
-    fig, axes = plt.subplots(1, len(QUANTS), figsize=(17, 5.4))
-    for ax, (q, title, sc) in zip(axes, QUANTS):
-        x = np.arange(len(ARMS))
-        lev = {a: ci(cells[cells.arm == a][q]*sc) for a in ARMS}
-        for end in ('own', 'emod'):
-            ax.axhline(lev[end][0], color=COL[end], lw=1, ls=(0, (4, 3)), zorder=1)
-        for i, a in enumerate(ARMS):
-            m, lo, hi = lev[a]
-            ax.plot([i, i], [lo, hi], color=COL[a], lw=2.5, solid_capstyle='round', zorder=2)
-            ax.plot(i, m, 'o', ms=9, color=COL[a], mec='white', mew=2, zorder=3)
-        vals = [v for a in ARMS for v in lev[a][1:]]
-        span = max(vals) - min(vals)
-        ax.set_ylim(min(vals) - 0.32*span, max(vals) + 0.12*span)
-        for i, a in enumerate(ARMS):
-            r = clo[(clo.arm == a) & (clo.quantity == q)]
-            if not len(r):
-                continue
-            r = r.iloc[0]
-            if q != 'new_infections' or abs(r.gap) > 2*abs(r.gap_hi - r.gap): # The gap at least twice its 95% half-width
-                ax.text(i, min(vals) - 0.2*span, f'{r.share:.2f}', ha='center', va='center', fontsize=11, color=INK2)
-        ax.set_title(title, loc='left', pad=10)
-        ax.set_xticks(x, [LABEL[a] for a in ARMS], fontsize=11)
-        ax.set_xlim(-0.5, len(ARMS) - 0.5)
-        ax.grid(axis='y', color=GRID, lw=0.8)
-        ax.set_axisbelow(True)
-        for s in ('top', 'right'):
-            ax.spines[s].set_visible(False)
-        ax.tick_params(length=0)
-    fig.suptitle(f'Into Optima′ (level 2), {YEAR}: each arm from Optima′ own to EMOD′ own; N = EMOD′\'s mixing as one-off contacts, C+H = EMOD′\'s interventions and natural history',
-                 x=0.01, ha='left', fontsize=14, y=0.995)
-    fig.text(0.01, 0.01, f'Mean over {n} cells (EMOD′ sets 0, 25, 50 × seeds; paired), 95% t intervals; uncalibrated. Grey numbers: share of the gap '
-             'closed, paired by cell (1 = all of it; for new infections only where the gap is clear of noise). Dashed: the two models\' own. Analysis 36.',
-             fontsize=10.5, color=INK2, ha='left')
-    fig.tight_layout(rect=(0, 0.04, 1, 0.95))
+    fig, axes = plt.subplots(len(cals), len(QUANTS), figsize=(17, 1.3 + 4.3*len(cals)), squeeze=False)
+    for row, cal in enumerate(cals):
+        for ax, (q, title, sc) in zip(axes[row], QUANTS):
+            panel(ax, cells[cells.calibration == cal], clo[clo.calibration == cal], q, title, sc, row == 0)
+        axes[row, 0].set_ylabel('Uncalibrated' if cal == 'uncalibrated' else 'Compensated (refitted)', fontsize=13)
+    fig.suptitle(f'Into Optima′ (level 2), {YEAR}: N = EMOD′\'s mixing as one-off contacts; C+H = EMOD′\'s interventions and natural history',
+                 x=0.01, ha='left', fontsize=15, y=0.995)
+    fig.text(0.01, 0.01, f'Mean over {n} cells (EMOD′ sets 0, 25, 50 × 16 seeds), 95% t intervals. Numbers under each arm: share of the gap (EMOD′ own − Optima′ own) it closes, paired by cell;\n'
+             '1 = all of it, below 0 = away from EMOD′; new infections: "–" where the gap is within noise. Dashed lines: the two models\' own. EMOD′ own is the same in every row. Analysis 36.',
+             fontsize=10.5, color=INK2, ha='left', va='bottom')
+    fig.tight_layout(rect=(0, 0.1 if len(cals) == 1 else 0.055, 1, 0.965))
     for ext in ('png', 'svg'):
         fig.savefig(f'{OUT}/decomp5_network_swap_{YEAR}.{ext}', dpi=200 if ext == 'png' else None)
     print(f'{OUT}/decomp5_network_swap_{YEAR}.png')

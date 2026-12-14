@@ -293,11 +293,11 @@ def t27():
     return mod
 
 
-def cells_of():
+def cells_of(calibration='uncalibrated'):
     """ Every arm's runs and EMOD′'s own, per cell and year (t27.quantities): DataFrame with `arm` """
     from common import swaps
     t = t27()
-    cfg = config()
+    cfg = calibrated(calibration)
     df = swaps.runner.load(cfg, out=STORE)
     names = {swaps.name(h): a for h, a in zip(cfg['hybrids'], cfg['arms'])}
     df['arm'] = df.name.map(names)
@@ -311,22 +311,32 @@ def cells_of():
         rows.append(q.reset_index().assign(arm='emod', cell=f.name.split('.')[0]))
     c = pd.concat(rows, ignore_index=True)
     complete = c.groupby('cell').arm.nunique() == len(ARMS) + 1 # Cells with every arm
-    return c[c.cell.isin(complete[complete].index)]
+    return c[c.cell.isin(complete[complete].index)].assign(calibration=calibration)
 
 
 def tables():
+    res = [one(c) for c in ('uncalibrated', 'compensated') if c == 'uncalibrated' or FITS.exists()]
+    OUT.mkdir(exist_ok=True)
+    for i, name in enumerate(['cells', 'closure', 'shapley']):
+        pd.concat([r[i] for r in res], ignore_index=True).to_csv(OUT / f'{name}.csv', index=False)
+    L = [l for r in res for l in r[3]]
+    (OUT / 'report.txt').write_text('\n'.join(L) + '\n')
+    print('\n'.join(L))
+
+
+def one(calibration):
     t = t27()
-    cells = cells_of()
-    cells[cells.year.isin(YEARS)].to_csv(OUT / 'cells.csv', index=False)
+    cells = cells_of(calibration)
     n = cells.cell.nunique()
     clo, shp = [], []
-    L = [f'Analysis 36: the network swap into Optima′ (level 2), {n} cells (EMOD′ sets {PIDS}), uncalibrated', '',
-         'Levels: mean (95% t interval) over cells; new infections in thousands, shares in % of sexual transmissions', '']
+    L = [f'=== Analysis 36: the network swap into Optima′ (level 2), {n} cells (EMOD′ sets {PIDS}), {calibration} ===', '',
+         'Levels: mean (95% t interval) over cells; new infections and PLHIV in thousands, shares in % of sexual transmissions; EMOD′ is its own runs (as calibrated)', '']
     for y in YEARS:
-        L.append(f'{y}' + ''.join(f'{NAMES[q]:>26s}' for q in Q))
+        L.append(f'{y}' + ''.join(f'{NAMES[q]:>26s}' for q in Q) + f'{"PLHIV":>26s}{"prevalence %":>14s}{"took off":>10s}')
         for arm in list(ARMS) + ['emod']:
             d = cells[(cells.arm == arm) & (cells.year == y)]
-            L.append(f'  {arm:6s}' + ''.join(f'{t.fmt(*t.ci(d[q])[:3], q).replace("+", ""):>26s}' for q in Q))
+            took = (cells[(cells.arm == arm) & (cells.year == 2020)].prev >= t.TAKEOFF).sum()
+            L.append(f'  {arm:6s}' + ''.join(f'{t.fmt(*t.ci(d[q])[:3], q).replace("+", ""):>26s}' for q in Q) + f'{t.fmt(*t.ci(d.plhiv)[:3], "plhiv").replace("+", ""):>26s}{100*d.prev.mean():14.2f}{took:7d}/{n}')
         L.append('')
     for y in YEARS:
         w = cells[cells.year == y].pivot_table(index='cell', columns='arm', values=Q, aggfunc='first')
@@ -350,10 +360,11 @@ def tables():
                 shp.append(dict(year=y, quantity=q, part=part, delta=m, lo=lo, hi=hi, n=k, share_of_gap=m/gap, share_lo=min(lo, hi)/gap if gap > 0 else max(lo, hi)/gap, share_hi=max(lo, hi)/gap if gap > 0 else min(lo, hi)/gap))
             L.append('    Shapley (2×2, paired): ' + '; '.join(f'{r["part"]} {t.fmt(r["delta"], r["lo"], r["hi"], q)} = {r["share_of_gap"]:.2f} of the gap' for r in shp[-3:]))
         L.append('')
-    pd.DataFrame(clo).to_csv(OUT / 'closure.csv', index=False)
-    pd.DataFrame(shp).to_csv(OUT / 'shapley.csv', index=False)
-    (OUT / 'report.txt').write_text('\n'.join(L) + '\n')
-    print('\n'.join(L))
+    if calibration == 'compensated':
+        f = pd.DataFrame(json.loads(FITS.read_text()))
+        L += ['Fitted knobs (refit by pair; score: the refit\'s emulated score, mean squared distance in sds over the stopping rule\'s parts)',
+              f[['name', 'key', 'beta', 'art_uptake', 'score', 'edge', 'stages']].to_string(index=False), '']
+    return cells[cells.year.isin(YEARS)], pd.DataFrame(clo).assign(calibration=calibration), pd.DataFrame(shp).assign(calibration=calibration), L
 
 
 if __name__ == '__main__':
