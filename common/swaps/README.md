@@ -113,7 +113,16 @@ The sim class is D's model's (`sti.Sim` for HIVsim's D). With EMOD's V it change
 
 **Seeding** (analysis 21). EmodS takes a `seeding` rule (`seeding(s)` → uids, at its seeding step); None, the default, is EMOD's (`seed_coverage` of Risk HIGH), so every hybrid above is unchanged. A parameter set can carry one as `inp.seeding` (`components_fixed_scaled.py`: `adapters.seed_per_capita`, EMOD′'s seeds per person at the hybrid's scale; `components_fixed_seed5.py` scales `seed_coverage` instead). With an explicit S slot from HIVsim (`S=hivsim` in the choice) on EMOD's V, EmodS seeds by HIVsim's `init_prev_data` (`components.seeding_for()`: by StructuredSexual's groups, or by EMOD's Risk class on EMOD′'s network). Another model's S on HIVsim's V, and EMOD's S on another V, raise.
 
-Not built (other paths): HIVsim's C, V or RN on EMOD′'s D, and EMOD′'s V on EMOD′'s D with HIVsim's RN (`make_H` raises).
+**Every other subset of D, RN, V, C** (analysis 38) uses these bridges as well:
+
+| Foreign part | Bridge |
+|---|---|
+| HIVsim's V on EMOD′'s RN or D | `bridges.HIVOn`: sti.HIV that also transmits on `emodnet` (its `hetero_networks`), seeded in 1985 (HIVsim's start) by `seeding_for()`'s rule instead of `init_prev_data` at the sim's start; condoms on the network added as sti.Sim adds them when D's sim isn't sti.Sim; host `bridges.StisimHostOn` (HIVsim's `host_for()`). Transmissions on `emodnet` count as sexual in `common/outputs.py` |
+| HIVsim's V on EMOD′'s D | `bridges.PrenatalAtBirth`: transmission in pregnancy given at birth (EMOD′'s population has no unborn agents), weighted by the months of gestation, times 1 − ART's PMTCT efficacy for a mother on ART |
+| HIVsim's C on EMOD′'s V or D | `care_on_host.HostCare`: HIVsim's testing, ANC, ART to Malawi's numbers (with STIsim's priority, initiation and time on ART), suppression share and VMMC, through the host of H's model, numbers at D's people per agent. On HIVsim's own V and D it matches STIsim's modules in distribution (analysis 38, `carecheck`) |
+| EMOD′'s V on HIVsim's RN on EMOD′'s D | `adapters.EmodRiskOnSti` (EMOD's Risk and STI flag from StructuredSexual); `EmodHostOnSti` with EMOD′'s pregnancy; EMOD′'s `host_for()` gives `EmodHostOnSti` whenever D or RN is HIVsim's |
+
+The prenatal network is made by HIVsim's V (`make_H`), not its N (same modules, same order for HIVsim itself).
 
 **Burn-in.** If D's model has `BURNIN` (EMOD′: 1985), `run_one` runs each hybrid and cell to the step before it once, saves `<hybrid id>/<cell>.burnin.sim`, and resumes from it on later calls (`runner.start()`; `config["burnin"] = False` skips it, for disk). Resumed equals continuous exactly (`tests/test_resume.py`), so it changes no result, only saves EMOD′'s 1960.5–1985 (10 s) on reruns. It is per hybrid: sharing one burn-in between hybrids would need their slots to be swapped in at 1985 (§1.4), which the EMOD′ → HIVsim path will need.
 

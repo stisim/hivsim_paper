@@ -112,13 +112,24 @@ def scales():
     return dict(hivsim=float(sim.pop_scale), emod=100.0)
 
 
+def stored(pilot=False):
+    """ The store's runs by its manifest (one hybrid ID per name there), not by IDs recomputed from today's code, which
+    change with any edit under models/ or common/ """
+    out = store(pilot)
+    man = pd.read_csv(out / 'manifest.csv')
+    man = man[man.error.isna()]
+    assert man.groupby('name').hybrid.nunique().max() == 1, 'more than one version of a hybrid in the store'
+    dfs = [pd.read_csv(out / r.hybrid / f'{r.cell}.csv.gz').assign(hybrid=r.hybrid, name=r.name, cell=r.cell, pair=int(r.cell[1]), seed=r.seed,
+           **dict(kv.split('=') for kv in r.name.split(','))) for r in man.drop_duplicates(['hybrid', 'cell']).itertuples()]
+    return pd.concat(dfs, ignore_index=True)
+
+
 def cells_of(pilot=False):
-    cfg = config(pilot)
-    df = swaps.runner.load(cfg, out=store(pilot))
+    df = stored(pilot)
     sc = scales()
     rows = []
     for (name, cell), d in df.groupby(['name', 'cell']):
-        choice = swaps.slots(dict(zip(SLOTS, (d[s].iloc[0] for s in SLOTS))))
+        choice = {s: d[s].iloc[0] for s in SLOTS}
         q = t27.quantities(d.drop(columns=['cell', 'name', 'hybrid'] + SLOTS), sc[choice['D']])
         q['arm'], q['cell'], q['pair'], q['seed'] = short(choice), cell, d.pair.iloc[0], d.seed.iloc[0]
         rows.append(q.reset_index())
