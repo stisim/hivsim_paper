@@ -251,7 +251,7 @@ def fig2():
             t.set_fontweight('bold')
     handles = [plt.Rectangle((0, 0), 1, 1, color=CAT_COLOR[c]) for c in CATS]
     fig.legend(handles, [CAT_LABEL[c] for c in CATS], loc='upper left', bbox_to_anchor=(0.025, 0.86), ncol=4, fontsize=15, handlelength=1.0)
-    frame(fig, 'Our EMOD end is close to Figure 3A\'s split; our Optima end is not',
+    frame(fig, 'Our EMOD′ end is close to Figure 3A; our Optima′ end is not',
           'Share of new infections by the source partner\'s status (%), Malawi. Bold: Bansi-Matharu et al. 2025, Fig 3A',
           '* All ages (EMOD′ not census-rescaled); EMOD′ and Optima′: means of 48 runs. Others: ages 15–64; – not published; published Optima\n'
           '2020 read by eye from its Fig 1A. Our Optima project isn\'t MIHPSA\'s; its 2024 is a projection with inputs frozen at 2020.\n'
@@ -293,7 +293,7 @@ def fig3():
     handles = [plt.Rectangle((0, 0), 1, 1, color=CAT_COLOR[c]) for c in CATS]
     fig.legend(handles, [CAT_LABEL[c] for c in CATS], loc='upper left', bbox_to_anchor=(0.025, 0.86), ncol=4, fontsize=15, handlelength=1.0)
     mid = tk.set_index(tk.columns[0])
-    frame(fig, 'Swapping EMOD\'s parts into HIVsim lands on EMOD′',
+    frame(fig, 'Swapping EMOD′\'s parts into HIVsim lands on EMOD′',
           'One part at a time. 2020 share of new infections by the source\'s status (%), mean of 200 runs per step',
           'Source: analysis 16 (addendum: EMOD′ with Daniel\'s two fixes). Ends: 0 result arrays differ from each model built on its own\n'
           '(seed 1, to 2025). Middle steps take off in 72% and 82% of runs; values are over runs that took off. "Network" includes risk groups.\n'
