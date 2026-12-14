@@ -194,7 +194,7 @@ class EmodNetwork(ss.SexualNet):
 
     Args:
         inp (objdict): EMOD's inputs for one parameter set, from `inputs.load()`
-        record (bool): whether to keep a record of every relationship's start and end (`starts`, `ends`)
+        record (bool): whether to keep a record of every relationship's start and end (`starts`, `ended`; not `ends`, which is ss.Network's method for the ends of its edges, used in transmission over it)
     """
     def __init__(self, inp, record=True, name='emodnet', **kwargs):
         super().__init__(name=name, **kwargs)
@@ -225,7 +225,7 @@ class EmodNetwork(ss.SexualNet):
         self.rates = np.zeros((3, NT, 2, max(self.nbins), 2)) # Per day: node, type, sex, age bin, has the type's flag
         self.burnin_left = inp.burnin
         self.queue = sc.objdict(uid=np.zeros(0, np.int64), type=np.zeros(0, np.int64), bin=np.zeros(0, np.int64)) # In order of joining
-        self.starts, self.ends = [], []
+        self.starts, self.ended = [], []
         self.rng = np.random.default_rng(sim.pars.rand_seed + 1)
         nb_seed(sim.pars.rand_seed + 2)
         return
@@ -322,7 +322,7 @@ class EmodNetwork(ss.SexualNet):
             for p in (e.p1[m], e.p2[m]):
                 np.add.at(self.n.raw[:, t], p, -1)
         if self.record:
-            self.ends.append(dict(type=e.type[gone], start=e.start[gone], end=np.full(gone.sum(), self.ti), acts=e.total_acts[gone], died=np.full(gone.sum(), died)))
+            self.ended.append(dict(type=e.type[gone], start=e.start[gone], end=np.full(gone.sum(), self.ti), acts=e.total_acts[gone], died=np.full(gone.sum(), died)))
         self.remove_edges(gone)
         return
 
@@ -449,5 +449,5 @@ class EmodNetwork(ss.SexualNet):
     def finalize(self):
         super().finalize()
         cat = lambda recs: pd.DataFrame({k: np.concatenate([r[k] for r in recs]) for k in recs[0]}) if recs else pd.DataFrame()
-        self.starts, self.ends = cat(self.starts), cat(self.ends)
+        self.starts, self.ended = cat(self.starts), cat(self.ended)
         return
