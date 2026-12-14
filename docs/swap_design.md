@@ -283,7 +283,7 @@ scenario: null                  # 'interruption' etc. from January
 | EMOD′, compiled / literal campaign | 96 s / 60 s | analysis 05 |
 | HIVsim, 10,000 agents, 1985–2021 | 10 s alone, 20–30 s with 150 at once | hivsim_malawi experiments 01–02 |
 | EMOD′, 1960.5–1985 burn-in | 10 s (13 MB saved; 0.4 s to load; then 60 s to 2025) | analysis 11 |
-| Optima′ ODE, dt 0.02 | Seconds (plus 30–75 s of R0 at `verbose>=1`) | `optima_prime_plan.md` |
+| Optima′ ODE, dt 0.02 | Seconds (plus 30–75 s of R0 at `verbose>=1`) | `archive/optima_prime_plan.md` |
 | Optima′ as agents | See `docs/readouts/2026-11-10_sprint3/model_stats.md` | analysis 20 |
 
 Budget per path, assuming about 2 min per hybrid run:
@@ -310,7 +310,7 @@ Compute doesn't constrain this design; adapters do.
 
 **What has to be true:**
 - HIVsim has reference parameter sets in `models/hivsim/reference/` (provisional ones are fine: endpoint identity doesn't depend on fit).
-- One Starsim and STIsim pin runs both models. EMOD′'s condensed cascade needs Starsim after 4.0.0rc1 (ebd52c1a, with #1538); `envs/starsim.yml` pins Starsim #1614 (on 4.0.0rc4).
+- One Starsim and STIsim pin runs both models. EMOD′'s condensed cascade needs Starsim after 4.0.0rc1 (ebd52c1a, with #1538); `envs/starsim.yml` (env `hp_v4`) pins the released Starsim 4.0.1 and STIsim 2.0.0 (since 13 Dec; analysis 33).
 - Both models are built from slot factories, and `build(all HIVsim)` and `build(all EMOD′)` equal their own `make_sim` exactly.
 - The five hybrids of the path run, and the outputs analyzer gives every output in 2.2 except the ranking.
 

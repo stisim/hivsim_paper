@@ -158,7 +158,7 @@ The three levers can also be swapped on their own:
 
 **10. Scope for 15 December.**
 *Proposed:* present the parts, the Optima path to a network, and the three levers as here; the interventions and progression swaps between EMOD′ and Optima′ both ways; the infectiousness-on-ART lever as a first lever swap (parameters only, so cheap); and the reference gaps (EMOD's total about 35% high; our Optima project is not the one MIHPSA published). Optima's network, the full network and population swaps, and HIVsim ↔ Optima′ move to January.
-*Robyn, 13 Dec:* work on it today and see. The 15 Dec aim is a demonstration that the method works (`interim_2026-12-15.md`).
+*Robyn, 13 Dec:* work on it today and see. The 15 Dec aim is a demonstration that the method works (`interim/README.md`).
 
 ## Problems found while writing this
 

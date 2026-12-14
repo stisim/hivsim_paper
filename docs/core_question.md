@@ -24,7 +24,9 @@ Year: Robyn's focus is 2020 (inside the years with treatment data, where Optima�
   - Optima: Optima′ is verified against our Optima rerun for 2000–2020 (within 2%), but transmissions by source stage have not yet been computed from either.
 - Optima's large "diagnosed, never treated" share around 2015–2023 (the yellow band in Figure 3A) is a structural feature to explain (answered below: it is people diagnosed but not yet linked to care, not people waiting in care).
 
-## Do our two ends reproduce Figure 3A? (9 Nov, analyses on branch `starsim-rc3`)
+## Do our two ends reproduce Figure 3A? (9 Nov)
+
+*Update, 13 Dec: EMOD's ~35–40% excess in the total is explained by the campaign version. With the files the published runs used, EMOD gives the published total and Figure 3A's shares within 3 points (analysis 30). The current results are in `interim/README.md`.*
 
 | 2020 shares: undiagnosed / diagnosed never treated / on ART / interrupted | New infections | Source |
 |---|---|---|

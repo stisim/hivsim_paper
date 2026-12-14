@@ -1,5 +1,7 @@
 # 25: EMOD with both fixes over all 250 calibrated sets — summary
 
+*Superseded by analysis 30, which finds that the campaign version explains the ~35% excess (median 32.8k against 30,582 in 2024 with the published files).*
+
 **Answer:** the ~35% excess in total new infections is not about which parameter sets we ran.
 - All 250 sets with Daniel's two fixes give a median of 40,900 new infections at ages 15–64 in 2024 (mean 42,400; 5–95% 30,700–60,100). The published 30,582 sits at the 4th percentile.
 - Neither the best-fitting sets nor Daniel's top-ranked sets come closer. The total is essentially unrelated to fit.

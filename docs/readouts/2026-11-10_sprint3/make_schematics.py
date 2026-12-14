@@ -1,7 +1,7 @@
 """
 Schematics for the sprint 3 readout (10 Nov 2026): how each model is decomposed into slots, and the swap plan.
 Run from anywhere: python make_schematics.py. Writes PNG (200 dpi) and SVG to figures/.
-Content from docs/swap_design.md, docs/status_2026-11-09.md and analyses 04-24 (as of 10 Nov).
+Content from docs/swap_design.md, docs/archive/status_2026-11-09.md and analyses 04-24 (as of 10 Nov).
 """
 from pathlib import Path
 import matplotlib

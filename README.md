@@ -4,26 +4,15 @@ This repository holds the work for decomposing disagreement between HIV models. 
 
 ## Docs
 
+[docs/README.md](docs/README.md) is the map of the docs: what to read first and where each kind of thing lives. In short:
+
 | File | What it is |
 |---|---|
+| [docs/interim/README.md](docs/interim/README.md) | The interim write-up (15 Dec 2026): does the method work, with the evidence and what's left |
+| [docs/components.md](docs/components.md) | How each model is split into parts, with Robyn's decisions of 13 Dec |
+| [docs/core_question.md](docs/core_question.md) | The core question: decompose EMOD vs Optima in Bansi-Matharu 2025 Figure 3A (Malawi) |
 | [docs/vision.md](docs/vision.md) | The proposal: motivation, goals and methods |
-| [docs/narrative_draft.md](docs/narrative_draft.md) | Draft introduction, with references |
-| [docs/plan.md](docs/plan.md) | Weekly sprint plan to 15 Dec 2026, with the sprint 2 review |
-| [docs/targets.md](docs/targets.md) | Calibration target set for HIVsim Malawi (P3) |
-| [docs/optima_inventory.md](docs/optima_inventory.md) | Optima HIV Malawi: components, inputs, and its dependence on the time step |
-[text removed from history]
-| [docs/emod_inventory.md](docs/emod_inventory.md) | EMOD-HIV Malawi: components, Malawi values, problems found, and notes for EMOD′ |
-| [docs/optima_prime_plan.md](docs/optima_prime_plan.md) | Optima′ build plan and acceptance |
-| [docs/core_question.md](docs/core_question.md) | The core question (9 Nov): decompose EMOD vs Optima in Bansi-Matharu 2025 Figure 3A (Malawi): new infections and their sources by treatment status |
-| [docs/swap_design.md](docs/swap_design.md) | Design of the component swaps (P5): components and interfaces, swap paths, attribution, calibration and endpoint identity, runner, first milestone |
-| [docs/status_2026-11-09.md](docs/status_2026-11-09.md) | Status at the end of sprint 3: analyses 11–15, fixes found, decisions pending |
-| [docs/status_2026-11-16.md](docs/status_2026-11-16.md) | Status on 16 Nov: decisions D11–D14, the H step design |
-| [docs/status_2026-12-03.md](docs/status_2026-12-03.md) | Status on 3 Dec: the H and C steps, the tier-2 refit |
-| [docs/pregnancy_options_2026-12-03.md](docs/pregnancy_options_2026-12-03.md) | Pregnancies on Optima′'s people under another model's cascade: options (A-i decided 3 Dec) |
-| [docs/components.md](docs/components.md) | How each model is split into parts (P4 proposal, 7 Dec): the parts, Optima's path to a network, where the models differ, decisions needed |
-| [docs/components_reference.md](docs/components_reference.md) | Code-level detail behind components.md: every slot, interface and crossing, with file and line references |
 | [analyses/](analyses/) | Every result, numbered, each with a README (before running) and a SUMMARY (after) |
-| [docs/prompts.md](docs/prompts.md) | Agent prompt plan (P0–P5), human checkpoints, decisions, notes on Starsim v4, and a record of prompts run |
 
 ## Setup
 
@@ -47,13 +36,13 @@ Each model goes through three stages: its **reference** version (published or fi
 | Folder | What it holds |
 |---|---|
 | `models/<model>/reference/` | The reference model and the scripts that rerun it |
-| `models/<model>/v4/` | The Starsim v4 translation (Optima′ now; EMOD′ to come). HIVsim is already v4 |
+| `models/<model>/v4/` | The Starsim v4 translation (EMOD′ and Optima′). HIVsim is already v4 |
 | `models/emod/reference/source/` | Daniel's calibrated EMOD-HIV Malawi model, unchanged (see `models/emod/README.md`) |
 | `models/optima/reference/` | The Optima HIV Malawi project (`Malawi_20220912.prj`), the scripts that rerun it on Optima 2.12.2, and its reference outputs |
 | `models/hivsim/reference/` | HIVsim's finalized parameter set, once [hivsim_malawi](https://github.com/stisim/hivsim_malawi) has one; HIVsim is calibrated there |
 | `common/` | Shared by every model: the Malawi targets (`targets.csv`, described in `docs/targets.md`) and `targetfit.py`, which scores runs against them and draws the standard figures; `cascade/`, the condensed cascade; `transmission.py`, transmissions by the source's cascade stage |
 | `analyses/NN_slug/` | One per result: README before running, SUMMARY after, `outputs/`, `figures/` (files prefixed by model) |
-| `docs/` | Proposal, plan, prompts, target set, Optima notes |
+| `docs/` | The write-ups, design, plan, status and inventories; `docs/README.md` is the map, and superseded docs are in `docs/archive/` |
 | `resources/` | Source documents, such as survey reports |
 | `envs/` | Conda environments |
 
