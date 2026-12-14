@@ -54,6 +54,7 @@ project:
     - analyses/34_optima_network/README.md
     - analyses/35_tlo_port/README.md
     - analyses/36_network_swap/README.md
+    - analyses/38_hivsim_bridges/README.md
     - analyses/40_newborn_crn/README.md
     - docs/README.md
     - docs/interim/README.md
@@ -259,6 +260,8 @@ website:
               text: "35: Thanzi La Onse (TLO) on Starsim, for Malawi"
             - href: analyses/36_network_swap/SUMMARY.md
               text: "36: The network swap into Optima′, through the middle step"
+            - href: analyses/38_hivsim_bridges/SUMMARY.md
+              text: "38: HIVsim ↔ EMOD′ bridges, every subset of D, RN, V, C"
             - href: analyses/40_newborn_crn/SUMMARY.md
               text: "40: Common random numbers for newborns"
             # END generated: analyses-sidebar
