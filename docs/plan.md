@@ -17,8 +17,8 @@ Planned: the P4 checkpoint, the V/RN/D design and the references (sprint 4); the
   - Not recorded: the slot boundaries approved by all three, Optima′'s sign-off, and the HIVsim exp 05 decision.
 - **Sprints 5–6: no work from 17 Nov to 2 Dec.**
 - **3 Dec:**
-  [text removed from history]
-  [text removed from history]
+  - **The EMOD reference is settled.** The fixed files (PR #4) are the version that reproduces the manuscript. EMOD′'s default is now the fixes.
+  - The total is still ~35% high (41k against 30.6k in 2024). Open: which campaign and population scaling the manuscript used (analysis 30: the 2022 recalib campaign).
   - **Analysis 26 closed:** Optima′ as agent modules matches its declared form in distribution, so the H swap can be run. D15 (one random stream per EMOD′ module) and D16 (Optima's order for its cascade) were decided.
   - **Started:** the H step both ways (analysis 27) and the tier-2 refit in the runner (analysis 28).
 
@@ -36,7 +36,7 @@ The core path is X, C, H, S, NT, DR (§2.3a). By 15 Dec: C and H, both ways, in 
 - S, NT and DR steps; the full core path with endpoint identity; the Shapley lattice (16 hybrids).
 - HIVsim ↔ Optima′ and EMOD′ → HIVsim; the HIVsim recalibration (exp 05 under the relaxed stopping rule, with mortality on ART).
 - The treatment-interruption scenarios and the intervention ranking (2026–2035).
-[text removed from history]
+- MIHPSA's Optima project if it becomes available; otherwise decompose against our 2022 project, as stated in the risks.
 - Manuscript, co-author round and submission (by 31 March 2027).
 
 ## Sprint 3 review (3–9 Nov)
@@ -80,7 +80,7 @@ Sprints 1–3 are in the reviews above. EMOD′ is no longer the critical path; 
 | ✅ **1–3** | 20 Oct–9 Nov | See the reviews above | | | ✅ Core question; EMOD′ verified; Optima′ ODE and agents; runner; HIVsim → EMOD′ path; cascade swap EMOD′ ↔ Optima′ |
 | **4** | 10–16 Nov | **P4 checkpoint:** slot boundaries and interfaces (D7, the decomposition figure). Decide the V/RN/D design for EMOD′ ↔ Optima′, D11 (seeding) and analysis 23's provisional decisions. Sign off Optima′. HIVsim exp 05: early PLHIV, or relax the stopping rule | Which EMOD files were calibrated; whether EMOD′-fixed needs a refit for the total (~40% high). Review analyses 17–18 and 24 (EMOD side) | Review and merge Starsim #1573 and #1574; STIsim #612/#613; take the friction batch | **Checkpoint:** boundaries approved by all three; references for both ends agreed (or a dated plan to get them) |
 | **5** | 17–23 Nov | EMOD′ ↔ Optima′: the V step (natural history and transmission), both ways, on the agreed design. Compensated refit (tier 2: transmission scale, ART uptake) in the runner | Sign off EMOD′-fixed as the EMOD end (or refit it) | Unblock v4 issues; re-pin once #1573 lands, rerun the endpoint tests | V step both ways; runner refits each hybrid |
-[text removed from history]
+| **6** | 24–30 Nov | EMOD′ ↔ Optima′: RN and D steps; full path with endpoint identity; Optima′ on MIHPSA's project if it becomes available | Review the EMOD side of the path | Support the runner | **Checkpoint:** core path complete, uncalibrated and compensated |
 | **7** | 1–7 Dec | Shapley lattice on the core path; HIVsim ↔ Optima′ and EMOD′ → HIVsim if cheap; treatment-interruption scenario set up (re-engagement rate in HIVsim) | Sign off the EMOD side | Interim review of the code | Decomposition of Figure 3A (shares and total) with intervals |
 | **8** | 8–15 Dec | Results outline and interim figures; January plan | Interim review | Interim review | **Interim deliverable (15 Dec):** verified ends, the core path decomposed, interim figures, January plan |
 
@@ -95,7 +95,7 @@ These are left for January:
 
 | Risk | Fallback |
 |---|---|
-[text removed from history]
+| **MIHPSA's Optima Malawi project isn't available** | decompose against our 2022 project (Optima′ = our Optima), stated as such; the published panel is a check, not the end |
 | **The calibrated EMOD files are unknown, and EMOD′-fixed's total is ~40% high** | use the fixed files uncalibrated with the compensated refit (tier 2) as the headline; report the total gap with that caveat |
 | Optima has no network, so V/RN/D steps on EMOD′ ↔ Optima′ need a design choice (mean-field force of infection on agents, or an agent network fitted to Optima's mixing) | do the cascade and natural history steps first; put transmission and network together in one step |
 | Tests and runs slow the loop (the test suite takes ~35 min serially) | short horizons in tests (to 1995, `swap_design.md` §3), parallel runs; full horizon once per milestone |

@@ -31,7 +31,7 @@ Runs: emod-hiv 2.37.0, analysis 18's both-fixes inputs, 129 distinct parameter v
 - **Counting:** the Rmd's "overall" new infections (`mwi_transmission.Rmd:183–189`) average men and women rather than add them. Half of 41k is about 20k, which doesn't give 30.6k either, but which number the caption reports should be confirmed.
 - Ages (15–64 vs all ages) change totals by about 2% (analysis 18).
 
-## Questions for Daniel
+## Open questions about the EMOD reference (answered by analysis 30)
 
 1. Can you send `campaign_Malawi_20220422_recalib.json`, the campaign behind the November 2023 results, and say how it differs from `campaign_Malawi_20251215.json` (especially testing and ART after 2015)?
 2. Is 30,582 the Rmd's `mean.new.infections.overall` or the sum over sexes? Which ages, which year step, and how many sims?

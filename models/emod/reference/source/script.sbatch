@@ -15,7 +15,7 @@
 
 #SBATCH --mail-type=END
 
-[text removed from history]
+#SBATCH --mail-user=user@example.org
 
 #SBATCH --output=/gpfs/data/bershteynlab/EMOD/citrod01/hivsim_paper/models/emod/reference/source/slurm_%j.out
 

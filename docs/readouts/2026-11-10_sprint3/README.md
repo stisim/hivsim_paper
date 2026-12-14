@@ -124,8 +124,7 @@ Structural fixes found through calibration: declared STIsim ignored condoms (pre
    - **b.** Is 30,582 the Rmd's `mean.new.infections.overall`, which averages over sexes rather than adding them, or the sum? Which ages and years, and how many sims?
    - **c.** Did the published runs have the mortality fix, the dropout fix, both or neither?
    - **d.** Once we have the right campaign: does the fit hold, or do we refit?
-   [text removed from history]
-[text removed from history]
+2. **Optima:** MIHPSA's Malawi project. Until it is available we decompose against our 2022 project, stated as such.
 3. **Year and outputs:** 2020 (inside the data, where Optima′ is verified) or 2024 (the caption's totals, which need Optima's post-2020 inputs)?
 
 **Swap design**

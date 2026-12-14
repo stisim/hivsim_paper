@@ -43,4 +43,4 @@ Each is checked against the harness before the next is added, with the component
 ## Open
 
 - The 2020 step in the harness (new infections −1.0% to −2.0%, coinciding with the cascade proportions being frozen) is unexplained.
-[text removed from history]
+- Treatment beyond 2020 in the published MIHPSA runs: not available yet.

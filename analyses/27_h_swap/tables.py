@@ -190,7 +190,7 @@ def checks(em, op):
                 lines.append(f'Analysis 24 {old_arm} arm vs {lab}, {yr}: {same}/{len(n)} cells equal; ' + '; '.join(parts))
     runs = sorted((REPO / 'analyses' / '26_optima_modules' / 'outputs' / 'runs').glob('modules_100000_*.obj'))
     if not runs: # The repo's main checkout keeps them (not committed)
-        [text removed from history]
+        runs = sorted((Path(__file__).resolve().parents[1] / '26_optima_modules/outputs/runs').glob('modules_100000_*.obj'))
     if runs and len(op):
         own = op[op.arm == 'own']
         old = {int(f.stem.split('_')[-1]): sc.load(f).yearly for f in runs}

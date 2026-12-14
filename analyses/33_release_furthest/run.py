@@ -30,7 +30,7 @@ spec.loader.exec_module(t27) # Analysis 27's tables; t27.run is analysis 27's ru
 t27.COUNTS = t27.COUNTS + ['on_art_n', 'hiv_deaths'] # Printed in thousands too (t27.fmt, t27.level)
 
 STORE = REPO / 'raw_results' / 'swaps_a33'
-[text removed from history]
+A32 = Path(__file__).resolve().parents[2] / 'raw_results/swaps_a32' # Analysis 32's runs, old pin (main checkout)
 OUT = HERE / 'outputs'
 FITS = REPO / 'analyses' / '29_h_refit' / 'outputs' / 'fits.json' # Analysis 29's knob fits (old pin)
 DIRECTIONS = ['emod', 'optima']
