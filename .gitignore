@@ -12,6 +12,8 @@ analyses/27_h_swap/logs/
 analyses/29_h_refit/logs/
 analyses/34_optima_network/outputs/runs/
 analyses/34_optima_network/logs/
+analyses/35_tlo_port/outputs/runs/
+analyses/35_tlo_port/logs/
 analyses/36_network_swap/logs/
 
 # Run logs (local only)
