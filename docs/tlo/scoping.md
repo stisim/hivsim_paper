@@ -16,7 +16,7 @@ TLO is the fourth Malawi model in the PLoS Med 2026 deaths paper and the one wit
 
 **Natural history** (450–470, 602–641): at infection, a time to AIDS = a Weibull time to death by age (shape 2, scale 16 years at 15–19 down to 7.9 at 45+) minus 18 months; 30% of AIDS onsets are put off by another exponential with mean 5 years (`prop_delayed_aids_onset`). AIDS means a symptom (which drives care seeking and testing) and an AIDS death after exponential(18 months) + 1 month. No CD4, no viral load, no stages; infectiousness is 1 for everyone infected and not suppressed (no acute or late-stage multiplier).
 
-[text removed from history]
+**ART biology** (in the disease's events): an AIDS onset or AIDS death due while the person is suppressed on ART is dropped (605, 624). On ART but not suppressed is the same as untreated: full progression and full infectiousness. (Table A of the paper gives 0.5–1× progression for unsuppressed people; we read 1× in the code, both in the port and in the Feb 2024 MIHPSA branch. To clarify with the TLO team.) Stopping ART while suppressed draws a fresh AIDS onset, exponential with mean 5 years (`stops_treatment`, 513–519); stopping while unsuppressed keeps the original timer.
 
 **TB** (`tb.py`): HIV raises active TB 5× (`rr_tb_hiv`), AIDS symptoms another 26× (`rr_tb_aids`), suppression on ART lowers it to 0.35×. Active TB in anyone HIV-positive starts AIDS **even if suppressed** (`tb.py` 372–373 → `on_aids_onset` with cause TB, 605), and the AIDS-TB death that follows kills with probability 0.5 without TB treatment and 0.15 with it, **whatever the ART status** (627–641).
 
@@ -38,7 +38,7 @@ TLO is the fourth Malawi model in the PLoS Med 2026 deaths paper and the one wit
 ## Against the decisions of 13 Dec (`components.md`)
 
 1. **Where ART's effect sits.** In TLO it's in the disease's events (an AIDS onset or death is dropped if the person is suppressed when it falls due; transmission counts only the unsuppressed). The arm (suppressed or not) is drawn by the intervention at the start, as in every model. So TLO is like Optima: biology in the disease, arm in the intervention. Either outcome of decision 1 can hold TLO: the "effect sizes" are two switches (progression halted: yes/no; infectiousness 0 or 1).
-[text removed from history]
+2. **Failure.** TLO has none: suppressed people stay suppressed until they stop ART. Re-suppression after a viral-load test and counselling is an intervention, which fits the decided rule. (The port notes at 668 that counselling can set an ART status for people who have since stopped ART; to clarify with the TLO team whether this is intended.)
 3. **Network.** TLO's force is Optima level 1 with two groups. The level-2 construction (`models/optima/v4/acts.py`) carries over exactly: each susceptible adult gets one contact a year with an adult of the other sex drawn uniformly from the infected-not-suppressed plus the susceptible (TLO's denominator excludes the suppressed and the dead), infected with probability β × own relative risk if the contact is infectious; FSW a second contact at 7.8 β. That has TLO's expected infections and makes every source an agent. It is a one-way, one-step network with no age mixing; any partnership structure beyond it (levels 3–4) is newly introduced.
 4. **MTCT** is in the disease (`on_birth`, breastfeeding), as decided. PMTCT is implicit: the mother's suppression, plus infant prophylaxis (an HSI that sets the child's PrEP flag).
 5. **Sex workers.** `li_is_sexworker` from Lifestyle (women, recruited to a capped number); there are no clients, as in Synthesis (S6). "High risk" output = current FSW; clients would have to be defined.
@@ -85,7 +85,7 @@ TLO's `Hiv` reads `sim.demography`, `sim.lifestyle`, `sim.healthsystem` and `sim
 TLO's HIV deaths have four routes. Counts and shares by route are in `run_2026-12-13.md`.
 
 1. **Untreated progression.** Weibull time to AIDS (shape 2; scale 16 → 7.9 years by age at infection, minus 18 months), then exponential(18 months). Median infection to death about 11–13 years for people infected at 20–34. 30% of AIDS onsets are put off by a further mean 5 years.
-[text removed from history]
+2. **On ART but not suppressed = untreated.** About 18% of adults starting in 2010 and 9% from 2020 start unsuppressed (8 points more at 15–29), progress at full speed and die "on ART". Re-suppression is slow: a viral-load test about every second year (of those refilling), 60% of results received, 60% sensitivity, then 58% suppressed — about 10% a year. With no failure the other way, this pool is fed only by ART starts. We don't find Table A's "0.5–1×" in the code (to clarify with the TLO team).
 3. **AIDS-TB, regardless of ART.** Active TB starts AIDS even for the suppressed, and the AIDS-TB death kills 50% (no TB treatment) or 15% (on TB treatment) whatever the ART status. HIV raises TB 5× (×0.35 if suppressed), AIDS 26×. So suppressed people die of AIDS-TB "on ART". In TLO's Feb 2024 MIHPSA branch (the code behind the paper) this route was harsher: AIDS-TB without TB treatment was certain death, and with treatment 50% (`aids_tb_treatment_adjustment` = 0.5; `hiv_mihpsa_feb2024` `HivAidsTbDeathEvent`). The 2026 code (#1616, Feb 2026) lowered these to 0.5 and 0.15.
 4. **After interruption.** Stopping while suppressed draws a fresh AIDS onset with mean 5 years (not the remaining prognosis); stopping unsuppressed keeps the old timer. 99% return within 3 months, and an onset due while suppressed again is dropped, so the risk is in the 1% who don't return, those re-starting unsuppressed, and those kept off by stock-outs or missing appointments (health system on).
 
@@ -121,4 +121,13 @@ TLO is much cheaper than Synthesis: it runs, it's already Starsim, its HIV model
 ## Recommendation
 
 - **Use TLO as a deaths case first.** The H step (TLO's H ↔ EMOD′'s and Optima′'s) is cheap and goes straight at the deaths gap: TLO's "unsuppressed = untreated" and "TB ignores ART" against EMOD's ART mortality tables and Optima's band rates.
-[text removed from history]
+- **Ask the TLO team (Tara Mangal)** the points below.
+
+## Points to clarify with the TLO team
+
+From our reading of the port and of the Feb 2024 MIHPSA branch; we may have misread.
+- Which code and parameters produced the paper's Malawi numbers (the Feb 2024 branch?), and whether 17,835 counts ages 15+ (the summary script keeps 15+).
+- How "interrupted" was defined for deaths. The Feb 2024 summary script has no such category; we use `hv_date_treated` set and not on ART.
+- Progression on ART when unsuppressed: Table A gives 0.5–1×; we read 1× in both versions of the code. Is 1× intended?
+- Adherence counselling after a viral-load test (port `hiv.py` 666–669): the port notes that it can set an ART status for people who have stopped ART since the test. Is that intended?
+- The 2010 start: everyone infected more than 10 years earlier and not suppressed starts with AIDS (`init_aids`, 393–417), so 2010–2011 deaths are well above the AIDSinfo values in TLO's resource file. Is this expected, e.g. as a burn-in before the years reported?
