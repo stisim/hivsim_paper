@@ -18,3 +18,12 @@ analyses/36_network_swap/logs/
 
 # Run logs (local only)
 *.log
+
+# The docs site (site/): rendered output, and the files site/scripts/build.py writes
+site/_site/
+site/.quarto/
+site/_analyses_table.md
+site/_gen/
+site/docs/
+site/analyses/
+site/explorer/swap_explorer.html

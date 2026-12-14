@@ -1,0 +1,338 @@
+project:
+  type: website
+  output-dir: _site
+  post-render: python3 scripts/build.py --post # The mirrored pages' source links point at the files in place
+  resources: # Copied from tools/swap_explorer/ by scripts/build.py, and shown in an iframe on the Explorer page
+    - explorer/swap_explorer.html
+  render: # The site's own pages, then the repo's docs and analyses, mirrored into site/ by scripts/build.py at each render
+    - index.qmd
+    - question.qmd
+    - models/*.qmd
+    - parts/*.qmd
+    - method/*.qmd
+    - results.qmd
+    - results/*.qmd
+    - analyses.qmd
+    - explorer/index.qmd
+    - next.qmd
+    - docs/**/*.md
+    - analyses/*/SUMMARY.md
+    # BEGIN generated: readmes (by scripts/build.py; Quarto skips a README.md in a subfolder unless it is named)
+    - analyses/01_reference_fits/README.md
+    - analyses/02_emod_network/README.md
+    - analyses/03_emod_hiv_natural_history/README.md
+    - analyses/04_emod_full/README.md
+    - analyses/05_emod_compiled_cascade/README.md
+    - analyses/06_condensed_cascade/README.md
+    - analyses/07_hivsim_condensed_cascade/README.md
+    - analyses/08_optima_condensed_cascade/README.md
+    - analyses/09_transmission_by_cascade_stage/README.md
+    - analyses/10_starsim_rc3/README.md
+    - analyses/11_slot_factories/README.md
+    - analyses/12_emod_adapters/README.md
+    - analyses/13_art_mortality/README.md
+    - analyses/14_crn_check/README.md
+    - analyses/15_path_hybrids/README.md
+    - analyses/16_hivsim_to_emod/README.md
+    - analyses/17_emod_fixed/README.md
+    - analyses/18_fig3a_emod/README.md
+    - analyses/19_fig3a_optima/README.md
+    - analyses/20_optima_agents/README.md
+    - analyses/21_seeding/README.md
+    - analyses/22_optima_host/README.md
+    - analyses/23_optima_cascade_table/README.md
+    - analyses/24_cascade_swap/README.md
+    - analyses/25_emod_all_sets/README.md
+    - analyses/26_optima_modules/README.md
+    - analyses/27_h_swap/README.md
+    - analyses/28_tier2_refit/README.md
+    - analyses/29_h_refit/README.md
+    - analyses/30_emod_campaign_2022/README.md
+    - analyses/31_emod_dying/README.md
+    - analyses/32_art_infectiousness/README.md
+    - analyses/33_release_furthest/README.md
+    - analyses/34_optima_network/README.md
+    - analyses/35_tlo_port/README.md
+    - analyses/36_network_swap/README.md
+    - analyses/40_newborn_crn/README.md
+    - docs/README.md
+    - docs/interim/README.md
+    - docs/readouts/2026-11-10_sprint3/README.md
+    # END generated: readmes
+
+website:
+  title: "Why HIV models disagree"
+  description: "Decomposing the disagreement between HIV models of Malawi by rebuilding them from swappable parts in Starsim"
+  repo-url: https://github.com/stisim/hivsim_paper
+  repo-subdir: site
+  repo-actions: [source, issue]
+  page-navigation: true
+  search:
+    type: overlay
+
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: question.qmd
+        text: The question
+      - href: models/index.qmd
+        text: Models
+      - href: parts/index.qmd
+        text: Parts
+      - href: method/index.qmd
+        text: Method
+      - href: results.qmd
+        text: Results
+      - href: analyses.qmd
+        text: Analyses
+      - href: explorer/index.qmd
+        text: Explorer
+      - href: docs/naming.md
+        text: Naming
+      - href: next.qmd
+        text: Next steps
+      - href: docs/README.md
+        text: Record
+    tools:
+      - icon: github
+        href: https://github.com/stisim/hivsim_paper
+
+  sidebar:
+    - id: models
+      title: Models
+      contents:
+        - href: models/index.qmd
+          text: "**Summary**"
+        - models/emod.qmd
+        - models/optima.qmd
+        - models/hivsim.qmd
+        - models/synthesis.qmd
+        - models/tlo.qmd
+        - section: "Source documents"
+          contents:
+            - href: docs/emod_inventory.md
+              text: EMOD inventory
+            - href: docs/optima_inventory.md
+              text: Optima inventory
+            - href: docs/synthesis_scoping.md
+              text: Synthesis scoping
+            - href: docs/tlo/scoping.md
+              text: TLO scoping
+            - href: docs/tlo/run_2026-12-13.md
+              text: TLO (Starsim port), first runs
+            - href: docs/targets.md
+              text: The common Malawi targets
+
+    - id: parts
+      title: Parts
+      contents:
+        - href: parts/index.qmd
+          text: "**The parts**"
+        - parts/demography.qmd
+        - parts/network.qmd
+        - parts/transmission.qmd
+        - parts/natural-history.qmd
+        - parts/interventions.qmd
+        - section: "Source documents"
+          contents:
+            - href: docs/components.md
+              text: "Components and the 13 Dec decisions"
+            - href: docs/components_reference.md
+              text: "Components: code-level reference"
+            - href: docs/interim/networks/figures_networks.md
+              text: Network figures
+            - href: docs/interim/art_side/art_side.md
+              text: The cascade, side by side
+
+    - id: method
+      title: Method
+      contents:
+        - href: method/index.qmd
+          text: "**Swaps, hybrids, endpoint identity**"
+        - method/crn.qmd
+        - method/calibration.qmd
+        - method/attribution.qmd
+        - method/runner.qmd
+        - section: "Source documents"
+          contents:
+            - href: docs/swap_design.md
+              text: Swap design
+            - href: docs/naming.md
+              text: Naming
+
+    - id: results
+      title: Results
+      contents:
+        - href: results.qmd
+          text: "**Findings**"
+        - results/fidelity.qmd
+        - results/decomposition.qmd
+        - section: "Source documents"
+          contents:
+            - href: docs/interim/README.md
+              text: Interim write-up (15 Dec)
+            - href: docs/interim/figures_fidelity.md
+              text: Fidelity figures
+            - href: docs/interim/figures_decomposition.md
+              text: Decomposition figures
+            - href: docs/core_question.md
+              text: The core question
+
+    - id: analyses
+      title: Analyses
+      contents:
+        - href: analyses.qmd
+          text: "**Index**"
+        - section: "Analyses"
+          contents:
+            # BEGIN generated: analyses-sidebar (by scripts/build.py; don't edit by hand)
+            - href: analyses/01_reference_fits/SUMMARY.md
+              text: "01: Reference models against the common targets"
+            - href: analyses/02_emod_network/SUMMARY.md
+              text: "02: EMOD′ sexual network against EMOD"
+            - href: analyses/03_emod_hiv_natural_history/SUMMARY.md
+              text: "03: EMOD′ HIV transmission and natural history against EMOD"
+            - href: analyses/04_emod_full/SUMMARY.md
+              text: "04: EMOD′ against the published EMOD"
+            - href: analyses/05_emod_compiled_cascade/SUMMARY.md
+              text: "05: EMOD′ with its campaign compiled into Starsim deliveries"
+            - href: analyses/06_condensed_cascade/SUMMARY.md
+              text: "06: The condensed cascade against the compiled campaign"
+            - href: analyses/07_hivsim_condensed_cascade/SUMMARY.md
+              text: "07: HIVsim with EMOD's condensed cascade"
+            - href: analyses/08_optima_condensed_cascade/SUMMARY.md
+              text: "08: The condensed cascade in Optima′"
+            - href: analyses/09_transmission_by_cascade_stage/SUMMARY.md
+              text: "09: Transmissions by the source's cascade stage, EMOD …"
+            - href: analyses/10_starsim_rc3/SUMMARY.md
+              text: "10: EMOD′ and Optima′ on Starsim 4.0.0rc3"
+            - href: analyses/11_slot_factories/SUMMARY.md
+              text: "11: HIVsim on rc3, slot factories, EMOD′'s 1985 burn-in, and …"
+            - href: analyses/12_emod_adapters/SUMMARY.md
+              text: "12: EMOD′ components on HIVsim's slots"
+            - href: analyses/13_art_mortality/SUMMARY.md
+              text: "13: HIVsim's mortality on ART"
+            - href: analyses/14_crn_check/SUMMARY.md
+              text: "14: Common random numbers on step 1 (C)"
+            - href: analyses/15_path_hybrids/SUMMARY.md
+              text: "15: The five hybrids of the first path, through the runner"
+            - href: analyses/16_hivsim_to_emod/SUMMARY.md
+              text: "16: The first swap path, HIVsim → EMOD′ (uncompensated)"
+            - href: analyses/17_emod_fixed/SUMMARY.md
+              text: "17: The fixed EMOD′ variant (D10)"
+            - href: analyses/18_fig3a_emod/SUMMARY.md
+              text: "18: Does our EMOD reproduce the published EMOD in Figure 3A?"
+            - href: analyses/19_fig3a_optima/SUMMARY.md
+              text: "19: Optima and Optima′ against Figure 3A (Malawi)"
+            - href: analyses/20_optima_agents/SUMMARY.md
+              text: "20: Optima′ as agents, against its own ODE"
+            - href: analyses/21_seeding/SUMMARY.md
+              text: "21: Seeding options on the path HIVsim → EMOD′-fixed"
+            - href: analyses/22_optima_host/SUMMARY.md
+              text: "22: Optima's population label, and CascadeHost on Optima′'s …"
+            - href: analyses/23_optima_cascade_table/SUMMARY.md
+              text: "23: Optima's cascade as a table"
+            - href: analyses/24_cascade_swap/SUMMARY.md
+              text: "24: The cascade step (C) between EMOD′-fixed and Optima′, …"
+            - href: analyses/25_emod_all_sets/SUMMARY.md
+              text: "25: EMOD with both fixes over all 250 calibrated sets"
+            - href: analyses/26_optima_modules/SUMMARY.md
+              text: "26: Optima′ as agent modules"
+            - href: analyses/27_h_swap/SUMMARY.md
+              text: "27: The H step (natural history and ART biology) between …"
+            - href: analyses/28_tier2_refit/SUMMARY.md
+              text: "28: Tier 2, the compensated refit, on the cascade step"
+            - href: analyses/29_h_refit/SUMMARY.md
+              text: "29: The H step (with C and C+H), both ways, uncalibrated and …"
+            - href: analyses/30_emod_campaign_2022/SUMMARY.md
+              text: "30: EMOD with the campaign behind the published results"
+            - href: analyses/31_emod_dying/SUMMARY.md
+              text: "31: EMOD′'s interventions see deaths from any cause"
+            - href: analyses/32_art_infectiousness/SUMMARY.md
+              text: "32: The infectiousness-on-ART lever, EMOD′ ↔ Optima′"
+            - href: analyses/33_release_furthest/SUMMARY.md
+              text: "33: Release check, and the furthest hybrid both ways"
+            - href: analyses/34_optima_network/SUMMARY.md
+              text: "34: Optima′ with a network (level 2)"
+            - href: analyses/35_tlo_port/README.md
+              text: "35: Thanzi La Onse (TLO) on Starsim, for Malawi"
+            - href: analyses/36_network_swap/SUMMARY.md
+              text: "36: The network swap into Optima′, through the middle step"
+            - href: analyses/40_newborn_crn/SUMMARY.md
+              text: "40: Common random numbers for newborns"
+            # END generated: analyses-sidebar
+
+    - id: record
+      title: Record
+      contents:
+        - href: docs/README.md
+          text: "**Map of the docs**"
+        - href: docs/naming.md
+          text: Naming
+        - href: docs/vision.md
+          text: The proposal
+        - href: docs/core_question.md
+          text: The core question
+        - href: docs/narrative_draft.md
+          text: Draft introduction
+        - section: Design
+          contents:
+            - docs/components.md
+            - docs/components_reference.md
+            - docs/swap_design.md
+        - section: Interim (15 Dec)
+          contents:
+            - docs/interim/README.md
+            - docs/interim/figures_fidelity.md
+            - docs/interim/figures_decomposition.md
+            - docs/interim/networks/figures_networks.md
+            - docs/interim/art_side/art_side.md
+        - section: Plan and status
+          contents:
+            - docs/plan.md
+            - docs/status_2026-12-03.md
+            - docs/readouts/2026-11-10_sprint3/README.md
+            - docs/readouts/2026-11-10_sprint3/model_stats.md
+            - docs/prompts.md
+            - docs/cleanup_2026-12-13.md
+        - section: The models as found
+          contents:
+            - docs/emod_inventory.md
+            - docs/optima_inventory.md
+            - docs/targets.md
+        - section: Synthesis
+          contents:
+            - docs/synthesis_scoping.md
+            - docs/synthesis/structure_population_version.md
+            - docs/synthesis/network_transmission.md
+            - docs/synthesis/natural_history.md
+            - docs/synthesis/interventions.md
+            - docs/synthesis/core_interfaces.md
+            - docs/synthesis/pars.md
+            - docs/synthesis/population_check.md
+            - docs/synthesis/synth_hiv.md
+            - docs/synthesis/first_run.md
+            - docs/synthesis/pmed_2026.md
+        - section: TLO
+          contents:
+            - docs/tlo/scoping.md
+            - docs/tlo/run_2026-12-13.md
+
+format:
+  html:
+    from: markdown+gfm_auto_identifiers+lists_without_preceding_blankline-tex_math_dollars # As on GitHub: links to headings, lists right after a line of text, and a $ is a dollar, not maths
+    theme:
+      light: cosmo
+      dark: darkly
+    css: styles.css
+    mainfont: Raleway
+    toc: true
+    toc-depth: 3
+    code-copy: true
+    code-overflow: scroll
+    grid:
+      body-width: 1100px
+    highlight-style: github
+    filters:
+      - _filters/links.lua
