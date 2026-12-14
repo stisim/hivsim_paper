@@ -59,16 +59,16 @@ The test checks two things: untreated median survival at 35 lies in 9.5-12 (4× 
 
 **Parameters:** `DEFAULTS` holds the Malawi values, else the modal (or middle) value of each prior, by SAS name. `pars.sample()` overrides them.
 
-[text removed from history]
+## Points to clarify with the Synthesis team (followed here as we read them, unless noted)
 
-[text removed from history]
-   [text removed from history]
-   [text removed from history]
-   [text removed from history]
-   [text removed from history]
-   - **Worth asking UCL.**
-[text removed from history]
-[text removed from history]
+1. **`altered_adh_sec_line` is not assigned a value in MLW21Jan25 as we read it** (it is used at L9424/L9489).
+   - If so, `adhav` would become missing at the start of second or third line.
+   - Adherence would then be missing, then 0 at the clip (`. lt 0` is true, L10017). Only an alert boost or the women's override (adh < 0.8 → 0.9) lifts it.
+   - Second line would then almost always fail.
+   - Here the default is 0 (no change); `sas_missing_adh_sec_line=True` follows the SAS as read.
+   - To clarify: is `altered_adh_sec_line` set elsewhere (e.g. in an include we don't have)?
+2. **The CD4 floor after interruption.** Our reading: the floor at the pre-stop CD4 (`max(cmin_tm1, z)`, L9147) doesn't carry through to `cd4`, which is set by `cd4 = cd4_tm1 + cc_tm1` (L11001). So the floor only sets `resumec`, and we don't find `resumec` reset. To clarify: is the floor meant to apply to `cd4`, and is `resumec` reset somewhere?
+3. **`zero_3tc_activity_m184` and K65R.** It sets `r_3tc` = 1 for K65R (or Q151M), not M184V (L12031). To clarify: is M184V intended here?
 
 ## Open questions
 

@@ -14,7 +14,7 @@ import check_hiv as ch # noqa: E402
 
 def test_untreated_survival():
     """ Untreated median survival from infection at 35 is near the pre-ART cohorts' ~10 years: catches a hazard on the
-    [text removed from history]
+    other time scale (per year vs per quarter) or a CD4/VL band off by one """
     log = ch.make(n=2000, years=40, seed=11, ages=(35,)).interventions.cohort.log
     last = {}
     for rec in log:

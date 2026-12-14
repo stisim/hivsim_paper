@@ -101,7 +101,7 @@ Part: interventions unless stated. Difficulty S/M/L.
   - ≥1 year on ART: /2;
   - sex workers: `sw_higher_int`.
 - After interrupting, a share `prob_lost_art` (0.5–0.9, ×1.5/×2 by adherence) are also lost from care; the rest stay in care off ART (9235–9241).
-[text removed from history]
+- Some interruptions go unnoticed by the clinic (`clinic_not_aw_int_frac` 0.1–0.9): a VL test then declares failure, since the clinic doesn't know the person stopped.
 
 **Supply interruption.** S. 0.003 per quarter; resumes with 0.8 per quarter (9184–9190, 9262–9265).
 

@@ -52,11 +52,11 @@ The published 2024 total is 22,689 new infections; the accepted draws give a med
 
 ## Discrepancies and likely causes (not tuned)
 
-[text removed from history]
+1. **Incidence rises after 2020 and is about twice the published 2024 value.** The run-level `ych2_risk_beh_newp`, drawn from 1.05 and 1.1, raises new partners by 5–10% a year from 2018 (mean newp of men goes from 0.34 to 0.46, 2020 to 2024). Rerunning the 18 accepted draws with `ych2_risk_beh_newp` = 1 gives a median of 26.6k infections in 2024 (35.3k in 2020) instead of 42.3k (37.5k). That is close to the published 22.7k. This is `pars.md`'s point 5: in our reading of the SAS text, the 2021 redraw sits inside a `*` comment, and SAS would still run the macro call, which would make the factor per-person, per-quarter noise around 1 rather than a run-level trend. We may have misread this; it is the clearest point to clarify with UCL. It is not tuned here.
 2. **Too many infections are attributed to undiagnosed sources** (about 80% against 65–68%), and too few to people on or off ART. About 57% of the 2020–24 infections come from partners in primary infection: band 6 for new partners, and for the long-term partner one whose virtual partner was infected in the same step and transmits at `tr_rate_primary`. Primary sources are all undiagnosed. Whether Synthesis has the same primary share is unknown without its `s_I_*` outputs. Candidates:
    - the activity weighting (recently infected people have high newp);
    - the long-term partner's same-step primary rule;
-   [text removed from history]
+   - the points to clarify in the published split (`synthesis_scoping.md`, finding 1).
 
    The share drawn as diagnosed-never-treated is near 0 in most runs, because ART coverage among the diagnosed is above 95% by 2020.
 3. **HIV deaths look low after 2010** (4–6k a year nationally, against roughly 10k or more a year in UNAIDS estimates for Malawi). Deaths in 2004 (63k) are in the expected range, so the gap is on ART. Candidates: `fold_decr_hivdeath` = 0.15 (Malawi) with `ind_effect_art_hiv_disease_death`, and the absent toxicity, prophylaxis, CVD and TB-on-ART terms that H leaves out. Not checked against Synthesis's own deaths.

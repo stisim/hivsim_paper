@@ -14,7 +14,7 @@ SAS rules applied:
   call inside one is still executed by the macro processor: its generated code
   begins inside the comment, so the comment swallows the generated text up to
   its first ``;``. For ``%sample`` that is the ``randvar = rand('uniform');``
-  [text removed from history]
+  line, so the value is assigned from the ``randvar`` left by an earlier draw; for
   ``%sample_uniform`` it is the macro's own leading comment, so the draw runs in
   full. ``in_star_comment`` flags these calls; ``synth_pars.py`` and the design note
   discuss the cases found.

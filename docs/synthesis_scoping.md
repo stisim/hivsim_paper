@@ -27,7 +27,7 @@ HIV Synthesis is one of the four models in Figure 3A of Bansi-Matharu et al. (20
 | Part | Synthesis | Nearest thing we have | Fit |
 |---|---|---|---|
 | Population | Closed cohort entering at 15 from a table; other-cause deaths by table; pregnancy that needs a partner and produces no child | None (EMOD′, Optima′ and HIVsim all have dynamic or forced populations) | New module; swapping it changes what drives growth |
-[text removed from history]
+| Network | New partners: Markov count per quarter, one partner age band per quarter, partner drawn from activity-weighted totals. Long-term partner: virtual, with rule-based balancing | **Optima′ level 2** (`models/optima/v4/acts.py`, built 13 Dec): one-way, one-step contacts drawn from partner groups | New partners reuse level 2 with activity-weighted drawing; the long-term partner doesn't fit edges |
 | Disease | VL-banded infectiousness per partner-quarter; VL/CD4 dynamics; adherence; resistance; toxicity; WHO/ADC events; MTCT as counters | `EmodH`, `OptimaH` behind the H interface | Reduced version: medium; faithful: large. H's interface needs regimens, VL, adherence and events |
 | Interventions | Individual rates (like EMOD), no targets | The condensed cascade table | Mostly fits as rate rows, with extensions (places, an adherence column, monitoring, regimens) |
 | Measurement | Figure 3A categories assigned by chance from population proportions at infection | Our source tracing (`common/transmission.py`) | Synthesis′ needs both: its proportional attribution for equivalence, true tracing for swaps |
@@ -36,15 +36,25 @@ HIV Synthesis is one of the four models in Figure 3A of Bansi-Matharu et al. (20
 
 *Update, 13 Dec (`synthesis/pmed_2026.md`): the PLoS Med 2026 deaths paper deposits Synthesis's code on Figshare (Zimbabwe, `ZIM21Jan25`). Its Malawi twin `MLW21Jan25` (branch `Deaths-cascade`) differs only in the Malawi include, age table and calibration windows, and both contain the infection-source split. So the version question has a published answer without asking UCL: **Synthesis′ targets `MLW21Jan25` with `malawi_parameters.sas`.** Points 1 and 3 below still hold for the exact Lancet Global Health runs and parameter sets.*
 
-[text removed from history]
-   - a counter reset typo;
-   [text removed from history]
-   [text removed from history]
-   [text removed from history]
+1. **Core can't reproduce Figure 3A.** Core outputs only "diagnosed" and "diagnosed, never on ART" for the source. The on-ART vs interrupted split is in non-core code on branch `Deaths-cascade` (files `Malawi/hiv_synthesis_mlw12Jun24.sas` through `MLW27Feb25.sas`). In our reading, a few points in that code are worth clarifying with the Synthesis team (detail in `synthesis/structure_population_version.md`):
+   - one counter reset names `undiag_newp` where `I_undiag_newp` might be intended;
+   - one sub-category uses the proportion of another (`t_p_onart_lt6m_nvs` for > 6 months);
+   - long-term partners known to be on ART are split at random between on and off ART;
+   - the sums aren't limited to new infections, so flags from earlier steps may carry over, depending on the enclosing block.
 
    Which file and parameters produced the published figure isn't confirmed.
 2. **Sources are drawn, not traced.** Because partners aren't agents, the share of infections from people on ART is the population's share among sources with that viral load, drawn after the fact. Once partners are real agents (in Synthesis′), sources can be traced. The difference between drawn and traced attribution is itself a result, and a caution about Figure 3A.
 3. **There is nothing to run here.** There is no SAS, no Python port, and random numbers are unseeded (a fixed-seed copy was added in Nov 2026). Verification has to compare distributions against UCL's accepted runs. SAS OnDemand for Academics (free) could probably run small populations.
+
+## Points to clarify with the Synthesis team
+
+From our reading of `MLW21Jan25` and `malawi_parameters.sas` (read, not run; we may have misread). Synthesis′ follows the SAS as we read it unless noted; detail and line references are in the linked notes.
+- **The 2021 in-loop redraw of `ych_risk_beh_newp`/`ych2_risk_beh_newp`** (3321–3323) sits inside a `*` comment; SAS would still run the macro calls, making the factor per-person, per-quarter noise rather than a run-level trend. Are these lines run, and which trend is intended? This matters most for 2020–24 incidence (`synthesis/pars.md` point 5, `synthesis/first_run.md`).
+- **`altered_adh_sec_line`** (used at L9424/L9489) is not assigned a value in the file; is it set elsewhere? Synthesis′ uses 0 by default, with `sas_missing_adh_sec_line=True` to follow the SAS as read (`synthesis/synth_hiv.md`).
+- **`prob_stop_breastfeeding_yr2`** is not assigned a value (line 199 samples into `_yr1` again); is it set elsewhere? (`synthesis/pars.md`, `synthesis/population_check.md`).
+- **The CD4 floor after interruption** (L9147) and `cd4 = cd4_tm1 + cc_tm1` (L11001); `zero_3tc_activity_m184` with K65R rather than M184V (L12031) (`synthesis/synth_hiv.md`).
+- **Smaller points:** the reuse of the step's earlier `e` in the men's ≥10 branch (3624); `abp` in the SBP ≥ 180 branch (3206); the pregnancy draws with 2 or more new partners (4484–4496); the Malawi include's order relative to derived parameters, and the commented-out `fold_change_in_risk_base_rate` (MW 39) (`synthesis/network_transmission.md`, `synthesis/population_check.md`, `synthesis/pars.md`).
+- **The infection-source split** (finding 1 above; `synthesis/structure_population_version.md`, Risks 1).
 
 ## Decisions it would need (beyond those of 13 Dec)
 
@@ -68,7 +78,7 @@ HIV Synthesis is one of the four models in Figure 3A of Bansi-Matharu et al. (20
 **0. Ask UCL** (now; nothing else is reliable without it):
 - the file, commit and parameter include behind the published Malawi Figure 3A;
 - the accepted runs' outputs (sampled parameters, quarterly sums, `s_I_*` source counts) and accepted run IDs;
-[text removed from history]
+- how the on-ART/interrupted split was made, and the points listed above;
 - ideally, a few fixed-seed runs at Malawi settings.
 
 **1. Synthesis′ as agents, reduced, equivalent in distribution.** Each module is checked against UCL's runs (prevalence, incidence, PLHIV, on ART, suppressed, deaths, Figure 3A shares, by year).

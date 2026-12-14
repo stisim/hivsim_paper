@@ -126,7 +126,7 @@ The rules are reapplied after the fact in `create_wide_file_malawi_27Feb25.sas` 
 - **Most likely: branch `Deaths-cascade`** (by the paper's first author). Its Malawi files are mid-2024 core snapshots with the April 2024 source code: `mlw12Jun24` (a0b60c61), `mlw18Jul24` (bf2a4097), `MLW04Dec24`, `MLW21Jan25`, `MLW27Feb25` (65dc1147), with `create_wide_file_malawi_27Feb25.sas` (Mar 2025).
   - Guess: June/July 2024 for the first submission, Feb 2025 for revisions or the PLoS Med deaths paper. **Not confirmed.**
   - `MLW21Jan25`'s header says the Malawi age categories were missing before: the age distribution changed between versions.
-  [text removed from history]
+  - `mlw24Jun24`, in the copy on the public branch, contains unresolved merge markers (Malawi vs SA include); we used MLW21Jan25 instead. To clarify with UCL: which file produced the published Malawi runs?
   - Zimbabwe has a `*_Figshare.sas` copy, so code may be deposited on Figshare.
 - **Ask UCL for:**
   - the file and commit behind the published Malawi Figure 3A, with its parameter include;
@@ -136,7 +136,7 @@ The rules are reapplied after the fact in `create_wide_file_malawi_27Feb25.sas` 
 - **Running it:**
   - There's no Python port.
   - `tests/test_sas_code.py` is a static check only: each `%sample` has matching value and probability lists, and probabilities sum to 1.
-  [text removed from history]
+  - `hiv_synthesis_reworked.sas` (Oct–Nov 2026) is an I/O-optimised SAS version: random calls and formulas preserved, with no scientific changes (per its header). `compare_output_with_reworked.sas` checks the two against each other exactly.
   - **SAS OnDemand for Academics** (free, in the browser) should run it: base SAS DATA steps, macros, `%sysfunc`. Expect slow runs and storage limits (guess: hours per 100k run). A smaller `&population` is the practical route.
   - **Altair SLC (WPS)** runs most base SAS, but `abort abend`, `call streaminit` and `rand('beta')` are untested, and licensing is unclear.
 
@@ -168,16 +168,16 @@ Cancer, diabetes and kidney disease are negligible (cancer appears once, in a co
 
 ## Risks
 
-[text removed from history]
-   [text removed from history]
-   [text removed from history]
-   [text removed from history]
-   [text removed from history]
+1. **Figure 3A needs non-core code** (`Deaths-cascade`), with points to clarify with the Synthesis team:
+   - the reset at mlw12Jun24 6686, mlw18Jul24 6652 and MLW27Feb25 7208 reads `undiag_newp=0`, where our reading expected `I_undiag_newp=0`. To clarify: is `I_undiag_newp` reset elsewhere?
+   - the over-6-months long-term-partner draw uses `t_p_onart_lt6m_nvs` (MLW27Feb25 8076; sub-categories only). To clarify: is the < 6 months share intended there?
+   - a long-term partner recorded as on ART (`epart_tm1`) is still split at random between on and off ART. To clarify: is this by design?
+   - the `s_I_*` sums aren't limited to `primary = 1` (19239, 19454). Whether flags from earlier steps carry over depends on whether the block is inside `if caldate{t}=infection` (7307), which our reading couldn't settle. To clarify: which applies?
 
-   [text removed from history]
+   We would want these answered before taking 22,689 and the shares as the target.
 2. **The version isn't confirmed:** several Malawi files, one with merge-conflict markers; the Malawi age distribution fixed in Jan 2025; seeding in 1989.25 though the run starts in 1984.
 3. **No exact check possible:** no SAS here, unseeded random numbers, prior-plus-rejection. Validation compares distributions against UCL's accepted runs.
 4. **Population:** the closed cohort (no births; entry independent of AIDS deaths) and pregnancy that needs a partner don't fit Starsim's population part or decision 4 without new modules.
-[text removed from history]
+5. **The one-step lag and fixed order:** HIV deaths before other causes; sums include those dying this step. A different ordering or lag would bias incidence systematically.
 6. **Scale:** about 24k lines, about 240 run-level draws, about 3,300 output sums. Hypertension/CVD is about 1,000 lines with little HIV effect: drop it and keep it as competing mortality (costing only exact random-number matching).
 7. **SAS comment rules** (`*…;` runs to the next semicolon): some lines that look live are commented out (the `ts1m` lines). Any automatic or AI-assisted translation must handle this.
