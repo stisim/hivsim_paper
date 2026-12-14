@@ -36,6 +36,7 @@ E, O, HV = 'emod', 'optima', 'hivsim'
 COUNTS = ['new_infections', 'plhiv', 'on_art_n', 'hiv_deaths']
 SHARES = ['undiagnosed', 'diagnosed_naive', 'on_art', 'interrupted']
 OTHER = ['art_coverage', 'share_deaths_on_art']
+DEATHS_BY = ['hiv_deaths_15plus', 'd_undiagnosed', 'd_diagnosed_naive', 'd_on_art', 'd_interrupted'] # HIV deaths by status at death, where a table has them
 YEARS = [2020, 2024]
 
 
@@ -69,6 +70,13 @@ def a38_choice(direction, short):
     return a16_choice(direction, short)
 
 
+def a38o_choice(direction, short):
+    """ Analysis 38's HIVsim ↔ Optima′ arms, named D, RN, V, C (H = HIVsim, O = Optima′); Optima′'s D, RN and V go together """
+    m = {'H': HV, 'O': O}
+    d, rn, v, c = (m[ch] for ch in short)
+    return dict(D=d, RN=rn, S=v, T=v, H=v, C=c)
+
+
 SOURCES = [
     dict(id='a33', path='analyses/33_release_furthest/outputs/cells.csv', kind='cells', choice=a33_choice, priority=1,
          label='Analysis 33: EMOD′ ↔ Optima′, C and H',
@@ -83,6 +91,10 @@ SOURCES = [
          label='Analysis 38: HIVsim ↔ EMOD′, every subset of D, RN, V, C',
          note='All 16 hybrids of D, RN, V (S+T+H together) and C between HIVsim and EMOD′, with the bridges of analysis 38 (HIVsim\'s disease seeded in 1985 on EMOD′\'s network or population, mother-to-child transmission at birth on EMOD′\'s population, HIVsim\'s care on EMOD′\'s disease). EMOD′ sets 0, 25, 50 × 16 seeds (48 cells, paired); HIVsim provisional, uncalibrated. Starsim 4.0.1 / STIsim 2.0.0. Means over all cells, including runs whose epidemic did not take off.',
          ends=lambda direction: ((direction, 'HHHH'), (direction, 'EEEE'))),
+    dict(id='a38o', path='analyses/38_hivsim_bridges/outputs/cells_optima.csv', kind='cells', choice=a38o_choice, priority=5, direction='hivsim_optima',
+         label='Analysis 38: HIVsim ↔ Optima′, the cascade both ways',
+         note='HIVsim and Optima′ (level 1) own, Optima′\'s cascade in HIVsim (HHHO) and HIVsim\'s cascade in Optima′ (OOOH; HIVsim\'s care as one intervention on Optima′\'s people). 16 seeds, each model\'s own parameter set 0 (16 cells, paired by seed); HIVsim provisional, uncalibrated. Starsim 4.0.1 / STIsim 2.0.0. The share of the gap closed is against HIVsim own (0) and Optima′ own (1), also for OOOH.',
+         ends=lambda direction: ((direction, 'HHHH'), (direction, 'OOOO'))),
     dict(id='a16', path='analyses/16_hivsim_to_emod/outputs/means_fixed.csv', kind='means', choice=a16_choice, priority=4, direction='hivsim',
          label='Analysis 16: HIVsim → EMOD′ path (fixed EMOD′)',
          note='One path, swapping EMOD′\'s parts into HIVsim in the order C, then S+T+H together (EMOD′\'s disease), then RN, then D. 200 seeds, one parameter set each (HIVsim provisional, uncalibrated; EMOD′ set 0 with the two fixes of analysis 17). Older pins (Starsim 4.0.0rc3). Means over all cells, including runs whose epidemic did not take off.',
@@ -261,12 +273,98 @@ def from_cells(src, df):
                 continue
             base = df[(df.direction == bd) & (df.calibration == cal) & (df.arm == ba) & (df.year == y)].set_index('cell')
             oth = df[(df.direction == od) & (df.calibration == cal) & (df.arm == oa) & (df.year == y)].set_index('cell')
-            m = {q: ci(dy[q]) for q in COUNTS + SHARES + OTHER if q in dy}
+            m = {q: ci(dy[q]) for q in COUNTS + SHARES + OTHER + DEATHS_BY if q in dy}
             years[y] = dict(metrics=m, closure=closure(dy[COUNTS + SHARES], base[COUNTS + SHARES], oth[COUNTS + SHARES]) if len(base) and len(oth) else {},
                             took_off=int(dy.took_off.sum()) if 'took_off' in dy else None)
         recs.append(dict(source=src['id'], direction=direction, arm=arm, calibration=cal, choice=choice, key=key(choice),
                          base=f'{src["id"]}|{bd}|{cal}|{ba}', other=f'{src["id"]}|{od}|{cal}|{oa}', years=years))
     return recs
+
+
+def part_name(slots):
+    """ D, RN, V (= S+T+H), C or their union, e.g. 'D+RN+V' """
+    names = [s for s in slots if s not in ('S', 'T', 'H')] if {'S', 'T', 'H'} <= set(slots) else list(slots)
+    if {'S', 'T', 'H'} <= set(slots):
+        names.insert(names.index('C') if 'C' in names else len(names), 'V')
+    return '+'.join(names)
+
+
+def lattices(src, df, recs):
+    """ Every complete lattice of hybrids in a per-cell source, with the Shapley value of each part per output and year.
+    Anchored at each end model of the source, a record's swap set is the (slot, model) pairs where it differs from the anchor.
+    The parts are the minimal non-empty swap sets; the lattice is complete when they are disjoint, there are at least two,
+    and every union of them is a record. Shapley values are computed per cell and given with the 95% t interval over cells
+    (cells with any missing value dropped), as analysis 38 does """
+    from math import factorial
+    from itertools import product
+    df = df.copy()
+    if 'direction' not in df:
+        df['direction'] = src['direction']
+    if 'calibration' not in df:
+        df['calibration'] = 'uncalibrated'
+    if 'on_art_n' not in df and 'on_art_count' in df:
+        df['on_art_n'] = df['on_art_count']
+    qs = [q for q in COUNTS + SHARES + DEATHS_BY if q in df]
+    out, seen = [], set()
+    for cal in sorted({r['calibration'] for r in recs}):
+        R = [r for r in recs if r['calibration'] == cal]
+        rid = lambda r: f'{src["id"]}|{r["direction"]}|{cal}|{r["arm"]}'
+        byid = {rid(r): r for r in R}
+        anchors = []
+        for d in sorted({r['direction'] for r in R}):
+            for ed, ea in src['ends'](d):
+                a = byid.get(f'{src["id"]}|{ed}|{cal}|{ea}')
+                if a is not None and a not in anchors:
+                    anchors.append(a)
+        for a in anchors:
+            sw = {rid(r): frozenset((s, r['choice'][s]) for s in SLOTS if r['choice'][s] != a['choice'][s]) for r in R}
+            sets = {v for v in sw.values() if v}
+            atoms = sorted([v for v in sets if not any(w < v for w in sets)], key=lambda v: min(SLOTS.index(s) for s, _ in v))
+            slots = [s for v in atoms for s, _ in v]
+            k = len(atoms)
+            if k < 2 or len(slots) != len(set(slots)):
+                continue
+            nodes = {}
+            for bits in product('01', repeat=k):
+                u = frozenset().union(*[v for v, b in zip(atoms, bits) if b == '1'])
+                hit = [i for i, v in sw.items() if v == u]
+                if not hit:
+                    break
+                nodes[''.join(bits)] = hit[0]
+            if len(nodes) < 2**k or frozenset(nodes.values()) in seen:
+                continue
+            seen.add(frozenset(nodes.values()))
+            parts = [dict(name=part_name([s for s in SLOTS if s in {x for x, _ in v}]), slots=[s for s in SLOTS if s in {x for x, _ in v}],
+                          frm=a['choice'][next(iter(v))[0]], to=next(iter(v))[1]) for v in atoms]
+            shap, total = {}, {}
+            for y in YEARS:
+                sub = df[(df.calibration == cal) & (df.year == y)]
+                piv = {}
+                for bits, i in nodes.items():
+                    r = byid[i]
+                    piv[bits] = sub[(sub.direction == r['direction']) & (sub.arm == r['arm'])].set_index('cell')
+                if any(v.empty for v in piv.values()):
+                    continue
+                shap[y], total[y] = {}, {}
+                for q in qs:
+                    w = pd.DataFrame({b: v[q] for b, v in piv.items()})
+                    vals = []
+                    for j in range(k):
+                        val = pd.Series(0.0, index=w.index)
+                        for bits in nodes:
+                            if bits[j] == '1':
+                                continue
+                            n1 = bits.count('1')
+                            wt = factorial(n1)*factorial(k - n1 - 1)/factorial(k)
+                            val = val + wt*(w[bits[:j] + '1' + bits[j + 1:]] - w[bits])
+                        vals.append(ci(val.dropna()))
+                    shap[y][q] = vals
+                    total[y][q] = ci((w['1'*k] - w['0'*k]).dropna())
+            top = nodes['1'*k]
+            out.append(dict(id=f'{rid(a)}|lattice', source=src['id'], calibration=cal, base=rid(a), top=top, parts=parts,
+                            nodes=[dict(bits=b, rec=i) for b, i in nodes.items()], shapley=shap, total=total))
+            print(f'  {src["id"]}: complete lattice of {k} parts ({", ".join(p["name"] for p in parts)}) from {a["arm"]} ({a["direction"]}, {cal}), {2**k} hybrids')
+    return out
 
 
 def from_means(src, df):
@@ -361,7 +459,7 @@ def rounded(x):
 
 
 def build():
-    recs, sources = [], []
+    recs, sources, lats = [], [], []
     for src in SOURCES:
         p = REPO / src['path']
         if not p.exists():
@@ -371,6 +469,8 @@ def build():
         r = from_cells(src, df) if src['kind'] == 'cells' else from_means(src, df)
         print(f'{src["id"]}: {len(r)} records from {src["path"]}')
         recs += r
+        if src['kind'] == 'cells':
+            lats += lattices(src, df, r)
         sources.append({k: src[k] for k in ('id', 'label', 'note', 'priority', 'path')})
     mrecs, msources, mseries = model_records()
     recs += mrecs
@@ -381,14 +481,14 @@ def build():
         for (k, metric), d in t.groupby(['key', 'metric']):
             traj.setdefault(k, {'store': d.store.iloc[0], 'n': int(d.n.iloc[0])})[metric] = d[['year', 'mean', 'lo', 'hi']].values.tolist()
     traj.update(mseries)
-    data = rounded(dict(slots=SLOTS, years=YEARS, sources=sources, records=recs, fig3a=fig3a(), trajectories=traj, deaths_published=published_deaths(),
+    data = rounded(dict(slots=SLOTS, years=YEARS, sources=sources, records=recs, lattices=lats, fig3a=fig3a(), trajectories=traj, deaths_published=published_deaths(),
                         built=pd.Timestamp.now().strftime('%Y-%m-%d')))
     js = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
     html = HTML.read_text()
     html, n = re.subn(r'(<script id="data" type="application/json">).*?(</script>)', lambda m: m.group(1) + js + m.group(2), html, count=1, flags=re.S)
     assert n == 1, 'index.html has no <script id="data" type="application/json"> block'
     HTML.write_text(html)
-    print(f'Wrote {HTML.relative_to(REPO)}: {len(recs)} records, {len(set(r["key"] for r in recs))} slot combinations, {len(js)/1e3:.0f} kB of data, {len(html)/1e3:.0f} kB in all')
+    print(f'Wrote {HTML.relative_to(REPO)}: {len(recs)} records, {len(lats)} lattices, {len(set(r["key"] for r in recs))} slot combinations, {len(js)/1e3:.0f} kB of data, {len(html)/1e3:.0f} kB in all')
 
 
 if __name__ == '__main__':
