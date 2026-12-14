@@ -3,7 +3,7 @@ Synthesis′ end to end at Malawi settings, 1984-2025, proportional mode: runs o
 parallel, each saved as its step outputs (synth_outputs.SynthOutputs), its infection log (SynthT) and its draw.
 Outputs go to raw_results/synthesis/<name>/ (gitignored).
 
-    python run_malawi.py <name> --draws 0-19 --seeds 1 [--n 100000] [--workers 20] [--mode proportional]
+    python run_malawi.py <name> --draws 0-19 --seeds 1 [--n 100000] [--workers 20] [--mode proportional] [--pars ych_reading=quarter]
     python run_malawi.py <name> --summary          # tables from a finished set
 """
 import sys
@@ -30,13 +30,13 @@ def rng_list(s):
 
 def one(args):
     """ One run; returns its key """
-    draw, seed, n, mode, folder = args
+    draw, seed, n, mode, folder, over = args
     import components
     key = f'd{draw:04d}_s{seed:03d}'
     f = folder / f'{key}.csv.gz'
     if f.exists():
         return key
-    sim = components.make_sim(n=n, seed=seed, par_seed=draw, mode=mode, verbose=0)
+    sim = components.make_sim(n=n, seed=seed, par_seed=draw, mode=mode, pars=over, verbose=0)
     sim.run()
     sim.analyzers.synth_outputs.df().assign(draw=draw, seed=seed).to_csv(f, index=False)
     sim.diseases.synth_t.log().assign(draw=draw, seed=seed).to_csv(folder / f"{key}_log.csv.gz", index=False)
@@ -77,11 +77,14 @@ def main():
     ap.add_argument('--workers', type=int, default=20)
     ap.add_argument('--mode', default='proportional')
     ap.add_argument('--summary', action='store_true')
+    ap.add_argument('--pars', nargs='*', default=[], help='overrides by name, key=value (numbers parsed)')
     a = ap.parse_args()
     folder = OUT / a.name
     folder.mkdir(parents=True, exist_ok=True)
     if not a.summary:
-        jobs = [(d, s, a.n, a.mode, folder) for d in rng_list(a.draws) for s in rng_list(a.seeds)]
+        num = lambda v: float(v) if v.replace('.', '', 1).replace('-', '', 1).isdigit() else v
+        over = {k: num(v) for k, v in (p.split('=', 1) for p in a.pars)}
+        jobs = [(d, s, a.n, a.mode, folder, over) for d in rng_list(a.draws) for s in rng_list(a.seeds)]
         with Pool(min(a.workers, len(jobs))) as pool:
             for i, key in enumerate(pool.imap_unordered(one, jobs)):
                 print(f'{i + 1}/{len(jobs)} {key}', flush=True)

@@ -124,11 +124,23 @@ DEFAULTS = dict(
     rred_a_p=3, newp_factor=1, rred_initial=1, p_rred_p=0.3, p_hsb_p=0.08, conc_ep=1, higher_newp_with_lower_adhav=0,
     ch_risk_diag=0.8, ch_risk_diag_newp=0.8, ych_risk_beh_newp=0.8, ych2_risk_beh_newp=1.0, ych_risk_beh_ep=0.9,
     eprate=0.1, rate_sti=1/20, rate_persist_sti=1/5,
+    # Which reading of SAS 3321-3323 (the in-loop %sample calls after `*In 2021`, synth_pars.py note 5): 'run' (the
+    # run-level ych_risk_beh_newp, ych2_risk_beh_newp, a trend) or 'quarter' (SAS runs the macro calls: each person's
+    # values are redrawn each quarter, after rred_rc is computed; ych_risk_beh_newp from the previous quarter's
+    # uniform, ych2_risk_beh_newp from a fresh one, so rred_rc uses the draws of one and two quarters before)
+    ych_reading='run',
+    # Traced mode only, a diagnostic departure: weight partners by their newp of the previous step ('lagged',
+    # Synthesis's t_ totals) or of this step ('current')
+    pool_newp='lagged',
     rr_sw_age_1519=0.80, rr_sw_age_2534=0.30, rr_sw_age_3549=0.03, rr_sw_life_sex_risk_3=10, rr_sw_prev_sw=10,
     age_effect_stop_sexwork=3, base_rate_sw=0.002, base_rate_stop_sexwork=0.015, sw_trans_matrix=2, p_rred_sw_newp=0.03,
     art_intro_date=2004,
     fold_change_w=2, fold_change_yw=6, fold_change_sti=2, # Also transmission's (transmission.DEFAULTS)
 )
+
+# SAS 3322-3323's distributions (synth_pars.IN_LOOP): (values, probabilities) of ych_risk_beh_newp, ych2_risk_beh_newp
+IN_LOOP_DISTS = (([0.5, 0.6, 0.7, 0.8, 0.9, 1.0], [0.05, 0.15, 0.30, 0.35, 0.10, 0.05]),
+                 ([0.975, 0.990, 0.995, 1, 1/0.995, 1/0.990, 1/0.975], [0.05, 0.05, 0.15, 0.5, 0.15, 0.05, 0.05]))
 
 AGE5 = np.array([15, 25, 35, 45, 55, 65]) # Synthesis's 10-year bands, 1–5 (ageg)
 
@@ -199,6 +211,7 @@ class SynthPartners(ss.Network):
         super().__init__(name=name, **kwargs)
         assert mode in ('proportional', 'traced') and cap in ('poisson', 'binomial')
         self.sp = {**DEFAULTS, **{k: v for k, v in (pars or {}).items() if k in DEFAULTS}}
+        assert self.sp['ych_reading'] in ('run', 'quarter') and self.sp['pool_newp'] in ('lagged', 'current')
         self.mode, self.cap, self.pop_scale, self.feedback, self.seed_offset = mode, cap, pop_scale, feedback, seed_offset
         self.meta.kind = np.int8
         self.define_states(
@@ -216,6 +229,7 @@ class SynthPartners(ss.Network):
             ss.BoolArr('registd_tm1', default=False), ss.BoolArr('registd_tm2', default=False),
             ss.FloatArr('ti_registd'), # The step diagnosis was first seen (Synthesis's date1pos)
             ss.IntArr('ti_active', default=-1), # The first step aged 15–64 (for the rred_a feedback); -1 not yet
+            ss.FloatArr('ych_now'), ss.FloatArr('ych2_now'), ss.FloatArr('ych_u'), # ych_reading='quarter': each person's draws
         )
         self.totals = {}
         return
@@ -226,6 +240,7 @@ class SynthPartners(ss.Network):
         super().init_pre(sim)
         self.rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         self.rng_partners = np.random.default_rng(sim.pars.rand_seed + self.seed_offset + 1) # Its own, so the behaviour is the same in both modes
+        self.rng_ych = np.random.default_rng(sim.pars.rand_seed + self.seed_offset + 2)
         sp = self.sp
         self.trans_m = np.array(TRANS_M[int(sp['sex_beh_trans_matrix_m'])])
         self.trans_w = np.array(TRANS_W[int(sp['sex_beh_trans_matrix_w'])])
@@ -319,14 +334,28 @@ class SynthPartners(ss.Network):
     def year(self):
         return self.t.now('year')
 
-    def rred_rc(self, year):
-        """ The calendar trend in new partners (3311–3319) """
+    def rred_rc(self, year, u=None):
+        """ The calendar trend in new partners (3311–3319): run-level, or each person's (`u`) with ych_reading='quarter' """
         y1, y2 = self.sp['ych_risk_beh_newp'], self.sp['ych2_risk_beh_newp']
+        if u is not None and self.sp['ych_reading'] == 'quarter':
+            y1, y2 = self.ych_now.raw[u], self.ych2_now.raw[u]
         if year <= 1995:
-            return 1.0
+            return 1.0 + 0*np.asarray(y1)
         if year <= 2018:
             return y1**(min(year, 2000) - 1995)
         return y1**5*y2**(min(year, 2025) - 2018)
+
+    def redraw_ych(self, u):
+        """ ych_reading='quarter': SAS 3322-3323 as executed, after this quarter's rred_rc. The comment `*In 2021` swallows
+        only the first statement the macro generates (randvar = rand('uniform')), so ych_risk_beh_newp reads the uniform
+        left by the last %sample (the previous quarter's 3323), and ych2_risk_beh_newp gets a fresh one """
+        d1, d2 = IN_LOOP_DISTS
+        pick_ = lambda d, x: np.asarray(d[0])[np.searchsorted(np.cumsum(d[1])[:-1], x, side='right')]
+        self.ych_now[u] = pick_(d1, self.ych_u.raw[u])
+        v = self.rng_ych.random(len(u))
+        self.ych2_now[u] = pick_(d2, v)
+        self.ych_u[u] = v
+        return
 
     def ch_risk_beh_ep(self, year):
         """ The calendar trend in long-term partners (3346–3349) """
@@ -425,7 +454,14 @@ class SynthPartners(ss.Network):
         rred_d = np.where(inf0 & (since <= 0.5), crd, np.where(inf0 & (since > 0.5), np.sqrt(crd), 1.0))
         bal = np.where(male, *balance(self.scaled('d_s_newp'))) if self.feedback else 1.0
         rred_ep = np.where(self.ep_tm1.raw[u], sp['conc_ep'], 1.0)
-        rred = sp['newp_factor']*rred_a*self.rred_p.raw[u]*rred_adc*rred_d*self.rred_rc(year)*bal*rred_ep*rred_adhav
+        if sp['ych_reading'] == 'quarter': # Someone's first quarter: the run-level values, and SAS 1806's uniform
+            first = u[np.isnan(self.ych_now.raw[u])]
+            self.ych_now[first], self.ych2_now[first] = sp['ych_risk_beh_newp'], sp['ych2_risk_beh_newp']
+            self.ych_u[first] = self.rng_ych.random(len(first))
+        rrc = self.rred_rc(year, u) # Computed once, before the redraw (3311–3323)
+        if sp['ych_reading'] == 'quarter':
+            self.redraw_ych(u)
+        rred = sp['newp_factor']*rred_a*self.rred_p.raw[u]*rred_adc*rred_d*rrc*bal*rred_ep*rred_adhav
         self.rred[u] = rred
 
         # newp, men (3519–3626)
@@ -446,7 +482,6 @@ class SynthPartners(ss.Network):
         newp = np.where(male, nm, np.where(any_w, nw, 0)).astype(float)
 
         # Sex work: starting (3909–3950), its initial newp_tm1 (3956–3970), stopping (3984–4002), its newp (4022–4062)
-        rrc = self.rred_rc(year)
         lsr = self.life_sex_risk.raw[u]
         agef = np.select([age < 20, age < 25, age < 35, age < 50], [sp['rr_sw_age_1519'], 1.0, sp['rr_sw_age_2534'], sp['rr_sw_age_3549']], 0.0)
         pstart = sp['base_rate_sw']*np.sqrt(rrc)*agef*np.where(lsr == 3, sp['rr_sw_life_sex_risk_3'], 1)*np.where(self.ever_sw.raw[u], sp['rr_sw_prev_sw'], 1)
@@ -608,6 +643,9 @@ class SynthPartners(ss.Network):
     def draw_partners(self, u, newp, male, band):
         """ Traced mode: each person's new partners as edges from agents in their chosen band (see the module docstring) """
         rng, pool = self.rng_partners, self.pool
+        if self.sp['pool_newp'] == 'current': # Diagnostic: this step's newp, and HIV at the step's start
+            age = self.sim.people.age.raw[u]
+            pool = self.make_pool(u, male.astype(int), band5(age), newp, self.inf0[u])
         has = newp > 0
         p1, p2 = [], []
         for sx in (0, 1):
@@ -753,11 +791,16 @@ class SynthPartners(ss.Network):
             T['d_vls'] = T['p_onart_vls'] - p_onart_epvls
         self.totals = T
         # The partner pools for traced mode: people by (male, band), weighted by this step's newp
+        self.pool = self.make_pool(a, male, b, newp, inf)
+        return
+
+    @staticmethod
+    def make_pool(a, male, b, newp, inf):
+        """ Traced mode's partner pools: people `a` by (male, band), with cumulative newp weights, all / with HIV / without """
         pool = {}
         for sx in (0, 1):
             for bb in range(1, 6):
                 m = (male == sx) & (b == bb) & (newp > 0)
                 w, uu, ii = newp[m], a[m], inf[m]
                 pool[(sx, bb)] = dict(u_all=uu, w_all=np.cumsum(w), u_inf=uu[ii], w_inf=np.cumsum(w[ii]), u_un=uu[~ii], w_un=np.cumsum(w[~ii]))
-        self.pool = pool
-        return
+        return pool
