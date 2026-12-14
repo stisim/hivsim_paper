@@ -41,7 +41,13 @@ The idea works if each of these steps can be done, and if the steps give clear, 
 
 **7. The model that isn't agent-based now has a network.** Optima's mixing as one-off contacts between agents (level 2, built 13 Dec) reproduces Optima′'s average force of infection within agent noise: counts within 0.14% on average, Figure 3A shares within 0.25 points, prevalence by group within 0.11 points (100,000 agents, 40 seeds; analysis 34). So the network becomes a swappable part for all three models, and the network swap can go through the other model's measured mixing without choosing partnership durations for Optima.
 
-**8. The infrastructure is on released software.** As of 13 Dec, the repo runs on Starsim 4.0.1 and STIsim 2.0.0 (all 57 tests pass). Optima′ gives bit-identical results to the old pin; EMOD′ the same results within noise (analysis 33).
+**8. The infrastructure is on released software.** As of 13 Dec, the repo runs on Starsim 4.0.1 and STIsim 2.0.0 (all tests pass). Optima′ gives bit-identical results to the old pin; EMOD′ the same results within noise (analysis 33).
+
+**9. The network swaps, and adds to the interventions and natural history.** Optima′'s one-off contacts were given EMOD′'s measured mixing in place of Optima's (acts by population pair and condom use, measured on EMOD′'s own runs; no partnership durations chosen for Optima).
+- Refitted, adding it to C+H closes 0.70 of the "on ART" gap (C+H alone 0.53) and all of "interrupted" (0.30), and cuts C+H's "undiagnosed" overshoot from 21 points to 9 (2020).
+- Most of the effect is an interaction with C+H: on Optima's own cascade the mixing changes little in the shares.
+- Unrefitted, EMOD′'s mixing can't sustain Optima′'s epidemic under Optima's transmission: EMOD′ has about a tenth of Optima's sex-work acts.
+- About 10 points remain for partnership structure (EMOD′'s actual network), seeding, transmission and population (analysis 36; `figures/decomp5_network_swap_2020.png`).
 
 ## Decisions taken (13 Dec)
 
