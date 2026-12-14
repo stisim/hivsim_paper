@@ -17,7 +17,7 @@ subtitle: "The chance of infection per act, the calibrated transmission level, a
 
 **Each T keeps its own arithmetic** when swapped; T reads the network's edges (acts, condoms) and H's `infectiousness()`. The ends agree on the total number of infections only because each model's calibrated transmission level offsets its natural history: that is why "parts not yet swapped" is large for new infections ([Results](../results.qmd)). S and T are the next swaps on the core path.
 
-**Seeding** changes counts but not shares: on the HIVsim → EMOD′ path, each step's share Δ stays within 0.03 under every seeding rule, while count Δs depend on it, and conditioning on take-off doesn't fix that ([analysis 21](../analyses/21_seeding/SUMMARY.md)).
+**Seeding** changes counts but not shares: on the HIVsim → EMOD′ path, each step's share Δ stays within 0.03 under every seeding rule, while count Δs depend on it, and conditioning on take-off does not fix that ([analysis 21](../analyses/21_seeding/SUMMARY.md)).
 
 ## The comparison, with figures
 

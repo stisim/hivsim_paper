@@ -3,7 +3,7 @@ title: "Parts"
 subtitle: "The slots every model is cut into, what each supplies, and the decisions taken"
 ---
 
-For a swap to mean something, each part has to do the same job in every model, and parts have to talk to each other only in agreed ways ([components.md](../docs/components.md)). The parts are Starsim's own module types: demographics, networks, diseases, interventions and analyzers. How they connect is as in any Starsim model: the network gives the disease its contacts; the disease decides who is infected and how infection progresses; interventions read people's state and act on it; the population adds and removes people; measurement only watches.
+For a swap to be interpretable, each part has to do the same job in every model, and parts have to talk to each other only in agreed ways ([components.md](../docs/components.md)). The parts are Starsim's own module types: demographics, networks, diseases, interventions and analyzers. How they connect is as in any Starsim model: the network gives the disease its contacts; the disease decides who is infected and how infection progresses; interventions read people's state and act on it; the population adds and removes people; measurement records outputs and changes nothing.
 
 ## One page per part
 
@@ -32,9 +32,9 @@ Each opens with a side-by-side comparison of how the five models fill the part, 
 | **X** | Solver | Optima's equations or agents; every Optima′ hybrid runs as agents | | |
 | **M** | Measurement | The outputs, including each infection's source and each person's cascade stage | Everything; changes nothing | `common/outputs.py`, `cascade_stage()` on every host |
 
-: The slots ([naming.md](../docs/naming.md), [swap_design.md](../docs/swap_design.md) §1.3 and §2.3a). Starsim doesn't enforce interfaces, so these are our own layer, enforced by our tests.
+: The slots ([naming.md](../docs/naming.md), [swap_design.md](../docs/swap_design.md) §1.3 and §2.3a). Starsim does not enforce interfaces, so these are our own layer, enforced by our tests.
 
-**The H interface** is what lets natural history swap between EMOD′ and Optima′: T reads H only through `infectiousness()`, and C reads it only through the host, so a hybrid's T and C never need to know whose H it is ([swap_design.md](../docs/swap_design.md), §2.3a). EMOD′'s disease was split into S, T and H modules bit-identically; Optima′ was rebuilt as agent modules on the same interface, matching its declared form in distribution ([analysis 26](../analyses/26_optima_modules/SUMMARY.md)).
+The H interface lets natural history swap between EMOD′ and Optima′: T reads H only through `infectiousness()`, and C reads it only through the host, so a hybrid's T and C never need to know whose H it is ([swap_design.md](../docs/swap_design.md), §2.3a). EMOD′'s disease was split into S, T and H modules bit-identically; Optima′ was rebuilt as agent modules on the same interface, matching its declared form in distribution ([analysis 26](../analyses/26_optima_modules/SUMMARY.md)).
 
 ## The cascade table
 
@@ -49,7 +49,7 @@ Rows are grouped by pathway (testing, linkage, ART start, stopping, return, targ
 
 ## The network levels
 
-Optima is the one model that isn't already agents on a network, so its network part is built in levels ([components.md](../docs/components.md); [Optima′](../models/optima.qmd)): level 1, Optima's average force of infection on agents; **level 2, one-off contacts** by Optima's acts between populations (built and checked, [analysis 34](../analyses/34_optima_network/SUMMARY.md)); level 3, lasting partnerships; level 4, heterogeneity within groups.
+Optima is the one model that is not already agents on a network, so its network part is built in levels ([components.md](../docs/components.md); [Optima′](../models/optima.qmd)): level 1, Optima's average force of infection on agents; **level 2, one-off contacts** by Optima's acts between populations (built and checked, [analysis 34](../analyses/34_optima_network/SUMMARY.md)); level 3, lasting partnerships; level 4, heterogeneity within groups.
 
 With level 2, the network swap can go through a middle step, so that no partnership durations need to be chosen for Optima:
 
@@ -86,4 +86,4 @@ Recorded under each question in [components.md](../docs/components.md), "Decisio
 | 9 | Signing off Optima′ | Signed off |
 | 10 | Scope for 15 December | A demonstration that the method works (the [interim write-up](../docs/interim/README.md)) |
 
-**Decision 7 matters for the size of H's effect.** With infectiousness relative to each model's own untreated chronic stage, swapping H swaps the *shape* of infectiousness over stage and ART, while T keeps each model's calibrated level. The size of H's effect on new infections depends on this choice ([figures_decomposition.md](../docs/interim/figures_decomposition.md)).
+Decision 7 affects the size of H's effect. With infectiousness relative to each model's own untreated chronic stage, swapping H swaps the *shape* of infectiousness over stage and ART, while T keeps each model's calibrated level. The size of H's effect on new infections depends on this choice ([figures_decomposition.md](../docs/interim/figures_decomposition.md)).

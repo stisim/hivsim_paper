@@ -17,7 +17,7 @@ subtitle: "Births, deaths from other causes, ageing, and the start of each model
 
 **What D carries.** On the HIVsim → EMOD′ path, population was swapped last: it multiplies infections without moving the shares ([analysis 16](../analyses/16_hivsim_to_emod/SUMMARY.md)). D also carries the start year and the scale, and in EMOD's original input files a background-mortality setting that doubled the population by 2008 (corrected in the reference with the EMOD team's fix, analysis 17). Agent numbers move with D: hybrids on HIVsim's population run at 10,000 agents, on EMOD′'s at 1%.
 
-**Common random numbers and births.** A newborn's random numbers were keyed by its UID, which shifts once two arms' births differ; analysis 40 fixed this upstream (Starsim PR #1680, opt-in `ss.options.crn_newborns`). Optima′'s births are counts with no mothers, so they can't be paired by mother ([common random numbers](../method/crn.qmd)).
+**Common random numbers and births.** A newborn's random numbers were keyed by its UID, which shifts once two arms' births differ; analysis 40 fixed this upstream (Starsim PR #1680, opt-in `ss.options.crn_newborns`). Optima′'s births are counts with no mothers, so they cannot be paired by mother ([common random numbers](../method/crn.qmd)).
 
 ## The comparison, with figures
 

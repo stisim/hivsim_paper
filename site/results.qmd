@@ -3,22 +3,22 @@ title: "Results"
 subtitle: "The interim findings (15 December 2026): does the method work, and what it shows so far"
 ---
 
-This page summarises the [interim write-up](docs/interim/README.md) and its figure notes ([fidelity](docs/interim/figures_fidelity.md), [decomposition](docs/interim/figures_decomposition.md)). Each number cites the analysis it comes from; where they differ, the analysis's SUMMARY is right. Shares are Figure 3A's, as % of sexual transmissions by the source's status; gaps are between our two ends, **EMOD′ and Optima′**, not between the published models.
+This page summarises the [interim write-up](docs/interim/README.md) and its figure notes ([fidelity](docs/interim/figures_fidelity.md), [decomposition](docs/interim/figures_decomposition.md)). Each number cites the analysis it comes from; where they differ, the analysis's SUMMARY takes precedence. Shares are Figure 3A's, as % of sexual transmissions by the source's status; gaps are between our two ends, **EMOD′ and Optima′**, not between the published models.
 
 ## In short
 
 1. **The rebuilds reproduce the runs they were built from.** EMOD′ matches EMOD within run-to-run noise; Optima′ matches our Optima project within 2% every year 2000–2020 except new infections in 2017 and 2020; Optima′ as agents and with a network matches its equations ([Models](models/index.qmd)).
-2. **The reference points are settled.** EMOD's published total is reproduced with the campaign files the published runs used (analysis 30); our Optima project isn't MIHPSA's, so the Optima end is ours ([The question](question.qmd)).
+2. **The reference points are settled.** EMOD's published total is reproduced with the campaign files the published runs used (analysis 30); our Optima project is not MIHPSA's, so the Optima end is ours ([The question](question.qmd)).
 3. **The cascade (C) carries the split between "diagnosed, never treated" and "on ART"**, about 0.5–0.75 of the gap in each direction as a single step (as a Shapley value, 0.38–0.68); **C and natural history (H) together close essentially all of the diagnosed-never-treated gap**, both ways, with or without refitting (analyses 24, 27, 29, 33).
-4. **Natural history (H) drives the number of new infections**, by 10–12 times the gap in totals as a Shapley value, in the same direction both ways (EMOD′'s H gives more infections than Optima′'s on either model's people). The ends agree on the total only because other parts, mainly each model's calibrated transmission level, offset it (analyses 27, 29).
+4. **Natural history (H) has a large effect on the number of new infections**, 10–12 times the gap in totals as a Shapley value, in the same direction both ways (EMOD′'s H gives more infections than Optima′'s on either model's people). The ends agree on the total only because other parts, mainly each model's calibrated transmission level, offset it (analyses 27, 29).
 5. **Infectiousness on ART**, swapped as parameters alone, moves new infections by more than the whole gap in 2020 (1.5× and 3.5×) but the on-ART share by only about 12% of its gap (analysis 32).
-6. **The answers survive refitting.** Refitting absorbs much of each part's effect on new infections (about 73% of H's into EMOD′, 28% into Optima′), but the share findings stay (analyses 28, 29).
-7. **What's left is visible.** Into EMOD′, C+H reproduces Optima′'s shares within 6 points, and once refitted its new infections too. Into Optima′, C+H leaves about 20 points of "on ART" and 25 of "undiagnosed" to the parts not yet swapped (analysis 33).
-8. **The network swaps, and adds to C+H.** EMOD′'s measured mixing in Optima′'s one-off contacts, added to C+H and refitted, closes 0.70 of the on-ART gap (C+H alone 0.53) and all of "interrupted"; about 10 points remain for partnership structure, seeding, transmission and population (analysis 36).
-9. **A full path lands exactly on the other model** (HIVsim → EMOD′, both ends bit-identical; analysis 16), and the infrastructure runs on released Starsim 4.0.1 and STIsim 2.0.0 (analysis 33).
-10. **A third model swaps in every combination.** All 16 subsets of D, RN, V and C between HIVsim and EMOD′ run (768 of 768); over all orders the network carries most of the difference in the shares (Shapley, 2020: undiagnosed −30 points, on ART +22). Uncalibrated, HIVsim's parameters provisional ([analysis 38](analyses/38_hivsim_bridges/SUMMARY.md)).
+6. **The share findings persist after refitting.** Refitting absorbs much of each part's effect on new infections (about 73% of H's into EMOD′, 28% into Optima′), but the share findings stay (analyses 28, 29).
+7. **Part of the gap remains in parts not yet swapped.** Into EMOD′, C+H reproduces Optima′'s shares within 6 points, and once refitted its new infections too. Into Optima′, C+H leaves about 20 points of "on ART" and 25 of "undiagnosed" to the parts not yet swapped (analysis 33).
+8. **The network can be swapped, and adds to C+H.** EMOD′'s measured mixing in Optima′'s one-off contacts, added to C+H and refitted, closes 0.70 of the on-ART gap (C+H alone 0.53) and all of "interrupted"; about 10 points remain for partnership structure, seeding, transmission and population (analysis 36).
+9. **A full path reproduces the other model exactly** (HIVsim → EMOD′, both ends bit-identical; analysis 16), and the infrastructure runs on released Starsim 4.0.1 and STIsim 2.0.0 (analysis 33).
+10. **A third model can be swapped in every combination.** All 16 subsets of D, RN, V and C between HIVsim and EMOD′ run (768 of 768); over all orders the network carries most of the difference in the shares (Shapley, 2020: undiagnosed −30 points, on ART +22). Uncalibrated, HIVsim's parameters provisional ([analysis 38](analyses/38_hivsim_bridges/SUMMARY.md)).
 
-So EMOD′ and Optima′'s near-agreement on the total hides large differences that offset each other. That is a finding the method makes visible.
+The near-agreement of EMOD′ and Optima′ on the total therefore conceals large differences between their parts that offset each other.
 
 ## C and H, both ways
 
@@ -37,9 +37,9 @@ So EMOD′ and Optima′'s near-agreement on the total hides large differences t
 | C+H | +24.4k (7.5× gap) | +18.9 | −37.6 (1.02) | +15.1 (0.45) | +3.6 (0.41) |
 | Not yet swapped | −21.2k | −24.2 | +0.6 | +18.4 (0.55) | +5.1 |
 
-: The waterfalls of the [attribution](method/attribution.qmd) page, in numbers. The undiagnosed gap is small (5 points), so its shares of the gap aren't shown.
+: The waterfalls of the [attribution](method/attribution.qmd) page, in numbers. The undiagnosed gap is small (5 points), so its shares of the gap are not shown.
 
-**The on-ART share is asymmetric.** C+H closes all of it into EMOD′ (direction 1, 1.11), but only 0.45 into Optima′ (direction 2). There, about half of the on-ART gap sits in parts not yet swapped. **The order matters:** for new infections in direction 1, C is +15.8k if swapped first and −1.5k if second.
+**The on-ART share is asymmetric.** C+H closes all of it into EMOD′ (direction 1, 1.11), but only 0.45 into Optima′ (direction 2). There, about half of the on-ART gap sits in parts not yet swapped. The order of swapping also matters: for new infections in direction 1, C is +15.8k if swapped first and −1.5k if second.
 
 ## Gap closure by C+H, with the refit
 
@@ -68,7 +68,7 @@ C+H already carries the infectiousness-on-ART lever: in both rebuilds, infectiou
 
 : [Analysis 32](analyses/32_art_infectiousness/SUMMARY.md). "More than the whole gap" holds in 2020, not in 2024 for direction 1. Uncalibrated.
 
-The totals are sensitive to this lever, but the on-ART share isn't: that gap is about who is on ART and for how long (the cascade), not about how infectious they are.
+The totals are sensitive to this lever, but the on-ART share is not, which suggests that the on-ART gap reflects who is on ART and for how long (the cascade) rather than how infectious they are.
 
 ## The network swap
 
@@ -85,15 +85,15 @@ The totals are sensitive to this lever, but the on-ART share isn't: that gap is 
 | Interrupted | compensated | +6.3 | 0.04 | 0.30 | 1.03 | −0.2 |
 | Undiagnosed | compensated | +2.2 | – | – | – | −8.9 (−10.4, −7.5) |
 
-: On its own, N barely moves the shares; added to C+H it closes a measurable part of what C+H left. Most of N's effect is an interaction with C+H (Shapley, compensated, on ART: N +1.6, C+H +20.7, interaction +7.6 points), so the network's contribution can't be attributed apart from C+H.
+: On its own, N barely moves the shares; added to C+H it closes a measurable part of what C+H left. Most of N's effect is an interaction with C+H (Shapley, compensated, on ART: N +1.6, C+H +20.7, interaction +7.6 points), so the network's contribution cannot be attributed apart from C+H.
 
-**Uncalibrated, EMOD′'s mixing can't sustain Optima′'s epidemic under Optima′'s transmission:** new infections in 2020 fall from 35k to 4k. EMOD′'s sex workers and clients have about a tenth of Optima's acts (in 2005, Optima has about 30 times EMOD′'s unprotected sex-work acts), and Optima's per-act probabilities and multipliers were fitted to its own act counts. Only the compensated rows support a reading of the shares.
+**Uncalibrated, EMOD′'s mixing cannot sustain Optima′'s epidemic under Optima′'s transmission:** new infections in 2020 fall from 35k to 4k. EMOD′'s sex workers and clients have about a tenth of Optima's acts (in 2005, Optima has about 30 times EMOD′'s unprotected sex-work acts), and Optima's per-act probabilities and multipliers were fitted to its own act counts. Only the compensated rows support a reading of the shares.
 
 ## Caveats
 
 - **Hybrids are counterfactuals, not predictions.** An uncalibrated hybrid shows what one part does with everything else held fixed; no hybrid has been checked against data, and the compensated arms fit only two knobs.
 - **Our ends, not the published models.** The gap is between EMOD′ (on the 2025 campaign) and Optima′ (from our 2022 project).
 - **Units when H is foreign.** Infectiousness is relative to the model's own untreated chronic stage (decision 7), so H swaps the shape of infectiousness and T keeps each model's calibrated level. The size of H's effect on new infections depends on this choice.
-- **Superseded numbers.** For direction 2, analysis 29's uncalibrated arm supersedes analysis 27's (Optima′'s pregnancy record and two fixes). Analysis 32's own arms ran on slightly different code from analysis 29's, so the lever isn't stacked on the C/H chain.
+- **Superseded numbers.** For direction 2, analysis 29's uncalibrated arm supersedes analysis 27's (Optima′'s pregnancy record and two fixes). Analysis 32's own arms ran on slightly different code from analysis 29's, so the lever is not stacked on the C/H chain.
 - **Noise.** Shares of small gaps are unstable; the undiagnosed gap is within noise once compensated, so only its Δ and remainder mean anything.
-- **What isn't done.** S, T, the partnership network (step 3) and population between EMOD′ and Optima′; endpoint identity on that path; Shapley values over all parts; HIVsim, Synthesis′ and TLO (Starsim port) in the swaps; the deaths decomposition ([Next steps](next.qmd)).
+- **Not yet done.** S, T, the partnership network (step 3) and population between EMOD′ and Optima′; endpoint identity on that path; Shapley values over all parts; HIVsim, Synthesis′ and TLO (Starsim port) in the swaps; the deaths decomposition ([Next steps](next.qmd)).

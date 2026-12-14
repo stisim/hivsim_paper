@@ -1,6 +1,6 @@
 ---
 title: "Open questions and next steps"
-subtitle: "What's left, what's undecided, and what we'd like to understand better about other models"
+subtitle: "Remaining work, open decisions, and points to clarify with other model teams"
 ---
 
 ## The plan to March 2027
@@ -12,7 +12,7 @@ From the [interim write-up](docs/interim/README.md), "What's left", and [plan.md
 | Rebuild EMOD′ on the 2023 campaign (the published reference) and recheck its fidelity | EMOD′'s 2025 campaign gives totals 25–30% above the published figure (analysis 30) |
 | Complete the core path EMOD′ ↔ Optima′: seeding and transmission; the partnership network (step 3 of the network swap); population | About 10 points of "on ART" and "undiagnosed", and about 10k new infections, remain after C+H+N (analysis 36) |
 | Endpoint identity EMOD′ ↔ Optima′, and Shapley values over all parts with intervals | So far only C, H and N are swapped, and identity is shown only on HIVsim → EMOD′ |
-| HIVsim as a third model: its interventions as a table, its reference refit; HIVsim ↔ Optima′ | HIVsim's reference isn't ready as an end point (provisional parameters, mortality on ART off when fitted) |
+| HIVsim as a third model: its interventions as a table, its reference refit; HIVsim ↔ Optima′ | HIVsim's reference is not ready as an end point (provisional parameters, mortality on ART off when fitted) |
 | Synthesis′ and TLO (Starsim port) in the swaps: bridges to the others' parts | Both have their own runs only |
 | The deaths decomposition | The PLoS Med 2026 models are about fourfold apart on HIV deaths; the measured cascade differences point at where to look ([cascade](parts/interventions.qmd)) |
 | The treatment-interruption scenarios (2026–2035) and the intervention ranking (better testing against better retention) | The policy output the decomposition is for |
@@ -33,7 +33,7 @@ From the [interim write-up](docs/interim/README.md), "What's left", and [plan.md
 
 - **Interactions.** Most of the network's effect is an interaction with C+H (analysis 36), and C and H interact strongly on new infections (analysis 29). Shapley values give one fair split; whether to report interactions as their own terms is open.
 - **Units of a foreign natural history.** The size of H's effect on new infections depends on decision 7 (infectiousness relative to each model's own untreated chronic stage). A sensitivity analysis on this choice would show how much.
-- **Drawn against traced sources.** Synthesis and TLO attribute infections to source statuses by population proportions, not by tracing a source. Once both are on agents with real partners, the difference between drawn and traced attribution is itself a result, and a caution about Figure 3A.
+- **Drawn against traced sources.** Synthesis and TLO attribute infections to source statuses by population proportions, not by tracing a source. Once both are on agents with real partners, the difference between drawn and traced attribution would itself be a result, and relevant to how Figure 3A is read.
 - **Seeds for flows and shares.** Pairing does little for flows and shares (analyses 14, 40), so their intervals need many seeds; new infections differences of a few percent would need thousands.
 
 ## Points to clarify with the Synthesis team

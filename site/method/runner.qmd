@@ -9,7 +9,7 @@ The swap runner (`common/swaps/`; [README](https://github.com/stisim/hivsim_pape
 
 Each model provides one file of factories (`models/emod/v4/components.py`, `models/optima/v4/components.py`, `models/hivsim/components.py`, `models/synthesis/v4/components.py`): `make_D(pars, ctx)`, `make_RN`, `make_S`, `make_T`, `make_H`, `make_C` and so on, one per slot it fills, each returning Starsim `Sim` keywords; plus `pars(pid)` (its parameter set), `HOST` (its `CascadeHost`) and `SIM` (its sim class).
 
-`build(choice, cell)` calls the chosen factories in the canonical slot order (D, R, N, RN, V, S, T, H, C, M), joins their module lists, sets the cell's seed, and adds the outputs analyzer last. A factory that has to fit another model's slot reads `ctx.choice` and does so itself. When every slot comes from one model nothing foreign is inserted, so **identity holds by construction** if the model's own `make_sim` calls the same factories in the same order ([endpoint identity](index.qmd#endpoint-identity)).
+`build(choice, cell)` calls the chosen factories in the canonical slot order (D, R, N, RN, V, S, T, H, C, M), joins their module lists, sets the cell's seed, and adds the outputs analyzer last. A factory that has to fit another model's slot reads `ctx.choice` and does so itself. When every slot comes from one model nothing foreign is inserted, so identity holds by construction if the model's own `make_sim` calls the same factories in the same order ([endpoint identity](index.qmd#endpoint-identity)).
 
 ## Configuration and cells
 
@@ -30,7 +30,7 @@ Choices may also carry options (non-slot keys, such as `mixing='emod'` in analys
 
 - **Store** (`raw_results/swaps/`, not committed): per hybrid, its choice, code version, pins and knobs; per run, one yearly table and the common-target measures; a manifest of every finished run (hybrid, cell, seed, commit, Starsim and STIsim pins, knobs, seconds, error). Each analysis copies what its figures need into its own `outputs/`.
 - **Hybrid IDs** hash the choice, the stop year, the model files, the git trees of `models/` and `common/` (plus any uncommitted changes there), the Starsim and STIsim versions and commits, and the knobs. So a hybrid reruns when the code it runs changes, but not for commits to docs or analyses.
-- **Stored runs can't be reused by mistake**: since 9 Dec the runner refuses a stored run made with other parameter sets ([components.md](../docs/components.md), "Problems found").
+- **Stored runs cannot be reused by mistake**: since 9 Dec the runner refuses a stored run made with other parameter sets ([components.md](../docs/components.md), "Problems found").
 - **Compensated runs**: the knobs reach every factory as `ctx.knobs`; `refit.py` fits them per hybrid and pair ([calibration](calibration.qmd)).
 
 ## Run times and budget
@@ -44,4 +44,4 @@ Choices may also carry options (non-slot keys, such as `mixing='emod'` in analys
 
 : From [swap_design.md](../docs/swap_design.md) §4 and the status of 3 Dec.
 
-Compute doesn't constrain the design: the 16-hybrid lattice for exact Shapley values on four parts is about 16 core-hours, minutes on the 160-core machine. What constrains it is the adapters, which every combination of parts needs.
+Compute does not constrain the design: the 16-hybrid lattice for exact Shapley values on four parts is about 16 core-hours, or minutes on the 160-core machine. The constraint is the adapters that every combination of parts needs.

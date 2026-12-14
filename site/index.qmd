@@ -11,26 +11,26 @@ The intent below (the first three sections) was drafted by Claude from the repo'
 
 ## Introduction
 
-Several models of the same HIV epidemic, Malawi's, are fitted to the same kinds of data and broadly agree on prevalence. They don't agree on where new infections come from. In Figure 3A of Bansi-Matharu et al. (2025, *Lancet Glob Health* 13:e1006–19), Optima HIV attributes 28% of 2020 sexual transmissions to people who were diagnosed but never treated; EMOD-HIV attributes 4%. EMOD attributes 41% to people on ART; Optima, 18%. Their totals differ too: 30,582 new infections in 2024 for EMOD, 8,459 for Optima and 22,689 for HIV Synthesis. A companion paper on deaths (Bansi-Matharu et al. 2026, *PLoS Med* 23(9): e1004864) finds them about fourfold apart on HIV deaths in 2025: 4,580 in Optima and 17,835 in Thanzi La Onse (TLO), with EMOD and Synthesis in between.
+Several models of the same HIV epidemic, Malawi's, are fitted to the same kinds of data and broadly agree on prevalence. They do not agree on where new infections come from. In Figure 3A of Bansi-Matharu et al. (2025, *Lancet Glob Health* 13:e1006–19), Optima HIV attributes 28% of 2020 sexual transmissions to people who were diagnosed but never treated; EMOD-HIV attributes 4%. EMOD attributes 41% to people on ART; Optima, 18%. Their totals differ too: 30,582 new infections in 2024 for EMOD, 8,459 for Optima and 22,689 for HIV Synthesis. A companion paper on deaths (Bansi-Matharu et al. 2026, *PLoS Med* 23(9): e1004864) finds them about fourfold apart on HIV deaths in 2025: 4,580 in Optima and 17,835 in Thanzi La Onse (TLO), with EMOD and Synthesis in between.
 
-These are the numbers that inform policy, such as whether to put the next dollar into testing or into keeping people on treatment. When the models disagree, the papers can describe the disagreement but can't say what causes it, because each model differs from the others in many ways at once.
+Such numbers inform policy decisions, for example whether to put the next dollar into testing or into keeping people on treatment. When the models disagree, the published comparisons can describe the disagreement but cannot say what causes it, because each model differs from the others in many ways at once.
 
-We find out why. We rebuild each model from the same kinds of swappable parts in [Starsim](https://starsim.org): population, network, seeding, transmission, natural history and interventions. We check that each rebuild reproduces its original. Then we swap one part at a time between the rebuilds, with common random numbers, and measure how far each swap moves one model's answer towards the other's. The share of the gap each part closes, and its Shapley value over the orders of swapping, attribute the disagreement to the modelling choices behind it.
+In this analysis we rebuild each model from the same kinds of swappable parts in [Starsim](https://starsim.org): population, network, seeding, transmission, natural history and interventions. We check that each rebuild reproduces its original. We then swap one part at a time between the rebuilds, with common random numbers, and measure how far each swap moves one model's answer towards the other's. The share of the gap each part closes, and its Shapley value over the orders of swapping, are used to attribute the disagreement to the modelling choices behind it.
 
-## What this enables
+## Aims
 
-**For this paper:** an account, part by part, of why the Malawi models disagree on the sources of new infections and on HIV deaths, and which of those differences matter for the ranking of interventions under treatment interruption (2026–2035).
+**For this analysis:** to explain, part by part, why the Malawi models disagree on the sources of new infections and on HIV deaths, and which of those differences matter for the ranking of interventions under treatment interruption (2026–2035).
 
-**Beyond this paper:**
+**Beyond this analysis:**
 
-- **Reusable parts.** Each model's population, network, natural history and cascade become Starsim modules with documented interfaces. They can be reused, compared or recombined in other analyses: for example EMOD′'s network under another model's disease, or one cascade table run on three models' people.
-- **A common language for comparing models.** Model comparison exercises (such as MIHPSA, which produced the two papers above) usually compare outputs. Swapping parts compares mechanisms, and says which differences in mechanism move which outputs. The same method should apply to other diseases and other sets of models, wherever they can be expressed in one framework.
-- **Measured, not described, differences.** The [side-by-side cascade](parts/interventions.qmd) measures, with the same definitions in every model, things that model descriptions only state: how long people wait between diagnosis and ART, how often they stop, how soon they come back.
-- **Upstream improvements.** The work has fed fixes back into Starsim and STIsim, for example common random numbers for newborns (Starsim PR #1680, opt-in through `ss.options.crn_newborns`; [analysis 40](analyses/40_newborn_crn/SUMMARY.md)).
+- Each model's population, network, natural history and cascade become Starsim modules with documented interfaces, which can be reused, compared or recombined in other analyses: for example EMOD′'s network under another model's disease, or one cascade table run on three models' people.
+- Model comparison exercises (such as MIHPSA, which produced the two papers above) usually compare outputs. Swapping parts compares mechanisms, and indicates which differences in mechanism move which outputs. The same method may apply to other diseases and other sets of models, wherever they can be expressed in one framework.
+- The [side-by-side cascade](parts/interventions.qmd) measures, with the same definitions in every model, quantities that model descriptions only state: how long people wait between diagnosis and ART, how often they stop, how soon they come back.
+- The work has contributed fixes to Starsim and STIsim, for example common random numbers for newborns (Starsim PR #1680, opt-in through `ss.options.crn_newborns`; [analysis 40](analyses/40_newborn_crn/SUMMARY.md)).
 
 ## Status (13 December 2026)
 
-The interim question was whether the method works. The [interim write-up](docs/interim/README.md) says it does, with caveats; the [results](results.qmd) page summarises the evidence.
+The [interim write-up](docs/interim/README.md) assesses whether the method works and concludes that it does, with caveats; the [results](results.qmd) page summarises the evidence.
 
 | | State | Where |
 |---|---|---|
@@ -61,11 +61,11 @@ The interim question was whether the method works. The [interim write-up](docs/i
 
 **Names.** A name without a prime is the original model or its published results; a name with a prime is our Starsim rebuild: **EMOD′**, **Optima′**, **Synthesis′**. HIVsim is Starsim from the start, so it has no prime. **TLO (Starsim port)** is a port of TLO to Starsim by Cliff Kerr, which we run as it is; it is neither the original nor ours, so it has no prime either. Anything measured on our runs belongs to the model we ran ("EMOD′'s measured mixing"). The full rules are in [Naming](docs/naming.md).
 
-**Numbers.** Every number on these pages comes from an analysis's SUMMARY or a document in the repo, cited beside it. Where a page and a SUMMARY disagree, the SUMMARY is right and the page is out of date.
+**Numbers.** Every number on these pages comes from an analysis's SUMMARY or a document in the repo, cited beside it. Where a page and a SUMMARY disagree, the SUMMARY takes precedence and the page is out of date.
 
 ## Relationship to the original models
 
-We don't modify or recalibrate the original models, and nothing here is a judgement of them. Each was built by its team for its own purposes, and each answers the question it was built for. Our rebuilds are ours: where a rebuild differs from its original, that is a difference between our rebuild and the published model, described as such. Where we have read code and found something we'd like to understand better, it is listed as a point to clarify with that model's team ([Next steps](next.qmd)).
+We do not modify or recalibrate the original models, and nothing here is a judgement of them. Each was built by its team for its own purposes, and each answers the question it was built for. Our rebuilds are ours: where a rebuild differs from its original, that is a difference between our rebuild and the published model, described as such. Where we have read code and found something we would like to understand better, it is listed as a point to clarify with that model's team ([Next steps](next.qmd)).
 
 The originals:
 
@@ -79,7 +79,7 @@ The originals:
 
 ## Relationship to Starsim
 
-Everything runs on released [Starsim](https://starsim.org) 4.0.1 and STIsim 2.0.0 (analysis 33). Starsim's module types (demographics, networks, diseases, interventions, analyzers) are the parts; its per-agent random number streams make common random numbers possible; its agent engine runs Optima′ as agents. Where the work needed something Starsim didn't do, the fix went upstream rather than into a workaround here: the agent engine's random-number leak found in analysis 14 (fixed in 4.0.0rc4), and common random numbers for newborns (analysis 40; Starsim PR #1680, opt-in). A common language for epidemic models is the subject of a related project, [lingua franca](https://starsim.org/lingua_franca/), whose site this one is modelled on. This work tests the idea on whole published HIV models.
+Everything runs on released [Starsim](https://starsim.org) 4.0.1 and STIsim 2.0.0 (analysis 33). Starsim's module types (demographics, networks, diseases, interventions, analyzers) are the parts; its per-agent random number streams make common random numbers possible; its agent engine runs Optima′ as agents. Where the work needed something Starsim did not do, the fix went upstream rather than into a workaround here: the agent engine's random-number leak found in analysis 14 (fixed in 4.0.0rc4), and common random numbers for newborns (analysis 40; Starsim PR #1680, opt-in). A common language for epidemic models is the subject of a related project, [lingua franca](https://starsim.org/lingua_franca/), whose site this one is modelled on. This work tests the idea on whole published HIV models.
 
 ## Project structure
 
@@ -97,13 +97,13 @@ The repo's [README](https://github.com/stisim/hivsim_paper#readme) has the setup
 
 ## Development notes
 
-- **The record is the repo.** Each analysis has a README written before it runs and a SUMMARY written after; a superseded analysis says so at the top of its SUMMARY. Decisions are recorded where they are made (mostly [components.md](docs/components.md) and [swap_design.md](docs/swap_design.md)), with who decided and when.
-- **Fix at the source.** When a figure or check exposes a problem, the fix goes into the model or into Starsim and the analysis is rerun, rather than a caveat added.
-- **Self-critical by design.** The SUMMARYs state what didn't match, what is within noise and what isn't, and where a result rests on a choice we made (an adapter, a unit, a seed count). The pages here keep those caveats.
+- The repo is the record. Each analysis has a README written before it runs and a SUMMARY written after; a superseded analysis says so at the top of its SUMMARY. Decisions are recorded where they are made (mostly [components.md](docs/components.md) and [swap_design.md](docs/swap_design.md)), with who decided and when.
+- When a figure or check exposes a problem, the fix goes into the model or into Starsim and the analysis is rerun, rather than a caveat being added.
+- The SUMMARYs state what did not match, what is within noise and what is not, and where a result rests on a choice we made (an adapter, a unit, a seed count). The pages here keep those caveats.
 
 ## The design record
 
-The site summarises; the documents decide. The most important:
+The site summarises the documents, and the documents take precedence. The most important are:
 
 - [The interim write-up](docs/interim/README.md) (15 Dec 2026): does the method work?
 - [Components](docs/components.md): how each model is split into parts, with the decisions of 13 Dec.

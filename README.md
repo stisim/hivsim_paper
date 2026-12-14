@@ -8,7 +8,7 @@ This repository holds the work for decomposing disagreement between HIV models. 
 
 | File | What it is |
 |---|---|
-| [docs/interim/README.md](docs/interim/README.md) | The interim write-up (15 Dec 2026): does the method work, with the evidence and what's left |
+| [docs/interim/README.md](docs/interim/README.md) | The interim write-up (15 Dec 2026): does the method work, with the evidence and what remains |
 | [docs/components.md](docs/components.md) | How each model is split into parts, with Robyn's decisions of 13 Dec |
 | [docs/core_question.md](docs/core_question.md) | The core question: decompose EMOD vs Optima in Bansi-Matharu 2025 Figure 3A (Malawi) |
 | [docs/vision.md](docs/vision.md) | The proposal: motivation, goals and methods |

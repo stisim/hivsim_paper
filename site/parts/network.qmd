@@ -16,7 +16,7 @@ subtitle: "Who has sex with whom, how often, and with condoms or not: five model
 
 ## Optima′'s network, in levels
 
-Optima is the one model that isn't already agents on a network, so its network is built in levels, each checked before the next ([components.md](../docs/components.md); [Optima′](../models/optima.qmd)):
+Optima is the one model that is not already agents on a network, so its network is built in levels, each checked before the next ([components.md](../docs/components.md); [Optima′](../models/optima.qmd)):
 
 | Level | What it is | Should it match Optima? | Status |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Optima is the one model that isn't already agents on a network, so its network i
 | 3 | Partnerships that last: durations and concurrency | No | Sensitivity analysis, to build |
 | 4 | Activity that varies within a group | No | Sensitivity analysis, to build |
 
-**The network swap goes through a middle step**, so no partnership durations need to be chosen for Optima: (1) one-off contacts with Optima's mixing; (2) one-off contacts with **EMOD′'s measured mixing** (the N arm); (3) EMOD′'s actual partnership network. 1 → 2 measures who mixes with whom; 2 → 3 measures partnership structure.
+The network swap goes through a middle step, so no partnership durations need to be chosen for Optima: (1) one-off contacts with Optima's mixing; (2) one-off contacts with **EMOD′'s measured mixing** (the N arm); (3) EMOD′'s actual partnership network. 1 → 2 measures who mixes with whom; 2 → 3 measures partnership structure.
 
 ## The network swap into Optima′
 
@@ -33,7 +33,7 @@ Optima is the one model that isn't already agents on a network, so its network i
 
 ![The same, 2024.](../docs/interim/figures/decomp5_network_swap_2024.png)
 
-On its own, N barely moves the Figure 3A shares; added to C+H and refitted, it closes 0.70 of the on-ART gap (C+H alone 0.53) and all of "interrupted". Uncalibrated, EMOD′'s mixing can't sustain Optima′'s epidemic: EMOD′'s sex workers and clients have about a tenth of Optima's acts ([analysis 36](../analyses/36_network_swap/SUMMARY.md); numbers on [Results](../results.qmd#the-network-swap)).
+On its own, N barely moves the Figure 3A shares; added to C+H and refitted, it closes 0.70 of the on-ART gap (C+H alone 0.53) and all of "interrupted". Uncalibrated, EMOD′'s mixing cannot sustain Optima′'s epidemic: EMOD′'s sex workers and clients have about a tenth of Optima's acts ([analysis 36](../analyses/36_network_swap/SUMMARY.md); numbers on [Results](../results.qmd#the-network-swap)).
 
 ## What swapping the network means: the figures
 

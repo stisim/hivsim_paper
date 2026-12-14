@@ -3,7 +3,7 @@ title: "Interventions and ART (C)"
 subtitle: "Who tests, who starts ART, who is suppressed, who stays on: five models, measured the same way"
 ---
 
-The cascade (C) is the one part with a shared form: the **condensed cascade** (`common/cascade/`), in which each model's cascade is a table of rows run by one mechanism through `CascadeHost`. EMOD's campaign is 49 rows ([analysis 06](../analyses/06_condensed_cascade/SUMMARY.md)); Optima's cascade is 35, with rate and level pathways ([analysis 23](../analyses/23_optima_cascade_table/SUMMARY.md)); HIVsim's isn't a table yet. Rows are grouped by pathway (testing, linkage, ART start, stopping, return, targets), so swapping only the stop and return rows, or only the target, is a change of rows.
+The cascade (C) is the one part with a shared form: the **condensed cascade** (`common/cascade/`), in which each model's cascade is a table of rows run by one mechanism through `CascadeHost`. EMOD's campaign is 49 rows ([analysis 06](../analyses/06_condensed_cascade/SUMMARY.md)); Optima's cascade is 35, with rate and level pathways ([analysis 23](../analyses/23_optima_cascade_table/SUMMARY.md)); HIVsim's is not a table yet. Rows are grouped by pathway (testing, linkage, ART start, stopping, return, targets), so swapping only the stop and return rows, or only the target, is a change of rows.
 
 The rest of this page is [art_side.md](../docs/interim/art_side/art_side.md): four questions answered for each model from its code, and measured the same way in EMOD′, Optima′ and HIVsim (and Synthesis′, our first draft; the TLO port's figures come from its parameters). It opens with the grid.
 

@@ -13,7 +13,7 @@ Bansi-Matharu et al. (2025, *Lancet Glob Health* 13:e1006–19, [doi:10.1016/S22
 | **Optima HIV** (published) | 45.2 | 28.2 | 17.6 | 9.0 | 8,459 |
 | **HIV Synthesis** (published) | 65 | 5 | 23 | 7 | 22,689 |
 
-: Published shares digitised from Figure 3A (±1–2 points; `common/fig3a_malawi.csv`); totals from the figure's caption. Synthesis's shares from `docs/synthesis/first_run.md`. TLO wasn't in Figure 3A.
+: Published shares digitised from Figure 3A (±1–2 points; `common/fig3a_malawi.csv`); totals from the figure's caption. Synthesis's shares from `docs/synthesis/first_run.md`. TLO was not in Figure 3A.
 
 Two models fitted to the same country disagree by 24 points on "diagnosed, never treated" and 23 points on "on ART". The totals are far apart too.
 
@@ -28,13 +28,13 @@ A companion paper (Bansi-Matharu et al. 2026, *PLoS Med* 23(9): e1004864, [doi:1
 | **EMOD** | 10,392 | 0% | 7% | 40% | 53% |
 | **TLO** | 17,835 | 1% | 2% | 77% | 21% |
 
-: `common/pmed2026_deaths_malawi.csv`. Optima's and TLO's totals are stated in the paper's text. EMOD's 10,392 is as recorded in `docs/tlo/scoping.md`; Fig 2 of the paper reads about 10,100. Synthesis's total isn't stated in the text and is read off Fig 2 (±300). Shares digitised from Fig 3A (±1 point).
+: `common/pmed2026_deaths_malawi.csv`. Optima's and TLO's totals are stated in the paper's text. EMOD's 10,392 is as recorded in `docs/tlo/scoping.md`; Fig 2 of the paper reads about 10,100. Synthesis's total is not stated in the text and is read off Fig 2 (±300). Shares digitised from Fig 3A (±1 point).
 
 The highest is about four times the lowest. The splits differ as much as the totals: half of EMOD's deaths are after interruption, a quarter of Optima's are among the undiagnosed, and three quarters of TLO's are on ART.
 
 ## What was known before we started
 
-- **The models differ in many ways at once.** EMOD and Synthesis are individual-based with ART from individual rates; Optima is compartmental with the number on ART forced to data; TLO is a whole-health-system model with a mean-field force of infection and no partnerships. Comparing outputs can't separate the effect of any one difference ([components.md](docs/components.md), "Where we expect the differences").
+- **The models differ in many ways at once.** EMOD and Synthesis are individual-based with ART from individual rates; Optima is compartmental with the number on ART forced to data; TLO is a whole-health-system model with a mean-field force of infection and no partnerships. Comparing outputs cannot separate the effect of any one difference ([components.md](docs/components.md), "Where we expect the differences").
 - **Three places looked likely to matter most**, each inside one part ([components.md](docs/components.md)): who starts, stops and continues ART (the cascade); how infectious people on ART are (Optima's suppressed people never transmit, EMOD's do at 4% of untreated chronic); and the network (EMOD has partnerships of four types, Optima has only acts per year between groups).
 - **Optima's "diagnosed, never treated" band** is people diagnosed but not yet linked to care: Optima's time to link to care rises to 3.16 years by 2020 ([core_question.md](docs/core_question.md)).
 
@@ -43,7 +43,7 @@ The highest is about four times the lowest. The splits differ as much as the tot
 Before decomposing, we checked whether our runs of the originals reproduce the published bars.
 
 - **EMOD: yes, once the right campaign files are used.** Our first reruns gave about 35% too many infections over all 250 calibrated parameter sets ([analysis 25](analyses/25_emod_all_sets/SUMMARY.md)). With the campaign files the published runs used (November 2023), real EMOD gives the published total (median 32.8k against 30,582 in 2024) and Figure 3A's shares within 3 points ([analysis 30](analyses/30_emod_campaign_2022/SUMMARY.md)). EMOD′ is built on a later campaign (2025), and will be rebuilt on the 2023 one in January.
-- **Optima: our project isn't the published calibration.** Neither our rerun of Optima's 2022 Malawi project nor Optima′ reproduces the published Optima panel, in shares or totals. Optima′ matches our Optima, so the gap is between our project and the one the paper used, not in how transmissions are counted ([analysis 19](analyses/19_fig3a_optima/SUMMARY.md)). So the Optima end of every comparison is ours (Optima′), measured the same way as EMOD′.
+- **Optima: our project is not the published calibration.** Neither our rerun of Optima's 2022 Malawi project nor Optima′ reproduces the published Optima panel, in shares or totals. Optima′ matches our Optima, so the gap is between our project and the one the paper used, not in how transmissions are counted ([analysis 19](analyses/19_fig3a_optima/SUMMARY.md)). So the Optima end of every comparison is ours (Optima′), measured the same way as EMOD′.
 
 ![Figure 3A at our two ends (2020 and 2024): published EMOD, real EMOD with the 2023 campaign, EMOD′, Optima′, our Optima project, published Optima. From `docs/interim/figures_fidelity.md`, Fig 2.](docs/interim/figures/fig2_fig3a_two_ends.png)
 
@@ -56,7 +56,7 @@ Before decomposing, we checked whether our runs of the originals reproduce the p
 
 : From [figures_fidelity.md](docs/interim/figures_fidelity.md), Fig 2. The EMOD end is within about 5 points of the published split; the Optima end has about 13 points more "diagnosed, never treated".
 
-**The question we answer, then,** is why EMOD′ and Optima′ (our two ends, each reproducing the model run it was built from) disagree, and the same for HIVsim, Synthesis′ and TLO (Starsim port) as they join. The headline year is 2020, inside the years with treatment data where Optima′ is verified (2000–2020); 2024 is reported alongside.
+The question addressed here is therefore why EMOD′ and Optima′ (our two ends, each reproducing the model run it was built from) disagree, and the same for HIVsim, Synthesis′ and TLO (Starsim port) as they join. The headline year is 2020, inside the years with treatment data where Optima′ is verified (2000–2020); 2024 is reported alongside.
 
 ## Deaths at our ends
 
@@ -67,4 +67,4 @@ Before decomposing, we checked whether our runs of the originals reproduce the p
 | Synthesis′ (first draft), 2020 / 2024, median of 18 accepted draws | 4.2k / 3.5k | [first_run.md](docs/synthesis/first_run.md) |
 | TLO (Starsim port), 2025, all ages / 15+ | 16,600 / 14,850 | [run_2026-12-13.md](docs/tlo/run_2026-12-13.md) (analysis 35); TLO published 17,835 |
 
-The deaths decomposition hasn't started; the [cascade side by side](parts/interventions.qmd) lists the measured differences most likely to drive it.
+The deaths decomposition has not started; the [cascade side by side](parts/interventions.qmd) lists the measured differences most likely to drive it.
