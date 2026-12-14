@@ -1,0 +1,52 @@
+---
+title: "HIVsim"
+subtitle: "STIsim's HIV model, configured for Malawi: natively Starsim, and the common architecture"
+---
+
+## What it is
+
+**HIVsim** is STIsim's HIV model as configured here for Malawi. It is written in Starsim from the start, so it is not a rebuild and has no prime. Its Malawi configuration was copied from the separate calibration repository [hivsim_malawi](https://github.com/stisim/hivsim_malawi) (commit 803b2f7, 3 Nov 2026), where its calibration is still under way; its parameter set is provisional ([models/hivsim/README.md](https://github.com/stisim/hivsim_paper/tree/main/models/hivsim)).
+
+In the core question, HIVsim is the common architecture rather than one of the two ends: EMOD′'s and Optima′'s parts are built on the same Starsim module types it uses, and the first full swap path ran between HIVsim and EMOD′.
+
+## How it maps onto the parts
+
+| Part | In HIVsim |
+|---|---|
+| D | STIsim's demography and `ss.Pregnancy` |
+| RN | `sti.StructuredSexual`: stable, casual and one-time partnerships and sex work, matched by age; three risk groups by sex, plus sex workers and clients |
+| V (S + T + H) | `sti.HIV`: seeding, transmission and natural history in one module |
+| C | `sti.HIVTest`, `sti.ANCTest`, `sti.ART` (number on ART forced to data), VMMC; or the condensed cascade through `StisimHost` |
+
+In STIsim, ART's effects on the body (infectiousness, mortality and CD4 recovery on ART) are held by the ART intervention and applied to the disease through Starsim's modifiers, as in EMOD.
+
+## What has been checked
+
+HIVsim has no original to reproduce, so the checks are of its interfaces and of whether it behaves sensibly.
+
+| Check | Result | Analysis |
+|---|---|---|
+| EMOD's condensed cascade drives HIVsim through the same `CascadeHost` interface as EMOD′ | Yes, after five small additions to STIsim (WHO stage and symptoms from CD4, PMTCT for mothers not on ART, ART in a chosen arm, PrEP ended by HIV) | [07](../analyses/07_hivsim_condensed_cascade/SUMMARY.md) |
+| Scale: 1% of Malawi (76,205 agents) against 10,000 agents | Medians within 3.5% for every measure and year | [11](../analyses/11_slot_factories/SUMMARY.md) |
+| EMOD′'s parts on HIVsim's slots | Both adapters work; EMOD′'s natural history on HIVsim's demography matches EMOD′'s own | [12](../analyses/12_emod_adapters/SUMMARY.md) |
+| Mortality on ART | Too low: 0.15 HIV deaths per 100 person-years on ART (Optima′ 0.71; EMOD's table about 0.9 for the same people; cohorts about 1–3, all-cause). The cause is the model's structure, not a parameter | [13](../analyses/13_art_mortality/SUMMARY.md) |
+| The first swap path, HIVsim → EMOD′ | 1,000 runs, no errors; both ends bit-identical to the models built directly | [16](../analyses/16_hivsim_to_emod/SUMMARY.md) |
+
+![The HIVsim → EMOD′ path, one part at a time, 2020 shares and new infections per step (analysis 16; figures_fidelity.md, Fig 3).](../docs/interim/figures/fig3_swap_path_hivsim_to_emod.png)
+
+![HIV deaths per 100 person-years on ART by CD4 at ART start and time on ART: HIVsim plain, HIVsim Malawi, EMOD's table (analysis 13).](../analyses/13_art_mortality/figures/death_rate_on_art.png)
+
+![HIVsim with its own care and with EMOD's condensed cascade, the cascade over time (analysis 07).](../analyses/07_hivsim_condensed_cascade/figures/cascade_over_time.png)
+
+**From the side-by-side cascade** ([art_side.md](../docs/interim/art_side/art_side.md)): HIVsim diagnoses almost no men before 2009 and fewer people throughout than the other models; it diagnoses men faster than women from 2015, the opposite of every other model. Its stops on ART are an artefact of its target: people whose time on ART ends are restarted in the same step while the number on ART is below target, so measured interruptions are about zero. Nobody waits for ART and nobody stays off it, which also explains its very low deaths.
+
+## Status
+
+HIVsim's reference isn't ready as an end point ([components.md](../docs/components.md), "Problems found"): its parameter set is provisional, fitted with mortality on ART switched off, and its general testing starts only in 2009. To bring it in as a third model (January):
+
+- its interventions as a cascade table (the main work);
+- ART's effect sizes, depending on decision 1 (disease or intervention);
+- features the other models have and HIVsim lacks, added as interventions (decision 2: for example re-suppression through viral-load testing);
+- a refit of its reference; then HIVsim ↔ Optima′.
+
+A lattice of the HIVsim ↔ EMOD′ parts was tried on 13 Dec: only analysis 16's path builds; the other 11 subsets need bridges that don't exist yet (HIVsim's cascade on EMOD′'s disease, HIVsim's disease on EMOD′'s network) ([explorer README](https://github.com/stisim/hivsim_paper/tree/main/tools/swap_explorer)).

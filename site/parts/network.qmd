@@ -1,0 +1,42 @@
+---
+title: "Network (RN, N)"
+subtitle: "Who has sex with whom, how often, and with condoms or not: five models side by side, then the figures"
+---
+
+## Side by side
+
+| | EMOD′ | Optima′ | HIVsim | Synthesis′ (draft) | TLO (Starsim port) |
+|---|---|---|---|---|---|
+| **Partnerships** | Individual: transitory, informal, marital, commercial; 3 regions; formation rates frozen after 1975 | Level 1: none (average force of infection). **Level 2: one-off contacts**, each act with a partner drawn afresh from the partner population | Individual: stable, casual, one-time, sex work; matched by age | New partners per quarter drawn from activity-weighted population totals; at most one virtual long-term partner | None |
+| **Risk groups** | Low, medium by region; high while selling or buying sex | Sex workers, clients, MSM; everyone else by sex and 5-year age band (also its population) | Three risk groups by sex, plus sex workers and clients | Activity levels; sex workers | Individual relative risks (sex work, rural, wealth, education) |
+| **Acts and condoms** | Coital acts per partnership, condom probability by type | Acts per year between populations (regular, casual, commercial), condom use | Acts per partnership, condom use by type | No acts: a probability per partner per quarter, condomless partners only | No acts: a yearly mean-field force by sex |
+| **Long / medium / short / commercial** | marital / informal / transitory / commercial | regular / casual / none / commercial | stable / casual / one-time / sex work | long-term / new / new / sex work | – |
+
+: From [components.md](../docs/components.md), [synthesis_scoping.md](../docs/synthesis_scoping.md) and [tlo/scoping.md](../docs/tlo/scoping.md).
+
+## Optima′'s network, in levels
+
+Optima is the one model that isn't already agents on a network, so its network is built in levels, each checked before the next ([components.md](../docs/components.md); [Optima′](../models/optima.qmd)):
+
+| Level | What it is | Should it match Optima? | Status |
+|---|---|---|---|
+| 1 | Agents infected by Optima's average force of infection | Yes | Within 0.35% of the equations at 400,000 agents (analysis 20) |
+| 2 | One-off contacts by Optima's acts between populations and its condom use | Yes, in distribution | Built 13 Dec: counts within 0.14%, Figure 3A shares within 0.25 points, prevalence by group within 0.11 points of level 1 ([analysis 34](../analyses/34_optima_network/SUMMARY.md)) |
+| 3 | Partnerships that last: durations and concurrency | No | Sensitivity analysis, to build |
+| 4 | Activity that varies within a group | No | Sensitivity analysis, to build |
+
+**The network swap goes through a middle step**, so no partnership durations need to be chosen for Optima: (1) one-off contacts with Optima's mixing; (2) one-off contacts with **EMOD′'s measured mixing** (the N arm); (3) EMOD′'s actual partnership network. 1 → 2 measures who mixes with whom; 2 → 3 measures partnership structure.
+
+## The network swap into Optima′
+
+![The network swap into Optima′ through the middle step: EMOD′'s measured mixing as one-off contacts (N), alone and added to C+H, 2020 (analysis 36; made by `docs/interim/make_network_swap_figure.py`).](../docs/interim/figures/decomp5_network_swap_2020.png)
+
+![The same, 2024.](../docs/interim/figures/decomp5_network_swap_2024.png)
+
+On its own, N barely moves the Figure 3A shares; added to C+H and refitted, it closes 0.70 of the on-ART gap (C+H alone 0.53) and all of "interrupted". Uncalibrated, EMOD′'s mixing can't sustain Optima′'s epidemic: EMOD′'s sex workers and clients have about a tenth of Optima's acts ([analysis 36](../analyses/36_network_swap/SUMMARY.md); numbers on [Results](../results.qmd#the-network-swap)).
+
+## What swapping the network means: the figures
+
+The rest of this page is [figures_networks.md](../docs/interim/networks/figures_networks.md), with its figures.
+
+{{< include ../_gen/networks.md >}}

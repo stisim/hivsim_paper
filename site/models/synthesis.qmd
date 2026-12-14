@@ -1,0 +1,65 @@
+---
+title: "Synthesis and Synthesis′"
+subtitle: "UCL's HIV Synthesis, and our first-draft translation of it into Starsim parts"
+---
+
+## The original
+
+**HIV Synthesis** is UCL's individual-based HIV model, one SAS program of about 24,000 lines. It is one of the four models in Figure 3A; its 2024 total, 22,689 new infections, lies between EMOD's and Optima's. In outline ([synthesis_scoping.md](../docs/synthesis_scoping.md)):
+
+- **Structure.** A 3-month step, one row per person. Each run is one draw from a prior of about 240 parameters, kept if it passes fixed prevalence and viral-suppression windows (rejection).
+- **Population.** A closed cohort of 100,000 people entering at age 15 on a fixed schedule; births add nobody.
+- **Partners.** A number of new condomless partners per quarter and at most one long-term partner. A new partner's HIV status and viral-load group are drawn from last quarter's population totals, weighted by activity; the long-term partner is virtual, its state kept on the person.
+- **Transmission and natural history.** A probability per partner per quarter, by the source's viral-load band. Viral load and CD4, adherence, 26 resistance mutations, toxicity, HIV-related events and deaths.
+- **Interventions.** Individual rates, like EMOD's: testing (general, symptoms, ANC, self-testing), loss and return, per-person adoption of ART guidelines, viral-load monitoring, regimens, VMMC and PrEP.
+
+The PLoS Med 2026 deaths paper deposits Synthesis's code; its Malawi version `MLW21Jan25` (branch `Deaths-cascade`) contains the infection-source split, so **Synthesis′ targets `MLW21Jan25` with `malawi_parameters.sas`** ([pmed_2026.md](../docs/synthesis/pmed_2026.md)).
+
+## What we translated, and how faithfully
+
+**Synthesis′** is our first-draft translation of HIV Synthesis into Starsim parts (`models/synthesis/v4/`), from a reading of the SAS, not from runs of it: there is no SAS environment here, and Synthesis's random numbers are unseeded. It has **not** been checked against Synthesis runs. It is compared only with published numbers, and its differences from them are differences between our draft and the published model ([naming](../docs/naming.md)).
+
+First end-to-end runs, 13 Dec ([first_run.md](../docs/synthesis/first_run.md)):
+
+| Check | Synthesis′ (first draft) | Published Synthesis, or Synthesis's own practice |
+|---|---|---|
+| Draws passing Synthesis's Malawi rejection windows | 18 of 200 (9%) | About 10% |
+| Figure 3A shares, 2020 (undiagnosed / dx never treated / on ART / interrupted) | 78 / 1 / 16 / 2 | 65 / 5 / 23 / 7 |
+| Figure 3A shares, 2024 | 83 / 0 / 12 / 5 | 68 / 4 / 17 / 11 |
+| New infections, 2024 (median of accepted draws) | 42k (10–60k) | 22,689 |
+| The same, with one trend factor (`ych2_risk_beh_newp`) set to 1 | 26.6k | 22,689 |
+| HIV deaths a year after 2010 (national) | 4–6k | Roughly 10k or more in UNAIDS estimates; Synthesis's own deaths not checked |
+
+: Synthesis′ against published numbers. From `docs/synthesis/first_run.md`; nothing has been tuned.
+
+**What the differences suggest** (from [first_run.md](../docs/synthesis/first_run.md), not confirmed):
+
+1. Incidence after 2020 is about twice the published value, from a run-level trend in new partners. How that factor is meant to work is the clearest point to clarify with the Synthesis team (below). With the factor at 1, 2024 infections are close to the published total.
+2. Too many infections are attributed to undiagnosed sources, many of them from partners in primary infection. Whether Synthesis has the same primary share is unknown without its own outputs.
+3. Deaths look low after 2010. Candidates are the ART death factor and the toxicity, prophylaxis, cardiovascular and TB-on-ART terms that our H leaves out.
+
+**How sources are attributed.** In Synthesis, partners aren't agents, so the share of infections from people on ART is drawn from population proportions after the fact. Once partners are real agents (in Synthesis′), sources can be traced. The difference between drawn and traced attribution would itself be a result.
+
+## How it maps onto the parts
+
+| Part | Synthesis | Nearest thing we have | Fit |
+|---|---|---|---|
+| D | Closed cohort entering at 15; deaths from a table; pregnancy produces no child | None (the others have dynamic or forced populations) | New module |
+| RN | New partners from activity-weighted totals; virtual long-term partner | Optima′ level 2 (one-off contacts from partner groups) | New partners reuse level 2; the long-term partner doesn't fit edges |
+| S, T, H | Viral-load-banded infectiousness per partner-quarter; VL/CD4 dynamics; adherence; resistance | `EmodH`, `OptimaH` behind the H interface | Reduced version medium; faithful version large |
+| C | Individual rates, no targets | The condensed cascade table | Mostly rate rows, with extensions |
+
+: From [synthesis_scoping.md](../docs/synthesis_scoping.md). The side-by-side cascade measures Synthesis′'s cascade beside the others ([Parts: cascade](../parts/interventions.qmd)).
+
+## Status
+
+A first draft, with its own runs only (shown in the [explorer](../explorer/index.qmd)); no swaps yet. Next: verification against distributions of Synthesis's accepted runs (SAS OnDemand for Academics could probably run small populations), and the points below.
+
+## Points to clarify with the Synthesis team
+
+From our reading of `MLW21Jan25` and `malawi_parameters.sas`. We may have misread; Synthesis′ follows the SAS as we read it unless noted. Detail and line references are in [synthesis_scoping.md](../docs/synthesis_scoping.md).
+
+- **The 2021 redraw of the new-partner trend factors** (`ych_risk_beh_newp`, `ych2_risk_beh_newp`) sits inside a comment; SAS would still run the macro calls, which would make the factor per-person, per-quarter noise rather than a run-level trend. Are these lines run, and which trend is intended? This matters most for 2020–24 incidence.
+- **Two parameters without an assigned value in the file** (`altered_adh_sec_line`, `prob_stop_breastfeeding_yr2`): are they set elsewhere?
+- **The infection-source split** in the `Deaths-cascade` code: which file and parameters produced the published Figure 3A, and how a few counters and sub-categories in it are meant to be read.
+- Smaller points on the CD4 floor after interruption, a resistance mutation's activity, and the order of the Malawi include relative to derived parameters.
