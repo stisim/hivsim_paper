@@ -1,8 +1,8 @@
 # Sprint plan
 
-*Weekly sprints, Tuesday to Monday, each closed by a team check-in on the Tuesday with a readout in `docs/readouts/` (branch `starsim-rc3`). Read with `vision.md`, `prompts.md` (the P numbers), `core_question.md` and `swap_design.md` (the slots, paths and decisions D1–D11).*
+*Weekly sprints, Tuesday to Monday, each closed by a team check-in on the Tuesday with a readout in `docs/readouts/`. Read with `vision.md`, `prompts.md` (the P numbers), `core_question.md` and `swap_design.md` (the slots, paths and decisions D1–D11).*
 
-*Updated 3 Dec 2026 (sprints 4–6 reviewed; replan to 15 Dec proposed, for Robyn's review). The 10 Nov plan is kept below as it was.*
+*Updated 3 Dec 2026 (sprints 4–6 reviewed; replan to 15 Dec proposed, for Robyn's review). The 10 Nov plan is kept below as it was. For after 15 Dec, see "What's left" in `interim/README.md`.*
 
 **Team:** Robyn (lead, Optima), Daniel (EMOD, prompts), Cliff (Starsim v4; Robyn reviews and contributes).
 
@@ -101,7 +101,7 @@ These are left for January:
 | Tests and runs slow the loop (the test suite takes ~35 min serially) | short horizons in tests (to 1995, `swap_design.md` §3), parallel runs; full horizon once per milestone |
 | ~~Common random numbers don't reduce variance across swaps~~ Checked (analysis 14): they help stocks, not cascade shares | more seeds (cheap); engine leak fixed (starsim#1574) |
 | ~~The EMOD′ rebuild can't reach tolerance~~ Done: EMOD′ reproduces EMOD within noise (analyses 02–06, 09) | |
-| v4 API changes mid-rebuild | pinned to Starsim #1614 (6c92fa7b, on 4.0.0rc4) and STIsim #613 (085c3f6), `envs/starsim.yml`; re-pin deliberately and rerun the endpoint test |
+| v4 API changes mid-rebuild | pinned to the released Starsim 4.0.1 and STIsim 2.0.0 (env `hp_v4`, `envs/starsim.yml`, since 13 Dec; analysis 33); re-pin deliberately and rerun the endpoint test |
 | HIVsim calibration runs on (a calibration can always be improved) | the stopping rule in `experiments/03_testing_art/SUMMARY.md` in hivsim_malawi; whatever meets it by 9 Nov goes forward |
 | HIVsim's low mortality on ART is a model gap, not a parameter | fix it in STIsim before the swaps, since deaths on ART are a paper output |
 | ~~MIHPSA Optima turns out to be legacy Optima HIV, not Atomica~~ Confirmed 28 Oct: legacy Optima HIV ([optimamodel/optima](https://github.com/optimamodel/optima)) | hand rebuild (declared, for its ODE form); Malawi files from Rowan |

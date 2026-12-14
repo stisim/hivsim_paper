@@ -1,5 +1,7 @@
 # EMOD-HIV Malawi: component inventory
 
+*Note, 13 Dec: this inventory describes the files as Daniel gave them, with campaign `campaign_Malawi_20251215.json`. The published runs used `campaign_Malawi_20220422_recalib.json` (analysis 30).*
+
 Source: Daniel Citron's calibrated Malawi model in `models/emod/reference/source/` (config template, campaign `campaign_Malawi_20251215.json`, demographics and three overlays, 250 parameter sets in `resampled_parameter_sets_20230424.csv`, calibration form `Data/calibration_ingest_form_Malawi_3_node_DTC.xlsm`). We run it on the `emod-hiv` 2.37.0 binary via `models/emod/reference/run_emod.py`; a built input set is in `raw_results/emod/sub10/set000/`. Mechanisms below are from the EMOD source (github.com/EMOD-Hub/EMOD, `main` at 01f8b6f, Nov 2026). The binary is a build of `main` from Aug 2026, so line references may be slightly off for it.
 
 Values are given for parameter set 0 unless they were calibrated. For calibrated parameters the table shows the median and [min–max] across the 250 sets.
