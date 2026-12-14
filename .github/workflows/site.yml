@@ -1,10 +1,12 @@
 # Build the docs site (site/, Quarto) and publish it to GitHub Pages, as the lingua franca site does.
-# Not switched on: it runs only by hand (Actions > Site > Run workflow). To publish on every push to main, set
-# Settings > Pages > Source to "GitHub Actions" and add `push: {branches: [main]}` under `on:`.
+# Runs on every push to main and by hand (Actions > Site > Run workflow); Pages source is "GitHub Actions".
+# Published at https://stisim.org/hivsim_paper/.
 # The site needs no Python packages: site/scripts/build.py uses only the standard library.
 name: Site
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
