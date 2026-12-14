@@ -11,6 +11,7 @@
   --ring: rgba(11,11,11,0.10); --accent: #257de0; --accent-wash: rgba(37,125,224,0.12); --parent: #8a8a8a;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s4-ink: #0b0b0b;
   --warn-bg: #fff6e0; --warn-ink: #6b4a00;
+  --seq-lo: #84b9f3; --seq-hi: #0e3d7e;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -19,6 +20,7 @@
     --ring: rgba(255,255,255,0.10); --accent: #338ced; --accent-wash: rgba(51,140,237,0.18); --parent: #8f8f8f;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s4-ink: #0b0b0b;
     --warn-bg: #2b2310; --warn-ink: #f2cf7a;
+    --seq-lo: #1757ac; --seq-hi: #cce3fd;
   }
 }
 * { box-sizing: border-box; }
@@ -89,6 +91,18 @@ th:first-child, td:first-child, td.l, th.l { text-align: left; }
 .about h2 { font-size: 16px; margin: 22px 0 6px; } .about p, .about li { color: var(--ink); }
 .about table td, .about table th { text-align: left; vertical-align: top; white-space: normal; }
 .small { font-size: 12px; color: var(--ink-2); }
+.howto { border-left: 3px solid var(--accent); }
+.howto p { margin: 4px 0; font-size: 13px; }
+.grid3 { display: grid; gap: 14px 18px; }
+.shp h3 { font-size: 13px; font-weight: 600; margin: 0 0 2px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.shp h3 button { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; font-weight: 400; cursor: pointer; padding: 0; }
+.shp.cur { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
+.latsel { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; margin: 8px 0 0; }
+.latsel select { font: inherit; max-width: 100%; }
+svg .node { cursor: pointer; }
+svg .node:focus { outline: none; }
+svg .node:focus-visible rect.box { stroke: var(--accent); stroke-width: 3; }
+details summary { cursor: pointer; color: var(--ink-2); font-size: 13px; margin-top: 8px; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -98,6 +112,7 @@ th:first-child, td:first-child, td.l, th.l { text-align: left; }
   <div class="sub">HIV models as swappable Starsim parts · Malawi · precomputed runs</div>
   <nav role="tablist">
     <button role="tab" data-tab="explore" aria-selected="true">Explorer</button>
+    <button role="tab" data-tab="lattice" aria-selected="false">Lattice / attribution</button>
     <button role="tab" data-tab="deaths" aria-selected="false">HIV deaths</button>
     <button role="tab" data-tab="saved" aria-selected="false">Saved scenarios <span id="nsaved"></span></button>
     <button role="tab" data-tab="about" aria-selected="false">About</button>
@@ -121,6 +136,7 @@ th:first-child, td:first-child, td.l, th.l { text-align: left; }
 </aside>
 <main>
   <section class="tab on" id="tab-explore"><div id="result"></div></section>
+  <section class="tab" id="tab-lattice"><div id="lattice"></div></section>
   <section class="tab" id="tab-deaths"><div id="deaths"></div></section>
   <section class="tab" id="tab-saved"><div id="saved"></div></section>
   <section class="tab about" id="tab-about"></section>
@@ -468,12 +484,14 @@ function renderResult() {
     <div class="card"><h2>Share of the gap closed, ${state.year}</h2>
       <p class="cap">(this hybrid − ${esc(bl)}) / (${esc(ol)} − ${esc(bl)}). 0 = no change from the base model, 1 = lands on the other model, beyond 1 = overshoots, below 0 = moves away. Whisker: 95% interval of the paired difference over cells, where per-cell results are stored (not for analysis 16). Count gaps under 10% of the base model\'s level aren\'t divided by.</p>
       ${isEnd ? '<div class="small">Not defined for an end model.</div>' : closureChart(rec, W - 34)}</div>
+    ${deathsCard(rec, base, oth, isEnd, W - 34)}
     <div class="card"><h2>Counts, ${state.year}</h2>
       <p class="cap">Dot: mean over cells. Whisker: 95% CI of the mean. Light band: 2.5–97.5% of cells (the run-to-run spread). National, in people.</p>
       <div class="grid2">${COUNTS.map(([k, l]) => `<div><div style="font-weight:600;font-size:13px;margin-bottom:4px">${l}</div>${dotChart(dotRows(k), cw, fmtN, l)}</div>`).join('')}</div></div>
     ${traj}
     ${referenceCard()}`;
   const ss = document.getElementById('srcsel'); if (ss) ss.onchange = () => { state.source = ss.value; update(); };
+  const tl = document.getElementById('tolattice'); if (tl) tl.onclick = e => { e.preventDefault(); setTab('lattice'); };
   bindTips(el); bindTraj(el);
 }
 
@@ -482,9 +500,8 @@ function notBuiltWhy(c) {
   if (ms.has('synthesis')) return 'No swaps involving Synthesis′ are built yet: it is a first-draft translation, and its parts have no adapters to the other models\' parts yet. Its own runs can be viewed (Whole model → Synthesis′).';
   if (ms.has('tlo')) return 'No swaps involving TLO (Starsim port) are built yet: it has no partnership network, no CD4 and a mean-field force of infection, so its parts need bridges to the others\'. Its own runs can be viewed (Whole model → TLO port).';
   if (ms.size >= 3) return 'Hybrids that take parts from three models aren\'t built.';
-  if (ms.has('hivsim') && ms.has('optima')) return 'HIVsim ↔ Optima′ swaps aren\'t built yet (Optima′\'s cascade into HIVsim is written but has never been run).';
-  if (ms.has('hivsim') && c.D === 'emod') return 'HIVsim\'s parts on EMOD′\'s population aren\'t built (no bridges yet; the HIVsim → EMOD′ path runs from HIVsim\'s end).';
-  if (ms.has('hivsim')) return 'From HIVsim, only one path is built: EMOD′\'s cascade, then its disease (seeding, transmission and natural history together), then its network, then its population.';
+  if (ms.has('hivsim') && ms.has('optima')) return 'Between HIVsim and Optima′ only the cascade swap is built, both ways (analysis 38): Optima′\'s cascade in HIVsim and HIVsim\'s cascade in Optima′.';
+  if (ms.has('hivsim')) return 'Between HIVsim and EMOD′, every subset of D, RN, V and C is built (analysis 38), with seeding, transmission and natural history swapped together as V (the disease); they aren\'t swapped one at a time yet.';
   if (c.S !== c.D || c.T !== c.D) return 'Seeding and transmission haven\'t been swapped on their own between EMOD′ and Optima′ yet (next on the core path).';
   if (c.D !== c.RN && c.D === 'emod') return 'Optima′\'s network (level 2) into EMOD′ isn\'t built.';
   if (c.D !== c.RN) return 'EMOD′\'s mixing into Optima′ is analysis 36 (network-swap branch); rebuild the data once it is merged.';
@@ -600,6 +617,185 @@ function wholeTrajectory(rec, w) {
     <div id="trajwrap" data-series='${esc(JSON.stringify(series))}'>${lineChart(series, trajState.metric, w)}</div></div>`;
 }
 
+/* ---------- lattice / attribution ---------- */
+// A lattice: every subset of some parts swapped between two models, all built (found by build_data.py, any source).
+// Shapley value of a part: its swap's effect averaged over every order of swapping the parts; computed per cell in build_data.py.
+const LATS = DATA.lattices || [];
+const LAT = Object.fromEntries(LATS.map(l => [l.id, l]));
+const DEATH_STATUS = SHARES.map(([k, l, c, ink]) => ['d_' + k, l, c, ink]);
+const LAT_Q = [ // [key, label, kind]
+  ['new_infections', 'New infections', 'n'], ['hiv_deaths', 'HIV deaths', 'n'],
+  ...SHARES.map(([k, l]) => [k, l + ' (share)', 's']),
+  ['plhiv', 'People living with HIV', 'n'], ['on_art_n', 'People on ART', 'n'],
+  ['hiv_deaths_15plus', 'HIV deaths, 15+', 'n'], ...DEATH_STATUS.map(([k, l]) => [k, `HIV deaths, ${l.toLowerCase()} at death`, 'n']),
+];
+const latState = { id: null, q: 'new_infections' };
+const latModels = l => [...new Set(l.parts.flatMap(p => [p.frm, p.to]))];
+const latLabel = l => `${SRC[l.source] ? SRC[l.source].label.split(':')[0] : l.source}: ${latModels(l).map(m => MODELS[m]).join(' ↔ ')}, ${l.parts.map(p => p.name).join(' · ')} (${l.nodes.length} hybrids; ${CAL[l.calibration].toLowerCase()})`;
+const nodeCode = (l, n) => l.parts.map((p, i) => (n.bits[i] === '1' ? p.to : p.frm)[0].toUpperCase()).join('');
+const fmtD = (v, kind) => v == null ? '–' : kind === 's' ? (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' pts' : (v >= 0 ? '+' : '−') + fmtN(Math.abs(v));
+
+function latticesRelevant() {
+  // Lattices holding the current pick first (its source first), then those of the same pair of models
+  const k = keyOf(state.choice), ms = new Set(SLOTS.map(s => state.choice[s]));
+  const L = LATS.filter(l => l.calibration === state.cal);
+  const holds = L.filter(l => l.nodes.some(n => REC[n.rec] && REC[n.rec].key === k)).sort((a, b) => (b.source === state.source) - (a.source === state.source));
+  const pair = L.filter(l => !holds.includes(l) && [...ms].every(m => latModels(l).includes(m)));
+  return { holds, pair };
+}
+
+function hexRgb(h) { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function rampColor(t) { // ordinal blue ramp, --seq-lo -> --seq-hi (mode-specific)
+  const a = hexRgb(css('--seq-lo')), b = hexRgb(css('--seq-hi'));
+  const c = a.map((x, i) => Math.round(x + (b[i] - x) * Math.max(0, Math.min(1, t))));
+  const lum = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  const L = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2];
+  return { fill: `rgb(${c.join(',')})`, ink: L > 0.3 ? '#0b0b0b' : '#ffffff' };
+}
+
+function latticeDiagram(l, q, w) {
+  // Hasse diagram: columns = number of parts swapped (0 = base end, k = other end); lines join hybrids one swap apart
+  const k = l.parts.length, kind = (LAT_Q.find(x => x[0] === q) || [0, 0, 'n'])[2];
+  const cols = Array.from({ length: k + 1 }, () => []);
+  l.nodes.forEach(n => cols[[...n.bits].filter(b => b === '1').length].push(n));
+  cols.forEach(c => c.sort((a, b) => b.bits.localeCompare(a.bits)));
+  const maxc = Math.max(...cols.map(c => c.length)), bw = 14 + 11 * k, bh = 28, rowH = 40, lm = 10;
+  const colW = Math.min(150, (w - lm * 2 - bw) / k), h = maxc * rowH + 44;
+  const pos = {};
+  cols.forEach((c, r) => c.forEach((n, i) => { pos[n.bits] = [lm + r * colW + bw / 2, 22 + (maxc - c.length) * rowH / 2 + i * rowH + bh / 2]; }));
+  const val = n => { const m = metricAt(REC[n.rec], state.year, q); return m ? m.mean : null; };
+  const vs = l.nodes.map(val).filter(v => v != null), lo = Math.min(...vs), hi = Math.max(...vs);
+  const cur = keyOf(state.choice);
+  let s = `<svg width="${Math.max(lm * 2 + k * colW + bw, 340)}" height="${h}" role="img" aria-label="Lattice of hybrids coloured by ${esc(q)}">`;
+  s += `<text class="muted" x="${pos['0'.repeat(k)][0]}" y="10" text-anchor="start" style="font-size:11px">${esc(MODELS[REC[l.base].choice.D])} own</text>`;
+  s += `<text class="muted" x="${pos['1'.repeat(k)][0]}" y="10" text-anchor="end" style="font-size:11px">${esc(MODELS[REC[l.top].choice.D])} own</text>`;
+  for (const a of l.nodes) for (let j = 0; j < k; j++) if (a.bits[j] === '0') {
+    const b = a.bits.slice(0, j) + '1' + a.bits.slice(j + 1), [x1, y1] = pos[a.bits], [x2, y2] = pos[b];
+    s += `<line x1="${x1 + bw / 2}" y1="${y1}" x2="${x2 - bw / 2}" y2="${y2}" stroke="var(--axis)" stroke-width="1"/>`;
+  }
+  for (const n of l.nodes) {
+    const r = REC[n.rec], v = val(n), [x, y] = pos[n.bits], c = v == null ? { fill: 'var(--grid)', ink: 'var(--ink-2)' } : rampColor(hi > lo ? (v - lo) / (hi - lo) : 0.5);
+    const m = metricAt(r, state.year, q), sel = r.key === cur;
+    const tt = `<b>${esc(nodeCode(l, n))}: ${esc(describe(r.choice))}</b><br>${esc((LAT_Q.find(x => x[0] === q) || [0, q])[1])}, ${state.year}: ${m ? (kind === 's' ? fmtP(m.mean) : fmtN(m.mean)) : '–'}` +
+      (m && m.lo != null ? ` (95% CI ${kind === 's' ? fmtP(m.lo) + '–' + fmtP(m.hi) : fmtN(m.lo) + '–' + fmtN(m.hi)})` : '') + '<br><span class="small">Click to select this hybrid</span>';
+    s += `<g class="node" tabindex="0" role="button" data-rec="${esc(n.rec)}" aria-label="${esc(nodeCode(l, n) + ': ' + describe(r.choice))}" data-tip="${esc(tt)}">
+      ${sel ? `<rect x="${x - bw / 2 - 4}" y="${y - bh / 2 - 4}" width="${bw + 8}" height="${bh + 8}" rx="8" fill="none" stroke="var(--ink)" stroke-width="2"/>` : ''}
+      <rect class="box" x="${x - bw / 2}" y="${y - bh / 2}" width="${bw}" height="${bh}" rx="5" fill="${c.fill}" stroke="var(--surface)" stroke-width="2"/>
+      <text x="${x}" y="${y + 4}" text-anchor="middle" class="code" style="fill:${c.ink};font-weight:600;pointer-events:none">${esc(nodeCode(l, n))}</text></g>`;
+  }
+  // Ramp key
+  const kx = lm, ky = h - 6, kw = 160, fv = v => kind === 's' ? fmtP(v) : fmtN(v);
+  s += `<defs><linearGradient id="ramp"><stop offset="0" stop-color="${rampColor(0).fill}"/><stop offset="1" stop-color="${rampColor(1).fill}"/></linearGradient></defs>`;
+  s += `<text class="muted" x="${kx}" y="${ky}">${fv(lo)}</text><rect x="${kx + 52}" y="${ky - 9}" width="${kw}" height="10" rx="3" fill="url(#ramp)"/><text class="muted" x="${kx + 58 + kw}" y="${ky}">${fv(hi)}</text>`;
+  return s + '</svg>';
+}
+
+function shapleyChart(l, q, w) {
+  // One row per part plus the total (other end − base end); dot = Shapley value, whisker = paired 95% interval over cells
+  const S = l.shapley[state.year] && l.shapley[state.year][q], T = l.total[state.year] && l.total[state.year][q];
+  if (!S) return '<div class="small">not available</div>';
+  const kind = (LAT_Q.find(x => x[0] === q) || [0, 0, 'n'])[2];
+  const rows = [...l.parts.map((p, i) => [p.name, S[i], `${p.name} from ${MODELS[p.frm]} to ${MODELS[p.to]}`]), ['Total', T, 'Other end − base end (sum of the parts)']];
+  const vals = rows.flatMap(([, v]) => v ? [v.mean, v.lo, v.hi] : []).filter(v => v != null && isFinite(v));
+  const ext = Math.max(...vals.map(Math.abs), 1e-9), ticks = niceTicks(-ext, ext, 4), lo = ticks[0], hi = ticks[ticks.length - 1];
+  const lw = 74, rw = 74, rh = 24, pad = 20, iw = w - lw - rw;
+  const X = v => lw + iw * (v - lo) / (hi - lo), h = rows.length * rh + pad + 4;
+  let s = `<svg width="${w}" height="${h}" role="img" aria-label="Shapley values for ${esc(q)}">`;
+  ticks.forEach(t => s += `<line class="${t === 0 ? 'axisline' : 'gridline'}" x1="${X(t)}" x2="${X(t)}" y1="0" y2="${h - pad}"/>`);
+  [lo, 0, hi].forEach(t => s += `<text class="muted" x="${X(t)}" y="${h - 4}" text-anchor="middle" style="font-size:11px">${t === 0 ? '0' : kind === 's' ? (t > 0 ? '+' : '−') + Math.abs(t) : (t > 0 ? '+' : '−') + fmtN(Math.abs(t))}</text>`);
+  rows.forEach(([name, v, what], i) => {
+    const tot = i === rows.length - 1, y = i * rh + rh / 2 + (tot ? 4 : 0);
+    if (tot) s += `<line class="gridline" x1="0" x2="${w}" y1="${y - rh / 2 - 1}" y2="${y - rh / 2 - 1}"/>`;
+    s += `<text x="0" y="${y + 4}" font-weight="${tot ? 600 : 400}" ${tot ? '' : 'class="code"'}>${esc(name)}</text>`;
+    if (!v) { s += `<text class="muted" x="${lw}" y="${y + 4}">–</text>`; return; }
+    const sig = v.lo != null && (v.lo > 0 || v.hi < 0), col = tot ? 'var(--parent)' : 'var(--accent)';
+    if (v.lo != null) s += `<line x1="${X(v.lo)}" x2="${X(v.hi)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<circle cx="${X(v.mean)}" cy="${y}" r="5" fill="${sig ? col : 'var(--surface)'}" stroke="${col}" stroke-width="2"/>`;
+    s += `<text x="${w - 2}" y="${y + 4}" text-anchor="end" class="${sig ? '' : 'muted'}" style="font-variant-numeric:tabular-nums">${fmtD(v.mean, kind)}</text>`;
+    const tt = `<b>${esc(what)}</b><br>${tot ? 'Difference' : 'Shapley value'}: ${fmtD(v.mean, kind)}` + (v.lo != null ? ` (95% CI ${fmtD(v.lo, kind)} to ${fmtD(v.hi, kind)}, paired by cell)` : '') + `<br>n = ${v.n} cells` + (sig ? '' : '<br>Interval includes 0 (open dot)');
+    s += `<rect x="0" y="${y - rh / 2}" width="${w}" height="${rh}" fill="transparent" data-tip="${esc(tt)}"/>`;
+  });
+  return s + '</svg>';
+}
+
+function renderLattice() {
+  const el = document.getElementById('lattice');
+  if (!el) return;
+  const { holds, pair } = latticesRelevant();
+  const rel = [...holds, ...pair];
+  if (!LAT[latState.id] || !rel.includes(LAT[latState.id])) latState.id = rel.length ? rel[0].id : null;
+  const l = LAT[latState.id];
+  const W = Math.min(el.clientWidth || 900, 1100) - 34;
+  const allOpts = [...rel, ...LATS.filter(x => !rel.includes(x))];
+  const sel = `<div class="latsel"><label for="latpick">Lattice:</label><select id="latpick">${!l ? '<option value="">(none for the current pick)</option>' : ''}${allOpts.map(x => `<option value="${esc(x.id)}" ${x === l ? 'selected' : ''}>${esc(latLabel(x))}</option>`).join('')}</select></div>`;
+  if (!l) {
+    el.innerHTML = `<div class="card"><h2>Lattice / attribution</h2><div class="warn">The current pick (${esc(shortDesc(state.choice))}, ${CAL[state.cal].toLowerCase()}) isn't part of a complete lattice of hybrids, and no lattice links its models. Choose one of the ${LATS.length} built lattices:</div>${sel}</div>`;
+    bindLatPick(el); return;
+  }
+  const qs = LAT_Q.filter(([k]) => l.shapley[state.year] && l.shapley[state.year][k]);
+  if (!qs.some(([k]) => k === latState.q)) latState.q = qs.length ? qs[0][0] : 'new_infections';
+  const base = REC[l.base], top = REC[l.top], bl = `${MODELS[base.choice.D]} own`, tl = `${MODELS[top.choice.D]} own`;
+  const cur = l.nodes.map(n => REC[n.rec]).find(r => r.key === keyOf(state.choice));
+  const n0 = l.shapley[state.year] && l.shapley[state.year].new_infections ? l.shapley[state.year].new_infections[0].n : null;
+  const parts = l.parts.map(p => `<b class="code">${esc(p.name)}</b> (${p.slots.map(s => SLOT_INFO[s][0].toLowerCase()).join(', ')})`).join('; ');
+  const show = qs.filter(([k]) => ['new_infections', 'hiv_deaths', ...SHARES.map(([s]) => s), 'hiv_deaths_15plus', ...DEATH_STATUS.map(([d]) => d)].includes(k));
+  const hasStatus = DEATH_STATUS.some(([d]) => l.shapley[state.year] && l.shapley[state.year][d]);
+  const ncol = W >= 900 ? 3 : W >= 600 ? 2 : 1, cw = Math.floor((W - 18 * (ncol - 1)) / ncol) - 2;
+  const panel = ([k, lab]) => `<div class="shp ${k === latState.q ? 'cur' : ''}"><h3><span>${esc(lab)}</span>${k === latState.q ? '<span class="small">colours the lattice</span>' : `<button data-q="${k}">colour the lattice</button>`}</h3>${shapleyChart(l, k, cw)}</div>`;
+  const tbl = `<details><summary>Table of Shapley values (${state.year})</summary><div style="overflow-x:auto"><table><tr><th class="l">Output</th>${l.parts.map(p => `<th>${esc(p.name)}</th>`).join('')}<th>Total (${esc(tl)} − ${esc(bl)})</th></tr>
+    ${qs.map(([k, lab, kind]) => `<tr><td class="l">${esc(lab)}</td>${[...l.shapley[state.year][k], l.total[state.year][k]].map(v => `<td>${v ? fmtD(v.mean, kind) : '–'}${v && v.lo != null ? `<div class="small">${fmtD(v.lo, kind)} to ${fmtD(v.hi, kind)}</div>` : ''}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+  const curLine = cur ? (() => { const m = (cur.years[state.year] || { metrics: {} }).metrics;
+    return `<p class="small" style="margin:6px 0 0"><b>Selected:</b> ${esc(describe(cur.choice))}. New infections ${m.new_infections ? fmtN(m.new_infections.mean) : '–'}; HIV deaths ${m.hiv_deaths ? fmtN(m.hiv_deaths.mean) : '–'}; ${SHARES.map(([k, lab]) => `${lab.toLowerCase()} ${m[k] ? fmtP(m[k].mean) : '–'}`).join(', ')}. <a href="#" id="toexplore">Open in the Explorer</a></p>`; })()
+    : `<p class="small" style="margin:6px 0 0">The current pick isn't in this lattice; click a box to select one of its hybrids.</p>`;
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  el.innerHTML = `<div class="card"><h2>Lattice / attribution: ${esc(latModels(l).map(m => MODELS[m]).join(' ↔ '))}, ${state.year}</h2>
+      <p class="cap">${esc(SRC[l.source] ? SRC[l.source].label : l.source)}. Every subset of ${l.parts.length} parts is built (${l.nodes.length} hybrids, ${CAL[l.calibration].toLowerCase()}${n0 ? `, ${n0} cells` : ''}), from ${esc(bl)} to ${esc(tl)}. Parts: ${parts}.</p>${sel}</div>
+    <div class="card howto"><h2>How to read this</h2>
+      <p>A part's <b>Shapley value</b> is the change in an output when that part is swapped from ${esc(MODELS[l.parts[0].frm])}'s to ${esc(MODELS[l.parts[0].to])}'s, averaged over every order in which the ${l.parts.length} parts could be swapped, so no part gets credit just for going first. The parts' values add up exactly to the whole difference between the two ends (the "Total" row).</p>
+      <p class="small">Whisker: 95% interval over cells, paired because every hybrid runs in the same cells; an open dot means the interval includes 0. In the lattice each box is a hybrid, labelled by which model fills each part (${l.parts.map(p => `${esc(p.name)}: ${MODELS[p.frm][0]} or ${MODELS[p.to][0]}`).join('; ')}); lines join hybrids one swap apart, ${esc(bl)} on the left, ${esc(tl)} on the right. ${dark ? 'Lighter' : 'Darker'} = higher value of the chosen output. Click a box to select that hybrid.</p></div>
+    <div class="card"><h2>The hybrids, coloured by output</h2>
+      <p class="cap"><label>Colour by <select id="latq">${qs.map(([k, lab]) => `<option value="${k}" ${k === latState.q ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select></label> · mean over cells, ${state.year}. Hover a box for its value.</p>
+      ${latticeDiagram(l, latState.q, W)}${curLine}</div>
+    <div class="card"><h2>Shapley values by part, ${state.year}</h2>
+      <p class="cap">Change from ${esc(bl)} towards ${esc(tl)} credited to each part. Counts in people (national); shares in percentage points of sexual transmissions (over the cells where the share is defined in every hybrid). HIV deaths: all ages, in the year${hasStatus ? '; deaths by status at death as recorded' : '; status at death is not recorded in this source\'s table'}.</p>
+      <div class="grid3" style="grid-template-columns:repeat(${ncol}, ${cw}px)">${show.map(panel).join('')}</div>${tbl}</div>`;
+  bindLatPick(el);
+  const lq = document.getElementById('latq'); if (lq) lq.onchange = () => { latState.q = lq.value; renderLattice(); };
+  el.querySelectorAll('.shp button[data-q]').forEach(b => b.onclick = () => { latState.q = b.dataset.q; renderLattice(); });
+  el.querySelectorAll('g.node').forEach(g => {
+    const go = () => { const r = REC[g.dataset.rec]; hideTip(); state.choice = Object.assign({}, r.choice); state.source = r.source; update(); };
+    g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  const te = document.getElementById('toexplore'); if (te) te.onclick = e => { e.preventDefault(); setTab('explore'); };
+  bindTips(el);
+}
+function bindLatPick(el) {
+  const p = el.querySelector('#latpick'); if (!p) return;
+  p.onchange = () => { const l = LAT[p.value]; if (!l) return; latState.id = l.id; state.cal = l.calibration;
+    if (!l.nodes.some(n => REC[n.rec].key === keyOf(state.choice))) { const r = REC[l.base]; state.choice = Object.assign({}, r.choice); }
+    state.source = l.source; update(); };
+}
+function latticeOf(rec) { return LATS.find(l => l.source === rec.source && l.calibration === rec.calibration && l.nodes.some(n => n.rec === rec.id)); }
+
+function deathsCard(rec, base, oth, isEnd, W) {
+  // HIV deaths beside the two ends, the paired change from the base, deaths by status at death where recorded, and the lattice's Shapley values
+  const y = state.year, bl = `${MODELS[base.choice.D]} own`, ol = `${MODELS[oth.choice.D]} own`;
+  const rows = [{ label: bl, m: metricAt(base, y, 'hiv_deaths'), kind: 'parent' }, ...(isEnd ? [] : [{ label: 'This hybrid', m: metricAt(rec, y, 'hiv_deaths'), kind: 'hybrid' }]), { label: ol, m: metricAt(oth, y, 'hiv_deaths'), kind: 'parent' }];
+  const c = rec.years[y] && rec.years[y].closure && rec.years[y].closure.hiv_deaths;
+  const chg = !isEnd && c ? `<p class="small" style="margin:6px 0 0">This hybrid − ${esc(bl)}: <b>${fmtD(c.delta, 'n')}</b>${c.delta_lo != null ? ` (95% CI ${fmtD(c.delta_lo, 'n')} to ${fmtD(c.delta_hi, 'n')}, paired by cell)` : ' (from means)'}; gap between the ends ${fmtD(c.gap, 'n')}.</p>` : '';
+  const stat = r => { const v = SHARES.map(([k]) => metricAt(r, y, 'd_' + k)); if (!v.every(Boolean)) return null; const t = v.reduce((a, b) => a + b.mean, 0); return t ? Object.fromEntries(SHARES.map(([k], i) => [k, 100 * v[i].mean / t])) : null; };
+  const onart = r => metricAt(r, y, 'share_deaths_on_art');
+  const trio = [[base, bl], ...(isEnd ? [] : [[rec, 'This hybrid']]), [oth, ol]], ons = trio.filter(([r]) => onart(r));
+  const srows = trio.map(([r, lab]) => ({ label: lab, kind: lab === 'This hybrid' ? 'hybrid' : 'parent', shares: stat(r), missing: onart(r) ? `on ART ${fmtP(onart(r).mean)} of HIV deaths; full status not recorded` : 'status at death not recorded in this table' }));
+  const status = srows.some(r => r.shares) ? `<div style="font-weight:600;font-size:13px;margin:12px 0 4px">By cascade status at death</div><div class="keyrow">${SHARES.map(([k, l, col]) => `<span><i style="background:var(${col})"></i>${l}</span>`).join('')}</div>${sharesChart(srows, W, 'Share of HIV deaths by cascade status at death')}`
+    : `<p class="small" style="margin:8px 0 0">By cascade status at death: ${ons.length ? ons.map(([r, lab]) => `${esc(lab)}, on ART ${fmtP(onart(r).mean)} of HIV deaths`).join('; ') + ' (full status not recorded)' : 'not recorded in this source\'s table'}.</p>`;
+  const lat = latticeOf(rec), S = lat && lat.shapley[y] && lat.shapley[y].hiv_deaths;
+  const shp = S ? `<p class="small" style="margin:8px 0 0">Shapley values for HIV deaths over this hybrid's lattice (${esc(MODELS[lat.parts[0].frm])} → ${esc(MODELS[lat.parts[0].to])}): ${lat.parts.map((p, i) => `<b class="code">${esc(p.name)}</b> ${fmtD(S[i].mean, 'n')}`).join(', ')}. <a href="#" id="tolattice">Lattice / attribution</a></p>` : '';
+  return `<div class="card"><h2>HIV deaths, ${y}</h2>
+    <p class="cap">All ages, in the year. Dot: mean over cells; whisker: 95% CI of the mean; band: 2.5–97.5% of cells. Published totals for 2025 are on the HIV deaths tab.</p>
+    ${dotChart(rows, Math.min(W, 640), fmtN, 'HIV deaths', 130)}${chg}${status}${shp}</div>`;
+}
+
 /* ---------- HIV deaths ---------- */
 const PUBNAME = { emod: 'EMOD', optima: 'Optima HIV', synthesis: 'HIV Synthesis', tlo: 'TLO' };
 function renderDeaths() {
@@ -699,8 +895,8 @@ function renderAbout() {
   <h2>Why this exists</h2>
   <p><b>The question.</b> Models of the same HIV epidemic, Malawi's, broadly agree on prevalence but not on where new infections come from, or on how many people die. In Figure 3A of Bansi-Matharu et al. (2025), Optima HIV attributes 28% of 2020 sexual transmissions to people diagnosed but never treated and EMOD 4%, while EMOD attributes 41% to people on ART and Optima 18%. In the PLoS Med 2026 deaths paper, HIV deaths in 2025 range from 4,580 (Optima HIV) to 17,835 (TLO), about fourfold.</p>
   <p><b>The idea.</b> To find out why, we rebuild each model in Starsim from the same kinds of swappable parts: population (D), risk and network (RN), seeding (S), transmission (T), natural history (H) and the cascade of interventions (C). We check that each rebuild reproduces its original, then swap one part at a time between models, with common random numbers. How far a swap moves one model's answer towards the other's (the share of the gap closed) says how much of the disagreement that part carries.</p>
-  <p><b>What this page shows.</b> Pick which model fills each part and see what that hybrid gives: the Figure 3A shares beside the two end models and the published bars, new infections, people with HIV, on ART and HIV deaths with intervals, and the share of the gap closed, uncalibrated or refitted. The HIV deaths tab sets each model beside the published deaths.</p>
-  <p><b>What's precomputed, and what isn't built.</b> Nothing runs here: every result is a hybrid already run and stored. Only some combinations exist so far (EMOD′ ↔ Optima′ swaps of the cascade, natural history and network; one full HIVsim → EMOD′ path; the own runs of Synthesis′ and TLO (Starsim port)). Anything else shows as "not built yet", with the reason and the nearest built combinations.</p>
+  <p><b>What this page shows.</b> Pick which model fills each part and see what that hybrid gives: the Figure 3A shares beside the two end models and the published bars, new infections, people with HIV, on ART and HIV deaths with intervals, and the share of the gap closed, uncalibrated or refitted. The HIV deaths tab sets each model beside the published deaths. Where every subset of some parts is built (a lattice), the Lattice / attribution tab credits each part with its Shapley value: its effect averaged over every order of swapping the parts.</p>
+  <p><b>What's precomputed, and what isn't built.</b> Nothing runs here: every result is a hybrid already run and stored. Only some combinations exist so far (EMOD′ ↔ Optima′ swaps of the cascade, natural history and network; every subset of D, RN, V and C between HIVsim and EMOD′; the cascade between HIVsim and Optima′; the own runs of Synthesis′ and TLO (Starsim port)). Anything else shows as "not built yet", with the reason and the nearest built combinations.</p>
   <p><b>Names.</b> A prime (′) marks our Starsim rebuild: EMOD′, Optima′, Synthesis′ (a first draft). No prime means the original model or its published numbers. HIVsim is Starsim from the start, and TLO (Starsim port) is someone else's port that we run unmodified, so neither has a prime. The method, the models, every analysis and the figures are on the docs site (<span class="code">site/</span> in the repository; to be published at <a href="https://stisim.github.io/hivsim_paper/">stisim.github.io/hivsim_paper</a>).</p>
   <h2>What this is</h2>
   <p>EMOD-HIV and Optima HIV disagree, for Malawi, on where new infections come from: in Figure 3A of Bansi-Matharu et al. (2025), Optima attributes 28% of 2020 sexual transmissions to people diagnosed but never treated, EMOD 4%; EMOD attributes 41% to people on ART, Optima 18%. To find which parts of the models cause this, we rebuilt each model in Starsim from the same kinds of parts and swap parts between the rebuilds and HIVsim. This page looks up hybrids that have already been run; it doesn't run anything.</p>
@@ -730,11 +926,13 @@ function renderAbout() {
   <h2>What's built</h2>
   <ul>
     <li><b>EMOD′ ↔ Optima′</b> (analysis 33, Starsim 4.0.1): both ends, and C, H and C+H swapped each way; uncalibrated and compensated. C+H is the furthest hybrid that can be built today.</li>
-    <li><b>HIVsim → EMOD′</b> (analysis 16, fixed EMOD′): one path, C, then V (S+T+H), then RN, then D. Uncalibrated only, one parameter set per model, HIVsim's parameters provisional. Other subsets of these parts were checked on 13 Dec and fail to build: there are no bridges yet for HIVsim's cascade on EMOD′'s disease, HIVsim's disease on EMOD′'s network, or EMOD′'s network under HIVsim's disease.</li>
+    <li><b>HIVsim ↔ EMOD′</b> (analysis 38, Starsim 4.0.1): all 16 subsets of D, RN, V (S+T+H) and C, with analysis 38's bridges; 48 cells, uncalibrated, HIVsim's parameters provisional. Analysis 16's older single path (C, then V, then RN, then D) is kept as a second source for the same hybrids.</li>
+    <li><b>HIVsim ↔ Optima′</b> (analysis 38): the cascade both ways (Optima′'s cascade in HIVsim, HIVsim's cascade in Optima′) and both ends; 16 seeds, uncalibrated.</li>
+    <li><b>Lattices.</b> Where every subset of some parts is built, the Lattice / attribution tab shows the hybrids as a lattice and each part's Shapley value, with 95% intervals paired by cell, for new infections, the Figure 3A shares and HIV deaths (and deaths by status at death where a table records it). Lattices are found automatically from the stored hybrids, so a new source with a complete set appears there without changes to the page: ${LATS.length} now (${[...new Set(LATS.map(l => l.source))].join(', ')}).</li>
     <li><b>Synthesis′ and TLO (Starsim port)</b>: their own runs only (Whole model → Synthesis′ or TLO port), with the published bars and totals beside them. Every swap involving them shows as not built yet. Synthesis′: the 18 of 200 parameter draws that pass Synthesis's Malawi rejection windows. TLO (Starsim port): analysis 35, 5 seeds; its source shares are proportional (mean-field), not traced.</li>
     <li><b>EMOD′'s measured mixing into Optima′</b> (analysis 36): arms own, N, C+H, C+H+N, on Optima′ with a network (level 2). ${SRC.a36 ? 'Included. "RN from EMOD′" there means EMOD′\'s measured mixing as one-off contacts, not EMOD′\'s partnership network.' : 'On the network-swap branch; it appears here once its table is merged and the data rebuilt.'}</li>
   </ul>
-  <p>${n('uncalibrated')} combinations are built uncalibrated and ${n('compensated')} compensated, of ${MODEL_KEYS.length ** SLOTS.length} possible picks. Not built: anything involving Synthesis′ or TLO (Starsim port); HIVsim ↔ Optima′ in either direction; anything from EMOD′'s end towards HIVsim; S, T, RN and D swaps between EMOD′ and Optima′ (S and T are next on the core path; RN is analysis 36); and any mix of three models.</p>
+  <p>${n('uncalibrated')} combinations are built uncalibrated and ${n('compensated')} compensated, of ${MODEL_KEYS.length ** SLOTS.length} possible picks. Not built: anything involving Synthesis′ or TLO (Starsim port); HIVsim ↔ Optima′ swaps other than the cascade; S, T and H one at a time between HIVsim and EMOD′; S, T, RN and D swaps between EMOD′ and Optima′ (S and T are next on the core path; RN is analysis 36); and any mix of three models.</p>
   <h2>HIV deaths</h2>
   <p>The HIV deaths tab sets each model's HIV deaths beside the PLoS Med 2026 deaths paper's published totals for Malawi in 2025 (Optima HIV 4,580; EMOD 10,392; TLO 17,835; HIV Synthesis about 5,600, read off its Fig 2), and deaths by cascade status at death where our runs record it (so far only the TLO port). Every number is labelled as published, our rebuild, our first-draft translation, or the port.</p>
   <h2>Caveats</h2>
@@ -755,13 +953,15 @@ function setTab(t) {
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + t));
   if (t === 'saved') renderSaved();
   if (t === 'deaths') renderDeaths();
+  if (t === 'lattice') renderLattice();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 function update() {
   history.replaceState(null, '', '#' + encodeURIComponent(`${keyOf(state.choice)}|${state.cal}|${state.year}`));
   renderControls(); renderResult(); renderSaved();
+  if (state.tab === 'lattice') renderLattice();
 }
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderResult, 150); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { renderResult(); if (state.tab === 'lattice') renderLattice(); }, 150); });
 renderAbout(); update();
 </script>
 </body>
