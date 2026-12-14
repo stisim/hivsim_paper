@@ -118,12 +118,12 @@ These are rough, from the size of each piece and how long the EMOD′ and Optima
 | 2 | Medium | Mostly interface work and decisions |
 | 3 | Small to medium | Reuses the runner |
 
-Overall, a reduced, verified Synthesis′ is comparable to the EMOD′ rebuild or somewhat larger. It's feasible alongside the core path only if step 0 resolves quickly. Against a 31 March submission it's tight. Two ways to keep it from putting the core paper at risk:
+Overall, a reduced, verified Synthesis′ is comparable to the EMOD′ rebuild or somewhat larger. It's feasible alongside the core path only if step 0 resolves quickly. Against a 31 March submission it's tight. Two ways to keep it from putting the core analysis at risk:
 - **(i)** a scoped add-on: Synthesis′'s cascade swapped into EMOD′ and Optima′ (needs only step 1's interventions part and the S2/S3 mappings);
-- **(ii)** a follow-up paper with all four models.
+- **(ii)** a follow-up analysis with all four models.
 
 ## Recommendation
 
-- **Ask UCL for step 0 now.** It is cheap, it decides feasibility, and resolving the Figure 3A questions matters for how the paper reads Figure 3A even without a fourth model.
+- **Ask UCL for step 0 now.** It is cheap, it decides feasibility, and resolving the Figure 3A questions matters for how the analysis reads Figure 3A even without a fourth model.
 - **Decide the scope in mid-January**, when step 0 has answered and the core path is further along.
 - **Meanwhile, nothing needs building.** If anything, extending level 2 with activity-weighted partners is a small step that would also serve Optima's sensitivity analyses.

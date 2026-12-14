@@ -17,7 +17,7 @@ Year: Robyn's focus is 2020 (inside the years with treatment data, where Optima�
 
 ## What this changes
 
-- **The paper's headline outputs** are new infections (total) and transmissions by the source's cascade stage (`common/transmission.py`, `common/outputs.py`) in 2020, for EMOD vs Optima. HIVsim becomes the common architecture (host) rather than one of the two ends.
+- **The headline outputs of the analysis** are new infections (total) and transmissions by the source's cascade stage (`common/transmission.py`, `common/outputs.py`) in 2020, for EMOD vs Optima. HIVsim becomes the common architecture (host) rather than one of the two ends.
 - **The core path is EMOD′ ↔ Optima′.** `swap_design.md` §5 deferred it to January because Optima′ needs: agents, agent versions of its engine-reading pieces, the population label, `CascadeHost` on declared states, and Optima's cascade as a table. Those become the priority.
 - **First check: do our references reproduce Figure 3A?**
   - EMOD: our rerun of the PR #1 files gives 50–55% of transmissions from people who interrupted ART in 2020/2024 (analysis 09), against ~18% in the published EMOD. That fits Daniel's view (PR #4) that the missing route back after ART dropout (and the mortality factor) came in after the calibration. The fixed variant (D10, analysis 17) should be compared with Figure 3A.

@@ -22,7 +22,7 @@ The largest share difference is 2.7 points (`pub`) and 2.4 (`mort`).
 - The mortality fix (`mort`) lowers the total by about 2k and brings it closer. With it, the total no longer correlates with fit to EMOD's targets (Spearman −0.11, against −0.48 for `pub`).
 - Run-to-run spread is wide: 5–95% of single runs covers about 21k–46k in both arms.
 
-## What this means for the paper
+## What this means for the analysis
 
 - **The EMOD end is reproduced:** the binary with the published files gives the published Figure 3A, total and shares.
 - **EMOD′ is built on the 2025 campaign** (with Daniel's fixes), so EMOD′ is "EMOD with a later campaign", about 25–30% above the published total. For the decomposition, either EMOD′ is rebuilt on the 2023 files (inputs through `run_emod.to_v237`, the condensed cascade re-extracted from these runs, then the fidelity check of analyses 05–06 and 17 rerun), or the campaign version is reported as a step of its own. A rebuild seems right, and is planned for January.

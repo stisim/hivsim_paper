@@ -99,4 +99,4 @@ Each step in each order (C first, H first, C second, H second, both), with its s
 - **The endpoint refits as a step of their own** (analysis 28): Optima′'s own refit (ART uptake 1.73) moves its 2020 infections by −13.4k. That's part of every direction-2 compensated step.
 - **Optima's C on another model's epidemic can't take the right coverage shape** with these two knobs (EMOD′ + Optima's C; Optima′ + EMOD's H). If those hybrids must meet the stopping rule, they need a timing knob for Optima's number on ART.
 - **Infectiousness units when H is foreign** (analysis 27, decision 1, provisional relative-to-chronic): the size of H's step on infections depends on it, though compensation absorbs much of the level.
-- **Next:** the remaining slots (S, NT, DR), and the paper's decomposition figure from the compensated steps.
+- **Next:** the remaining slots (S, NT, DR), and the decomposition figure from the compensated steps.

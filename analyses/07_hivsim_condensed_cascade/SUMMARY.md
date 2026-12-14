@@ -40,4 +40,4 @@ WHO stage and first symptoms come from CD4 in HIVsim; staging reads STIsim's CD4
 
 - Recalibrate (HIVsim with the condensed cascade, or the cascade's linkage and dropout with HIVsim).
 - The same swap for Optima′ (analysis 08).
-- Decide whether the dropout loop belongs in the paper's shared cascade or only in EMOD's (swap design D10).
+- Decide whether the dropout loop belongs in the shared cascade or only in EMOD's (swap design D10).

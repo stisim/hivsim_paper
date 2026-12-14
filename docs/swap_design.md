@@ -4,7 +4,7 @@
 
 *§1 (components) is superseded by `components.md` (the proposal, 7 Dec 2026) and `components_reference.md` (every slot as the code has it at c9bbce4). §2–5 still stand, except that D12 (Optima's network and transmission swap together) is replaced by decision 3 of `components.md` if accepted.*
 
-* This is the design for the paper's core analysis: swapping components between HIVsim, EMOD′ and Optima′ one at a time, and attributing the gap in policy outputs to them. It also feeds P4 (the component map and interfaces, sprint 4), whose boundaries need approval by Robyn, Daniel and Cliff.*
+* This is the design for the core analysis: swapping components between HIVsim, EMOD′ and Optima′ one at a time, and attributing the gap in policy outputs to them. It also feeds P4 (the component map and interfaces, sprint 4), whose boundaries need approval by Robyn, Daniel and Cliff.*
 
 Throughout, **Decided** cites the doc and date where it was decided. Everything else is **proposed** here and needs a decision. The open decisions are listed at the end.
 

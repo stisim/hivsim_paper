@@ -1,6 +1,6 @@
 # 13: HIVsim's mortality on ART
 
-**Question:** is HIVsim's mortality on ART too low, and why? In the Malawi calibration (`hivsim_malawi`, exp 03), runs with the right ART coverage have AIDS deaths collapsing after 2015 (best run: 0.10× UNAIDS in 2021). `docs/plan.md` lists this as a model gap to fix in STIsim before the swaps, since deaths on ART are a paper output. This analysis measures it; it changes no STIsim code.
+**Question:** is HIVsim's mortality on ART too low, and why? In the Malawi calibration (`hivsim_malawi`, exp 03), runs with the right ART coverage have AIDS deaths collapsing after 2015 (best run: 0.10× UNAIDS in 2021). `docs/plan.md` lists this as a model gap to fix in STIsim before the swaps, since deaths on ART are a main output of the analysis. This analysis measures it; it changes no STIsim code.
 
 **Code:** STIsim PR #612 (`rs-v4-art-split`, 6058d5c), where ART is a declared module (`sti.ART`: `art_death`, `dropout`, `post_art_death`; CD4 on treatment in `ART.update_cd4`), with Starsim from `/tmp/ss-nov09`, env `hp_rc3`:
 

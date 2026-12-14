@@ -41,7 +41,7 @@
 1. **Keep Optima's order (the cascade doesn't see the dying) as the modules' default?** Proposed: yes, since it is Optima's ODE's order.
    - Its cost is a small on-ART and transmission difference from Optima′ declared (+0.1% and +0.7%), which is not the reference.
    - The alternative is to flip the default to `seedying`, which makes the modules equal to the declared form.
-2. In the paper, the agent form of Optima′ (modules) should be compared with the ODE on stocks, and on flows up to 2019. In 2020, the target-driven ART rules make the agent flows noisy (analysis 20).
+2. In the write-up, the agent form of Optima′ (modules) should be compared with the ODE on stocks, and on flows up to 2019. In 2020, the target-driven ART rules make the agent flows noisy (analysis 20).
 
 ## Open
 
