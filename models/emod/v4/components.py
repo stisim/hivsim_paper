@@ -116,9 +116,13 @@ def make_R(inp, ctx):
 
 
 def make_N(inp, ctx):
-    """ Sexual contact: EmodNetwork; on another model's D, EmodNetworkAt (warmed up at the start) and the D bridge EmodPeople """
+    """ Sexual contact: EmodNetwork; on another model's D, EmodNetworkAt (warmed up at the start) and the D bridge EmodPeople;
+    on Optima′'s D, on_optima.EmodNetworkOnOptima (EMOD's Risk and node from Optima's populations) """
     if not with_network(ctx):
         return {}
+    if on_optima(ctx):
+        from on_optima import EmodNetworkOnOptima
+        return dict(networks=[EmodNetworkOnOptima(inp, record=opt(ctx, 'record', False))])
     if own(ctx, 'D'):
         return dict(networks=[EmodNetwork(inp, record=opt(ctx, 'record', False))])
     from adapters import EmodNetworkAt, EmodPeople
