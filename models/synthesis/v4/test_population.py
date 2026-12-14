@@ -9,7 +9,9 @@ import numpy as np
 import starsim as ss
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import components # noqa: E402
+import importlib.util # noqa: E402
+_spec = importlib.util.spec_from_file_location('synth_components', Path(__file__).resolve().parent / 'components.py')
+components = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(components) # by path: other models also have a components.py
 from synth_population import ac_rate # noqa: E402
 
 

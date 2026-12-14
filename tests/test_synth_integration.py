@@ -7,7 +7,9 @@ import sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'models' / 'synthesis' / 'v4'))
-import components # noqa: E402
+import importlib.util # noqa: E402
+_spec = importlib.util.spec_from_file_location('synth_components', Path(__file__).resolve().parents[1] / 'models' / 'synthesis' / 'v4' / 'components.py')
+components = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(components) # by path: other models also have a components.py
 
 
 def test_parts_connect():
