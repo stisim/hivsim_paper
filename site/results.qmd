@@ -9,13 +9,14 @@ This page summarises the [interim write-up](docs/interim/README.md) and its figu
 
 1. **The rebuilds reproduce the originals.** EMOD′ matches EMOD within run-to-run noise; Optima′ matches our Optima project within 2% every year 2000–2020 except new infections in 2017 and 2020; Optima′ as agents and with a network matches its equations ([Models](models/index.qmd)).
 2. **The reference points are settled.** EMOD's published total is reproduced with the campaign files the published runs used (analysis 30); our Optima project isn't MIHPSA's, so the Optima end is ours ([The question](question.qmd)).
-3. **The cascade (C) carries the split between "diagnosed, never treated" and "on ART"**, 0.5–0.75 of the gap in each direction; **C and natural history (H) together close essentially all of the diagnosed-never-treated gap**, both ways, with or without refitting (analyses 24, 27, 29, 33).
-4. **Natural history (H) drives the number of new infections**, by 10–12 times the gap in totals as a Shapley value, with the same sign in both directions. The ends agree on the total only because other parts, mainly each model's calibrated transmission level, offset it (analyses 27, 29).
+3. **The cascade (C) carries the split between "diagnosed, never treated" and "on ART"**, about 0.5–0.75 of the gap in each direction as a single step (as a Shapley value, 0.38–0.68); **C and natural history (H) together close essentially all of the diagnosed-never-treated gap**, both ways, with or without refitting (analyses 24, 27, 29, 33).
+4. **Natural history (H) drives the number of new infections**, by 10–12 times the gap in totals as a Shapley value, in the same direction both ways (EMOD′'s H gives more infections than Optima′'s on either model's people). The ends agree on the total only because other parts, mainly each model's calibrated transmission level, offset it (analyses 27, 29).
 5. **Infectiousness on ART**, swapped as parameters alone, moves new infections by more than the whole gap in 2020 (1.5× and 3.5×) but the on-ART share by only about 12% of its gap (analysis 32).
 6. **The answers survive refitting.** Refitting absorbs much of each part's effect on new infections (about 73% of H's into EMOD′, 28% into Optima′), but the share findings stay (analyses 28, 29).
 7. **What's left is visible.** Into EMOD′, C+H reproduces Optima′'s shares within 6 points, and once refitted its new infections too. Into Optima′, C+H leaves about 20 points of "on ART" and 25 of "undiagnosed" to the parts not yet swapped (analysis 33).
 8. **The network swaps, and adds to C+H.** EMOD′'s measured mixing in Optima′'s one-off contacts, added to C+H and refitted, closes 0.70 of the on-ART gap (C+H alone 0.53) and all of "interrupted"; about 10 points remain for partnership structure, seeding, transmission and population (analysis 36).
 9. **A full path lands exactly on the other model** (HIVsim → EMOD′, both ends bit-identical; analysis 16), and the infrastructure runs on released Starsim 4.0.1 and STIsim 2.0.0 (analysis 33).
+10. **A third model swaps in every combination.** All 16 subsets of D, RN, V and C between HIVsim and EMOD′ run (768 of 768); over all orders the network carries most of the difference in the shares (Shapley, 2020: undiagnosed −30 points, on ART +22). Uncalibrated, HIVsim's parameters provisional ([analysis 38](analyses/38_hivsim_bridges/SUMMARY.md)).
 
 So EMOD′ and Optima′'s near-agreement on the total hides large differences that offset each other. That is a finding the method makes visible.
 
@@ -25,12 +26,12 @@ So EMOD′ and Optima′'s near-agreement on the total hides large differences t
 
 | | New infections | Undiagnosed | Dx, never treated | On ART | Interrupted |
 |---|---|---|---|---|---|
-| **Direction 1: EMOD′ → Optima′** | 38.6k → 35.3k (gap −3.3k) | 35.7 → 41.0 | 4.6 → 41.6 | 45.5 → 12.0 | 14.2 → 5.4 |
+| **Direction 1, into EMOD′ (Optima′'s parts on EMOD′)** | 38.6k → 35.3k (gap −3.3k) | 35.7 → 41.0 | 4.6 → 41.6 | 45.5 → 12.0 | 14.2 → 5.4 |
 | C | +7.1k [5.8, 8.4] | +10.1 | +25.0 (0.68) | −18.9 (0.56) | −16.2 |
 | H | −32.3k [−34.5, −30.0] | −3.6 | +10.7 (0.29) | −18.3 (0.55) | +11.2 |
 | C+H | −25.2k (7.7× gap) | +6.4 | +35.7 (0.97) | −37.2 (1.11) | −5.0 (0.57) |
 | Not yet swapped | +21.9k | −1.2 | +1.2 | +3.7 | −3.8 |
-| **Direction 2: Optima′ → EMOD′** | 35.3k → 38.6k (gap +3.3k) | 41.0 → 35.7 | 41.6 → 4.6 | 12.0 → 45.5 | 5.4 → 14.2 |
+| **Direction 2, into Optima′ (EMOD′'s parts on Optima′)** | 35.3k → 38.6k (gap +3.3k) | 41.0 → 35.7 | 41.6 → 4.6 | 12.0 → 45.5 | 5.4 → 14.2 |
 | C | −14.4k [−15.6, −13.2] | −7.4 | −20.5 (0.55) | +12.6 (0.38) | +15.3 |
 | H | +38.8k [37.6, 40.0] | +26.3 | −17.1 (0.46) | +2.5 (0.08) | −11.7 |
 | C+H | +24.4k (7.5× gap) | +18.9 | −37.6 (1.02) | +15.1 (0.45) | +3.6 (0.41) |
@@ -38,7 +39,7 @@ So EMOD′ and Optima′'s near-agreement on the total hides large differences t
 
 : The waterfalls of the [attribution](method/attribution.qmd) page, in numbers. The undiagnosed gap is small (5 points), so its shares of the gap aren't shown.
 
-**The on-ART share is asymmetric.** C+H closes it going into EMOD′'s parts the other way (1.11), but only 0.45 going into Optima′. There, about half of the on-ART gap sits in parts not yet swapped. **The order matters:** for new infections in direction 1, C is +15.8k if swapped first and −1.5k if second.
+**The on-ART share is asymmetric.** C+H closes all of it into EMOD′ (direction 1, 1.11), but only 0.45 into Optima′ (direction 2). There, about half of the on-ART gap sits in parts not yet swapped. **The order matters:** for new infections in direction 1, C is +15.8k if swapped first and −1.5k if second.
 
 ## Gap closure by C+H, with the refit
 
@@ -63,7 +64,7 @@ C+H already carries the infectiousness-on-ART lever: in both rebuilds, infectiou
 | | 2020: new infections | 2020: on ART | 2024: new infections | 2024: on ART |
 |---|---|---|---|---|
 | EMOD′ with Optima′'s numbers | −4.7k = 1.46× gap | −4.2 points = 0.125 of gap | −6.9k = 0.82× gap | −4.2 = 0.127 |
-| Optima′ with EMOD′'s numbers | +11.3k = 3.52× gap | +3.8 points = 0.113 | +14.1k = 1.68× | +3.7 = 0.113 |
+| Optima′ with EMOD′'s numbers | +11.3k = 3.52× gap | +3.9 points = 0.113 | +14.1k = 1.68× | +3.7 = 0.113 |
 
 : [Analysis 32](analyses/32_art_infectiousness/SUMMARY.md). "More than the whole gap" holds in 2020, not in 2024 for direction 1. Uncalibrated.
 
@@ -86,7 +87,7 @@ The totals are sensitive to this lever, but the on-ART share isn't: that gap is 
 
 : On its own, N barely moves the shares; added to C+H it closes a measurable part of what C+H left. Most of N's effect is an interaction with C+H (Shapley, compensated, on ART: N +1.6, C+H +20.7, interaction +7.6 points), so the network's contribution can't be attributed apart from C+H.
 
-**Uncalibrated, EMOD′'s mixing can't sustain Optima′'s epidemic under Optima's transmission:** new infections in 2020 fall from 35k to 4k. EMOD′'s sex workers and clients have about a tenth of Optima's acts (in 2005, Optima has about 30 times EMOD′'s unprotected sex-work acts), and Optima's per-act probabilities and multipliers were fitted to its own act counts. Only the compensated rows support a reading of the shares.
+**Uncalibrated, EMOD′'s mixing can't sustain Optima′'s epidemic under Optima′'s transmission:** new infections in 2020 fall from 35k to 4k. EMOD′'s sex workers and clients have about a tenth of Optima's acts (in 2005, Optima has about 30 times EMOD′'s unprotected sex-work acts), and Optima's per-act probabilities and multipliers were fitted to its own act counts. Only the compensated rows support a reading of the shares.
 
 ## Caveats
 
