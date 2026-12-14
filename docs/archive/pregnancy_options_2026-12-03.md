@@ -1,3 +1,5 @@
+*Archived 13 Dec 2026, superseded: option A-i was decided on 3 Dec and built (analyses 28 and 29; A-ii checked in 29).*
+
 # Pregnancies on Optima′'s people: options (3 Dec 2026)
 
 Scoping only: no code has changed. This follows Robyn's decision that Optima's people must have pregnancies. The aim is that EMOD's C (ANC testing, PMTCT, eligibility in pregnancy, infant testing) can act on Optima′'s D. Background: analysis 27, adapter 8 and decision 2; analysis 28's SUMMARY, where Optima′ + EMOD's C reaches only 55–73% ART coverage.

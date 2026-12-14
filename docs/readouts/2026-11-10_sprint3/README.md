@@ -148,4 +148,4 @@ Structural fixes found through calibration: declared STIsim ignored condoms (pre
 
 ## Sources
 
-Analyses 01–24 (`analyses/NN_*/SUMMARY.md` on `starsim-rc3`); `docs/status_2026-11-09.md`; hivsim_malawi experiments 01–04.
+Analyses 01–24 (`analyses/NN_*/SUMMARY.md` on `starsim-rc3`); `docs/archive/status_2026-11-09.md`; hivsim_malawi experiments 01–04.

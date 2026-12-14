@@ -1,3 +1,5 @@
+*Archived 13 Dec 2026, superseded: Optima′ was built to this plan and signed off on 13 Dec (`../components.md`; analyses 19, 20, 26).*
+
 # Optima′: build plan
 
 Optima′ re-expresses the Optima HIV Malawi project (`models/optima/reference/Malawi_20220912.prj`) as a declared Starsim v4 model that runs compartmentally. It keeps Optima's handling of time (decided 30 Oct; see `optima_inventory.md`, "Time-step dependence"): Optima's step of 0.2 years is read as rate × 0.2, so each rate in Optima′ is Optima's per-step probability at dt = 0.2 divided by 0.2, with Optima's product structure.
