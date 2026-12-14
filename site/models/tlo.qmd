@@ -5,7 +5,7 @@ subtitle: "Thanzi La Onse, and Cliff Kerr's port of it to Starsim, run unmodifie
 
 ## The original
 
-**TLO** (Thanzi La Onse) is a whole-health-system individual-based model of Malawi in Python (UCL/TLOmodel). HIV, TB, demography, lifestyle, symptoms, care seeking and a health system with appointment capacity and consumable availability are modules, with a daily step. It is the fourth Malawi model in the PLoS Med 2026 deaths paper, and the one with the most HIV deaths: 17,835 in 2025, against Optima's 4,580 and EMOD's 10,392. It wasn't in Figure 3A.
+**TLO** (Thanzi La Onse) is a whole-health-system individual-based model of Malawi in Python (UCL/TLOmodel). HIV, TB, demography, lifestyle, symptoms, care seeking and a health system with appointment capacity and consumable availability are modules, with a daily step. It is the fourth Malawi model in the PLoS Med 2026 deaths paper, and the one with the most HIV deaths: 17,835 in 2025, against Optima's 4,580 and EMOD's 10,392. It was not in Figure 3A.
 
 Its HIV model is small ([tlo/scoping.md](../docs/tlo/scoping.md)):
 
@@ -15,7 +15,7 @@ Its HIV model is small ([tlo/scoping.md](../docs/tlo/scoping.md)):
 - **TB:** HIV raises active TB, and active TB in anyone with HIV starts AIDS, even on suppressive ART.
 - **Interventions:** health-system interactions with rates and probabilities, no targets; drug stock-outs and missed appointments stop ART.
 
-That makes it a clean extreme for the decomposition, and a test of whether the parts survive a model without a network.
+It is therefore an extreme case for the decomposition, and a test of whether the parts carry over to a model without a network.
 
 ## What we run
 

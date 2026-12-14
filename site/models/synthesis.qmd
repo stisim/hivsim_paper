@@ -13,7 +13,7 @@ subtitle: "UCL's HIV Synthesis, and our first-draft translation of it into Stars
 - **Transmission and natural history.** A probability per partner per quarter, by the source's viral-load band. Viral load and CD4, adherence, 26 resistance mutations, toxicity, HIV-related events and deaths.
 - **Interventions.** Individual rates, like EMOD's: testing (general, symptoms, ANC, self-testing), loss and return, per-person adoption of ART guidelines, viral-load monitoring, regimens, VMMC and PrEP.
 
-The PLoS Med 2026 deaths paper deposits Synthesis's code; its Malawi version `MLW21Jan25` (branch `Deaths-cascade`) contains the infection-source split, so **Synthesis′ targets `MLW21Jan25` with `malawi_parameters.sas`** ([pmed_2026.md](../docs/synthesis/pmed_2026.md)).
+The PLoS Med 2026 deaths paper deposits Synthesis's code; its Malawi version `MLW21Jan25` (branch `Deaths-cascade`) contains the infection-source split, so Synthesis′ targets `MLW21Jan25` with `malawi_parameters.sas` ([pmed_2026.md](../docs/synthesis/pmed_2026.md)).
 
 ## What we translated, and how faithfully
 
@@ -34,18 +34,18 @@ First end-to-end runs, 13 Dec ([first_run.md](../docs/synthesis/first_run.md)):
 
 **What the differences suggest** (from [first_run.md](../docs/synthesis/first_run.md), not confirmed):
 
-1. Incidence after 2020 is about twice the published value, from a run-level trend in new partners. How that factor is meant to work is the clearest point to clarify with the Synthesis team (below). With the factor at 1, 2024 infections are close to the published total.
+1. Incidence after 2020 is about twice the published value, from a run-level trend in new partners. How that factor is meant to work is the main point to clarify with the Synthesis team (below). With the factor at 1, 2024 infections are close to the published total.
 2. Too many infections are attributed to undiagnosed sources, many of them from partners in primary infection. Whether Synthesis has the same primary share is unknown without its own outputs.
 3. Deaths look low after 2010. Candidates are the ART death factor and the toxicity, prophylaxis, cardiovascular and TB-on-ART terms that our H leaves out.
 
-**How sources are attributed.** In Synthesis, partners aren't agents, so the share of infections from people on ART is drawn from population proportions after the fact. Once partners are real agents (in Synthesis′), sources can be traced. The difference between drawn and traced attribution would itself be a result.
+**How sources are attributed.** In Synthesis, partners are not agents, so the share of infections from people on ART is drawn from population proportions after the fact. In Synthesis′ partners are agents, so sources can be traced, and the difference between drawn and traced attribution can itself be measured.
 
 ## How it maps onto the parts
 
 | Part | Synthesis | Nearest thing we have | Fit |
 |---|---|---|---|
 | D | Closed cohort entering at 15; deaths from a table; pregnancy produces no child | None (the others have dynamic or forced populations) | New module |
-| RN | New partners from activity-weighted totals; virtual long-term partner | Optima′ level 2 (one-off contacts from partner groups) | New partners reuse level 2; the long-term partner doesn't fit edges |
+| RN | New partners from activity-weighted totals; virtual long-term partner | Optima′ level 2 (one-off contacts from partner groups) | New partners reuse level 2; the long-term partner does not fit edges |
 | S, T, H | Viral-load-banded infectiousness per partner-quarter; VL/CD4 dynamics; adherence; resistance | `EmodH`, `OptimaH` behind the H interface | Reduced version medium; faithful version large |
 | C | Individual rates, no targets | The condensed cascade table | Mostly rate rows, with extensions |
 

@@ -7,7 +7,7 @@ subtitle: "IDM's EMOD-HIV Malawi model, and our part-by-part rebuild of it in St
 
 **EMOD** is the Institute for Disease Modeling's EMOD-HIV program, and the published Malawi model run in it (Bansi-Matharu et al. 2025; the PLoS Med 2026 deaths paper). It is individual-based: people form transitory, informal, marital and commercial partnerships in three regions, progress through CD4 and WHO stages, and move through a detailed campaign of testing, staging, linkage, ART, dropout and return. Its numbers on ART come out of individual rules; there is no target. The Malawi calibration is 250 resampled parameter sets (129 distinct). We rerun it with the published `emod-hiv` 2.37.0 binary (analysis 01; inventory in [emod_inventory.md](../docs/emod_inventory.md)).
 
-**The reference runs.** Our first reruns used a later campaign file (2025) with two fixes from the EMOD team (background mortality, and re-enrolment after ART dropout; [analysis 17](../analyses/17_emod_fixed/SUMMARY.md)). They gave the published Figure 3A shares but about 35% too many infections over all 250 sets ([analysis 25](../analyses/25_emod_all_sets/SUMMARY.md)). With the files the published runs used (November 2023), real EMOD gives the published total and shares ([analysis 30](../analyses/30_emod_campaign_2022/SUMMARY.md)):
+**The reference runs.** Our first reruns used a later campaign file (2025) with two fixes from the EMOD team (background mortality, and re-enrolment after ART dropout; [analysis 17](../analyses/17_emod_fixed/SUMMARY.md)). They gave the published Figure 3A shares but about 35% too many infections over all 250 sets ([analysis 25](../analyses/25_emod_all_sets/SUMMARY.md)). With the files the published runs used (November 2023), EMOD itself comes close to the published total and reproduces the shares ([analysis 30](../analyses/30_emod_campaign_2022/SUMMARY.md)):
 
 | 2024, new infections 15–64 (all 250 sets) | Median | 5–95% | Sets at or below 30,582 |
 |---|---|---|---|
@@ -17,7 +17,7 @@ subtitle: "IDM's EMOD-HIV Malawi model, and our part-by-part rebuild of it in St
 
 : Figure 3A's shares with the 2023 files are within 2.7 points of the published ones in 2020 and 2024 ([figures_fidelity.md](../docs/interim/figures_fidelity.md), Fig 1d).
 
-![Real EMOD with the 2023 campaign gives the published answer (analysis 30; figures_fidelity.md, Fig 1d).](../docs/interim/figures/fig1d_emod_2023_campaign.png)
+![EMOD with the 2023 campaign comes close to the published total and shares (analysis 30; figures_fidelity.md, Fig 1d).](../docs/interim/figures/fig1d_emod_2023_campaign.png)
 
 ## What we rebuilt, and how faithfully
 

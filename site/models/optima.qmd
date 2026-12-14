@@ -11,7 +11,7 @@ subtitle: "Optima HIV's Malawi project, and our rebuild: from equations to agent
 
 ## What we rebuilt, and how faithfully
 
-**Optima′** is Optima rebuilt in Starsim. Optima is the one model that isn't already agents on a network, so its rebuild goes in levels, each checked before the next ([components.md](../docs/components.md)):
+**Optima′** is Optima rebuilt in Starsim. Optima is the one model that is not already agents on a network, so its rebuild goes in levels, each checked before the next ([components.md](../docs/components.md)):
 
 | Level | What it is | Should it match Optima? | Status and check |
 |---|---|---|---|
@@ -23,7 +23,7 @@ subtitle: "Optima HIV's Malawi project, and our rebuild: from equations to agent
 
 : The levels of Optima′. Every assumption in the conversion is labelled as inherited from Optima, needed for equivalence, or newly introduced; new assumptions start at level 3.
 
-**Why level 2 should match exactly.** Optima already works per act with a fresh partner for every act: within each 0.2-year step, each act's partner is infected with that group's prevalence. That is what one-off contacts are. So level 2 reproduces Optima, not only approximately, and needs no partnership durations ([components.md](../docs/components.md)).
+**Why level 2 should match exactly.** Optima already works per act with a fresh partner for every act: within each 0.2-year step, each act's partner is infected with that group's prevalence. That is what one-off contacts are, so level 2 should reproduce Optima in distribution, not only approximately, and needs no partnership durations ([components.md](../docs/components.md)).
 
 ![Optima′ reproduces Optima, as equations and as agents: absolute % difference over 2000–2020 for six outputs, with a line at 2% (analyses 20, 23, 26; figures_fidelity.md, Fig 1c).](../docs/interim/figures/fig1c_optima_rebuild.png)
 

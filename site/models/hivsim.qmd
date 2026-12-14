@@ -38,15 +38,15 @@ HIVsim has no original to reproduce, so the checks are of its interfaces and of 
 
 ![HIVsim with its own care and with EMOD's condensed cascade, the cascade over time (analysis 07).](../analyses/07_hivsim_condensed_cascade/figures/cascade_over_time.png)
 
-**From the side-by-side cascade** ([art_side.md](../docs/interim/art_side/art_side.md)): HIVsim diagnoses almost no men before 2009 and fewer people throughout than the other models; it diagnoses men faster than women from 2015, the opposite of every other model. Its stops on ART are an artefact of its target: people whose time on ART ends are restarted in the same step while the number on ART is below target, so measured interruptions are about zero. Nobody waits for ART and nobody stays off it, which also explains its very low deaths.
+**From the side-by-side cascade** ([art_side.md](../docs/interim/art_side/art_side.md)): HIVsim diagnoses almost no men before 2009 and fewer people throughout than the other models; it diagnoses men faster than women from 2015, the opposite of every other model. Its stops on ART are an artefact of its target: people whose time on ART ends are restarted in the same step while the number on ART is below target, so measured interruptions are about zero. Nobody waits for ART and nobody stays off it, which is consistent with its very low deaths.
 
 ## Status
 
-HIVsim's reference isn't ready as an end point ([components.md](../docs/components.md), "Problems found"): its parameter set is provisional, fitted with mortality on ART switched off, and its general testing starts only in 2009. To bring it in as a third model (January):
+HIVsim's reference is not ready as an end point ([components.md](../docs/components.md), "Problems found"): its parameter set is provisional, fitted with mortality on ART switched off, and its general testing starts only in 2009. To bring it in as a third model (January):
 
 - its interventions as a cascade table (the main work);
 - ART's effect sizes, depending on decision 1 (disease or intervention);
 - features the other models have and HIVsim lacks, added as interventions (decision 2: for example re-suppression through viral-load testing);
 - a refit of its reference; then HIVsim ↔ Optima′.
 
-A lattice of the HIVsim ↔ EMOD′ parts was tried on 13 Dec: only analysis 16's path builds; the other 11 subsets need bridges that don't exist yet (HIVsim's cascade on EMOD′'s disease, HIVsim's disease on EMOD′'s network) ([explorer README](https://github.com/stisim/hivsim_paper/tree/main/tools/swap_explorer)).
+A lattice of the HIVsim ↔ EMOD′ parts was tried on 13 Dec: only analysis 16's path builds; the other 11 subsets need bridges that do not exist yet (HIVsim's cascade on EMOD′'s disease, HIVsim's disease on EMOD′'s network) ([explorer README](https://github.com/stisim/hivsim_paper/tree/main/tools/swap_explorer)).
