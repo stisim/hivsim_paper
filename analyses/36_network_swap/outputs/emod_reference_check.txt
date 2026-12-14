@@ -1,0 +1,1 @@
+EMOD′ own, cell p0_s1: built by the runner and run without the mixing analyzer, against the measurement run: identical (66 years × 24 columns)

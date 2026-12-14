@@ -1,0 +1,12 @@
+Acts a year in millions at Optima's population sizes (each act counted for both sides, as each person's own), and the share without a condom
+between: sex workers or clients with each other ("sex work"); sex workers or clients with others; neither ("general"); EMOD′ (pooled sets) | Optima
+
+1990:
+  EMOD′   total     251 ( 98%); sex work       8 ( 56% unprotected); with sw/clients      24 ( 98% unprotected); general     218 (100% unprotected)
+  Optima  total     467 ( 88%); sex work      83 ( 59% unprotected); with sw/clients      23 ( 90% unprotected); general     360 ( 95% unprotected)
+2005:
+  EMOD′   total     305 ( 62%); sex work      11 ( 19% unprotected); with sw/clients      32 ( 52% unprotected); general     262 ( 65% unprotected)
+  Optima  total     393 ( 60%); sex work     117 ( 51% unprotected); with sw/clients      27 ( 74% unprotected); general     249 ( 63% unprotected)
+2020:
+  EMOD′   total     492 ( 62%); sex work      18 ( 19% unprotected); with sw/clients      56 ( 54% unprotected); general     417 ( 65% unprotected)
+  Optima  total     921 ( 66%); sex work     212 ( 28% unprotected); with sw/clients      51 ( 81% unprotected); general     658 ( 77% unprotected)

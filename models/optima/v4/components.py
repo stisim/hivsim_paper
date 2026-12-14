@@ -8,7 +8,10 @@ putting them together in the runner's canonical order, so `build(all Optima′)`
 - N and T: by default (level 1) no network, and T is `OptimaT`, Optima's average force of infection by population
   pair (N and T are one step, D12). With `NETWORK` (or the runner's context `network=True`; level 2,
   docs/components.md), N is `acts.OptimaActs`, Optima's acts as one-off contacts, and T is `acts.OptimaNetT`,
-  transmission over them. `make_RN` gives nothing.
+  transmission over them. `make_RN` gives nothing. With `MIXING` (or the context's `mixing`; the network swap's middle
+  step), N's acts and condom use are another model's measured mixing (measured_mixing.py) in place of Optima's: `'emod'`
+  for EMOD′'s, for the cell's EMOD′ parameter set if the cell has one, else pooled over sets; or a table. It implies
+  level 2.
 - H: `OptimaH`; S: `OptimaS` (Optima's 1990 state); V: T, H and S (the runner's coarse slot).
 - C: Optima's cascade as a table (common/cascade/tables/malawi_optima_params.csv, analysis 23), run as agents by
   `common.cascade.pathways.TableCascade` on the host of H's model (or V's), with the people per agent of D's model
@@ -39,6 +42,7 @@ PREGNANCY = None # Optima's D's pregnancy record (OptimaDR's `pregnancy`): None,
 N_AGENTS = 100_000 # Agents in 1990 (about 1% of Malawi), as analyses 20-24
 DT = 0.02 # Years, as Optima′ as agents (agents.make_sim)
 START = 1990
+MIXING = None # The network swap's middle step: another model's measured mixing in N (None, Optima's own; 'emod', EMOD′'s)
 NETWORK = False # Level 2: Optima's acts as a network (N) and transmission over it (T); False, Optima's average force of infection (T only)
 SLOTS = ['D', 'N', 'S', 'T', 'H', 'C'] # The order make_sim() calls them in (the runner's canonical order)
 LISTS = ['demographics', 'networks', 'diseases', 'interventions', 'connectors', 'analyzers']
@@ -114,8 +118,22 @@ def make_R(params, ctx):
 
 
 def network(ctx):
-    """ Whether Optima′'s mixing is a network (level 2): the context's `network`, else `NETWORK` """
+    """ Whether Optima′'s mixing is a network (level 2): the context's `network`, else `NETWORK`; always with a measured mixing """
+    if mixing(ctx) is not None:
+        return True
     return getattr(ctx, 'network', None) if getattr(ctx, 'network', None) is not None else NETWORK
+
+
+def mixing(ctx):
+    """ The measured mixing for N (the context's `mixing`, else `MIXING`): None (Optima's own), or a table (measured_mixing.load()) """
+    m = getattr(ctx, 'mixing', None)
+    m = MIXING if m is None else m
+    if m is None or not isinstance(m, str):
+        return m
+    assert m == 'emod', f'No measured mixing of {m!r}'
+    import measured_mixing
+    pid = (getattr(ctx, 'cell', None) or {}).get('pids', {}).get('emod')
+    return measured_mixing.load('all' if pid is None else pid)
 
 
 def make_N(params, ctx):
@@ -123,7 +141,7 @@ def make_N(params, ctx):
     if not network(ctx):
         return {}
     import acts as on
-    return dict(networks=[on.OptimaActs()])
+    return dict(networks=[on.OptimaActs(mixing=mixing(ctx))])
 
 
 def make_RN(params, ctx):
@@ -183,12 +201,12 @@ def join(*parts):
     return kw
 
 
-def make_sim(seed=1, stop=2021, n_agents=N_AGENTS, outputs=True, analyzers=(), network=None, **kwargs):
-    """ Optima′ as modules, from its slot factories, as the runner builds it (with `common.outputs.Outputs` last if `outputs`, after `analyzers`); `network`: level 2 (default `NETWORK`) """
+def make_sim(seed=1, stop=2021, n_agents=N_AGENTS, outputs=True, analyzers=(), network=None, mixing=None, **kwargs):
+    """ Optima′ as modules, from its slot factories, as the runner builds it (with `common.outputs.Outputs` last if `outputs`, after `analyzers`); `network`: level 2 (default `NETWORK`); `mixing`: a measured mixing in N ('emod', pooled over sets, or a table; default `MIXING`) """
     import starsim as ss
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
-    ctx = SimpleNamespace(seed=seed, stop=stop, n_agents=n_agents, network=network)
+    ctx = SimpleNamespace(seed=seed, stop=stop, n_agents=n_agents, network=network, mixing=mixing)
     params = pars()
     kw = join(*[globals()[f'make_{s}'](params, ctx) for s in SLOTS])
     kw['analyzers'] = kw.get('analyzers', []) + list(analyzers)

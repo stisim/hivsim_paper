@@ -112,8 +112,10 @@ def optimum(X, V, t, centre, half, n=161):
 
 
 def fit_key(choice, cell):
-    """ The parameter sets of the models in the hybrid (pairs that share them share a fit) """
-    return json.dumps({m: cell['pids'].get(m) for m in sorted(set(choice.values()))})
+    """ The parameter sets of the models in the hybrid (pairs that share them share a fit); with options
+    (runner.options), every model's, since an option can read another model's set (e.g. its measured mixing) """
+    models = sorted(set(runner.slots(choice).values()))
+    return json.dumps({m: cell['pids'].get(m) for m in (sorted(cell['pids']) if runner.options(choice) else models)})
 
 
 def groups(config, seeds):
