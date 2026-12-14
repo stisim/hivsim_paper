@@ -14,6 +14,7 @@ Inputs (committed per-cell or per-hybrid tables; a missing file is skipped with 
 To add a source: give its file and a function from (direction, arm) to the slot choice in SOURCES below.
 Needs only pandas and numpy (any environment).
 """
+import os
 import sys
 import json
 import re
@@ -31,7 +32,7 @@ SLOTS = ['D', 'RN', 'S', 'T', 'H', 'C']
 E, O, HV = 'emod', 'optima', 'hivsim'
 COUNTS = ['new_infections', 'plhiv', 'on_art_n', 'hiv_deaths']
 SHARES = ['undiagnosed', 'diagnosed_naive', 'on_art', 'interrupted']
-OTHER = ['art_coverage']
+OTHER = ['art_coverage', 'share_deaths_on_art']
 YEARS = [2020, 2024]
 
 
@@ -75,6 +76,118 @@ SOURCES = [
          note='One path, swapping EMOD′\'s parts into HIVsim in the order C, then S+T+H together (EMOD′\'s disease), then RN, then D. 200 seeds, one parameter set each (HIVsim provisional, uncalibrated; EMOD′ set 0 with the two fixes of analysis 17). Older pins (Starsim 4.0.0rc3). Means over all cells, including runs whose epidemic did not take off.',
          ends=lambda direction: ((direction, 'HHHH'), (direction, 'EEEE'))),
 ]
+
+
+# ---------- Whole models with no swaps built yet (their own runs only) ----------
+# Kept apart from SOURCES: these give one record each (every slot from the model), and a yearly series per run in
+# data/model_runs.csv (refreshed from raw runs with --models). Swaps involving them show as "not built yet".
+SY, TL = 'synthesis', 'tlo'
+MODEL_RUNS = [
+    dict(id='syn', model=SY, priority=10,
+         label='Synthesis′: first-draft Starsim translation of HIV Synthesis, its own runs',
+         note='Synthesis′ is our first-draft translation of UCL\'s HIV Synthesis (MLW21Jan25 with the Malawi parameters) into Starsim parts, not yet checked against Synthesis runs. '
+              'The runs shown are the 18 of 200 parameter draws (1 seed each, 100,000 cohort, proportional mode) that pass Synthesis\'s own Malawi rejection windows (docs/synthesis/first_run.md). '
+              'Scaled to Malawi as Synthesis scales: × 11.85M / modelled 15+ in mid-2022. PLHIV and on ART are ages 15+ (the cohort has no children), at mid-year. The runs end on 1 Jan 2025, so 2024 is the latest year.',
+         path='raw_results/synthesis/draws200 (accepted runs)'),
+    dict(id='tlo', model=TL, priority=11,
+         label='TLO (Starsim port): Cliff Kerr\'s port of Thanzi La Onse, its own runs',
+         note='TLO (Starsim port) is Cliff Kerr\'s Starsim port of Thanzi La Onse (starsimhub/TLOmodel, branch starsim-version), run unmodified at TLO\'s MIHPSA module set: neither the original TLO nor our rebuild, and checked against TLO only through published numbers (analysis 35). '
+              '5 seeds, 150,000 agents, 2010-2025, scaled by TLO\'s factor. PLHIV and on ART on 1 Jan of the year. '
+              'TLO has no sources of infection: its force of infection is mean-field, so the source shares are proportional (each unsuppressed infected adult of the other sex counted equally), not traced.',
+         path='analyses/35_tlo_port (runs of config mihpsa)'),
+]
+SYN_RAW = 'synthesis/draws200'
+TLO_RAW = Path(os.environ.get('TLO_RUNS', REPO / 'analyses' / '35_tlo_port' / 'outputs' / 'runs')) # Or wherever analysis 35 was run
+MODEL_RUNS_CSV = HERE / 'data' / 'model_runs.csv'
+PMED = REPO / 'common' / 'pmed2026_deaths_malawi.csv'
+DEATH_STATUS = ['undiagnosed', 'diagnosed_naive', 'on_art', 'interrupted']
+
+
+def model_runs():
+    """ Yearly series per run for Synthesis′ (accepted draws) and TLO (Starsim port) -> data/model_runs.csv.
+    Counts national; shares in % (Figure 3A's categories); d_<status> = HIV deaths 15+ by status at death (TLO only) """
+    rows = []
+    # Synthesis′: raw_results/synthesis/draws200, accepted runs only (windows.csv)
+    folder = next((p for p in [RAW / SYN_RAW, REPO.parent / 'synth-explore' / 'raw_results' / SYN_RAW] if (p / 'windows.csv').exists()), None)
+    if folder is None:
+        print(f'  model runs: {SYN_RAW} not found; Synthesis′ skipped')
+    else:
+        w = pd.read_csv(folder / 'windows.csv')
+        cats = ['undiagnosed', 'diagnosed_naive', 'on_art', 'interrupted'] # SynthT's categories 0-3
+        for _, r in w[w['all']].iterrows():
+            k = f'd{int(r.draw):04d}_s{int(r.seed):03d}'
+            d = pd.read_csv(folder / f'{k}.csv.gz')
+            scale = 11.85e6 / float(d.loc[np.isclose(d.year, 2022.5), 'alive15'].iloc[0])
+            d['cal'] = np.floor(d.year + 1e-9).astype(int)
+            flows = d.groupby('cal')[['new_infections', 'hiv_deaths']].sum()
+            mid = d[np.isclose(d.year % 1, 0.5)].set_index('cal')
+            log = pd.read_csv(folder / f'{k}_log.csv.gz')
+            log = log[log.category >= 0]
+            sh = pd.crosstab(np.floor(log.year + 1e-9).astype(int), log.category, normalize='index').reindex(columns=range(4), fill_value=0) * 100
+            for y in range(1990, 2025):
+                rows.append(dict(model=SY, run=k, year=y, new_infections=flows.at[y, 'new_infections'] * scale, plhiv=mid.at[y, 'hiv15'] * scale,
+                                 on_art_n=mid.at[y, 'onart'] * scale, hiv_deaths=flows.at[y, 'hiv_deaths'] * scale,
+                                 **{c: (sh.at[y, i] if y in sh.index else np.nan) for i, c in enumerate(cats)}))
+        print(f'  model runs: Synthesis′, {w["all"].sum()} accepted runs from {folder}')
+    # TLO (Starsim port): analysis 35's pickles, config mihpsa, through its tables.one
+    runs = sorted(TLO_RAW.glob('mihpsa_n*_s*.pkl'))
+    if not runs:
+        print('  model runs: analysis 35 runs not found; TLO skipped')
+    else:
+        import pickle
+        sys.path.insert(0, str(REPO / 'analyses' / '35_tlo_port'))
+        import tables as tlo_tables
+        for f in runs:
+            t = tlo_tables.one(pickle.load(open(f, 'rb')))
+            src = t[[f'src_{s}' for s in tlo_tables.STATUS]]
+            src = src.div(src.sum(axis=1), axis=0) * 100
+            for y, r in t.iterrows():
+                rows.append(dict(model=TL, run=f.stem, year=int(y), new_infections=r.new_inf, plhiv=r.plhiv, on_art_n=r.on_art, hiv_deaths=r.hiv_deaths,
+                                 hiv_deaths_15plus=r.hiv_deaths_15plus, undiagnosed=src.at[y, 'src_undiagnosed'], diagnosed_naive=src.at[y, 'src_diagnosed_never_art'],
+                                 on_art=src.at[y, 'src_on_art_supp'] + src.at[y, 'src_on_art_unsupp'], interrupted=src.at[y, 'src_interrupted'],
+                                 d_undiagnosed=r.deaths15_undiagnosed, d_diagnosed_naive=r.deaths15_diagnosed_never_art,
+                                 d_on_art=r.deaths15_on_art_supp + r.deaths15_on_art_unsupp, d_interrupted=r.deaths15_interrupted))
+        print(f'  model runs: TLO (Starsim port), {len(runs)} runs')
+    MODEL_RUNS_CSV.parent.mkdir(exist_ok=True)
+    pd.DataFrame(rows).round(3).to_csv(MODEL_RUNS_CSV, index=False)
+    print(f'Wrote {MODEL_RUNS_CSV.relative_to(REPO)}')
+
+
+def model_records():
+    """ One record per whole model in MODEL_RUNS (all slots its own) from data/model_runs.csv, plus its yearly series """
+    if not MODEL_RUNS_CSV.exists():
+        print(f'{MODEL_RUNS_CSV.relative_to(REPO)} not found; Synthesis′ and TLO skipped (run with --models)')
+        return [], [], {}
+    t = pd.read_csv(MODEL_RUNS_CSV)
+    recs, sources, series = [], [], {}
+    for m in MODEL_RUNS:
+        d = t[t.model == m['model']]
+        if d.empty:
+            continue
+        choice = full(m['model'])
+        rid = f'{m["id"]}|{m["model"]}|uncalibrated|own'
+        cols = [c for c in COUNTS + SHARES + ['hiv_deaths_15plus'] + [f'd_{s}' for s in DEATH_STATUS] if c in d and d[c].notna().any()]
+        years = {}
+        for y in sorted(set(YEARS + [2025])):
+            dy = d[d.year == y]
+            if len(dy):
+                years[y] = dict(metrics={q: ci(dy[q]) for q in cols}, closure={}, took_off=None)
+        recs.append(dict(source=m['id'], direction=m['model'], arm='own', calibration='uncalibrated', choice=choice, key=key(choice),
+                         base=rid, other=rid, whole=True, years=years))
+        g = d[(d.year >= 1990)].groupby('year')
+        series[key(choice)] = {'n': int(d.run.nunique()), 'store': m['path'],
+                               **{q: [[int(y), g[q].mean()[y], g[q].quantile(0.025)[y], g[q].quantile(0.975)[y]] for y in g[q].mean().index if np.isfinite(g[q].mean()[y])]
+                                  for q in COUNTS + SHARES if q in d}}
+        sources.append({k: m[k] for k in ('id', 'label', 'note', 'priority', 'path')})
+        print(f'{m["id"]}: whole-model record from {MODEL_RUNS_CSV.relative_to(REPO)} ({d.run.nunique()} runs)')
+    return recs, sources, series
+
+
+def published_deaths():
+    if not PMED.exists():
+        return {}
+    p = pd.read_csv(PMED, comment='#')
+    return {r.model: dict(total=r.total, total_source=r.total_source, shares={s: getattr(r, s) for s in DEATH_STATUS}) for r in p.itertuples()}
 
 
 def key(choice):
@@ -153,7 +266,7 @@ def from_means(src, df):
         d = d.set_index('output')
         m = {}
         for q in d.index:
-            k, f = names.get(q, q), 100 if q in names or q == 'art_coverage' else 1
+            k, f = names.get(q, q), 100 if q in names or q in ('art_coverage', 'share_deaths_on_art') else 1
             if k in COUNTS + SHARES + OTHER:
                 m[k] = dict(mean=d.at[q, 'mean']*f, lo=d.at[q, 'lo']*f, hi=d.at[q, 'hi']*f, n=int(d.at[q, 'n']))
         if 'art_coverage' in m and 'plhiv' in m: # Not stored: the product of the means (no interval)
@@ -218,7 +331,7 @@ def fig3a():
     out = {}
     for (model, y), d in f.groupby(['model', 'year']):
         out.setdefault(model, {})[int(y)] = {cat[c]: s for c, s in zip(d.category, d.share)}
-    return dict(shares=out, totals_2024={'EMOD': 30582, 'Optima HIV': 8459})
+    return dict(shares=out, totals_2024={'EMOD': 30582, 'Optima HIV': 8459, 'HIV Synthesis': 22689})
 
 
 def rounded(x):
@@ -247,12 +360,16 @@ def build():
         print(f'{src["id"]}: {len(r)} records from {src["path"]}')
         recs += r
         sources.append({k: src[k] for k in ('id', 'label', 'note', 'priority', 'path')})
+    mrecs, msources, mseries = model_records()
+    recs += mrecs
+    sources += msources
     traj = {}
     if TRAJ.exists():
         t = pd.read_csv(TRAJ)
         for (k, metric), d in t.groupby(['key', 'metric']):
             traj.setdefault(k, {'store': d.store.iloc[0], 'n': int(d.n.iloc[0])})[metric] = d[['year', 'mean', 'lo', 'hi']].values.tolist()
-    data = rounded(dict(slots=SLOTS, years=YEARS, sources=sources, records=recs, fig3a=fig3a(), trajectories=traj,
+    traj.update(mseries)
+    data = rounded(dict(slots=SLOTS, years=YEARS, sources=sources, records=recs, fig3a=fig3a(), trajectories=traj, deaths_published=published_deaths(),
                         built=pd.Timestamp.now().strftime('%Y-%m-%d')))
     js = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
     html = HTML.read_text()
@@ -265,4 +382,6 @@ def build():
 if __name__ == '__main__':
     if '--trajectories' in sys.argv:
         trajectories()
+    if '--models' in sys.argv:
+        model_runs()
     build()

@@ -265,8 +265,8 @@ def fig3():
     m = m.set_index(['hybrid', 'output'])
     idn = pd.read_csv(A/'16_hivsim_to_emod/outputs/identity_fixed.csv').set_index('end')
     tk = pd.read_csv(A/'16_hivsim_to_emod/outputs/takeoff_fixed.csv')
-    steps = [('HHHH', 'HIVsim'), ('HHHE', '+ EMOD\'s interventions'), ('HHEE', '+ EMOD\'s HIV disease'),
-             ('HEEE', '+ EMOD\'s network'), ('EEEE', '+ EMOD\'s population\n= EMOD′')]
+    steps = [('HHHH', 'HIVsim'), ('HHHE', '+ EMOD′\'s interventions'), ('HHEE', '+ EMOD′\'s HIV disease'),
+             ('HEEE', '+ EMOD′\'s network'), ('EEEE', '+ EMOD′\'s population\n= EMOD′')]
     fig, ax = plt.subplots(figsize=SLIDE)
     fig.subplots_adjust(left=0.25, right=0.66, top=0.72, bottom=0.2)
     n = len(steps)

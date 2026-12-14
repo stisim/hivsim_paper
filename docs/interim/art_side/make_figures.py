@@ -1,6 +1,6 @@
 """
 Figures for docs/interim/art_side/art_side.md, from measure.py's tables (measured.csv, km.csv, curves.csv) and
-other_models.csv (Synthesis′ measured on its branch; TLO from its parameters). Run from the repo root:
+other_models.csv (Synthesis′ measured on its branch; TLO (Starsim port) from its parameters). Run from the repo root:
 
     PYTHONNOUSERSITE=1 ~/miniconda/envs/hp_v4/bin/python docs/interim/art_side/make_figures.py
 """
@@ -19,7 +19,7 @@ OUT.mkdir(exist_ok=True)
 INK, INK2, GRID, AXIS = '#191919', '#666666', '#e7e7e7', '#c2c2c2'
 MODELS = ['emod', 'optima', 'hivsim', 'synthesis', 'tlo']
 COLOR = dict(zip(MODELS, ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac']))
-LABEL = dict(emod='EMOD′', optima='Optima′', hivsim='HIVsim', synthesis='Synthesis′', tlo='TLO')
+LABEL = dict(emod='EMOD′', optima='Optima′', hivsim='HIVsim', synthesis='Synthesis′', tlo='TLO port')
 PERIODS = ['2005-2009', '2010-2014', '2015-2019', '2020-2024']
 XT = ['2005–09', '2010–14', '2015–19', '2020–24']
 
@@ -110,7 +110,7 @@ def fig_grid(val):
     frame(fig, 'Testing is broadly alike; who starts ART and who stays on it is not',
           'Malawi, measured the same way in each model (cascade state per person, each step), by calendar period',
           'EMOD′ sets 0/25/50 × 2 seeds; Optima′ 100k agents × 4 seeds; HIVsim 10k agents × 8 seeds; Synthesis′ 18 accepted draws (testing: mean of\n'
-          'men and women); TLO from its parameters, not measured. Interruption: a stop not followed by a restart in the same step.')
+          'men and women); TLO port from its parameters, not measured. Interruption: a stop not followed by a restart in the same step.')
     save(fig, 'art_side_grid')
 
 
@@ -132,7 +132,7 @@ def fig_curves(val):
         pts = [(a, b) for a, b in pts if b is not None and np.isfinite(b)]
         ax.plot([a for a, _ in pts], [b for _, b in pts], ls='none', marker='o', ms=9, color=COLOR['synthesis'], mec='white', mew=2, label='Synthesis′ (measured points)')
         if what == 'stop_to_restart':
-            ax.plot([0.25], [0.99], ls='none', marker='o', ms=9, mfc='white', mec=COLOR['tlo'], mew=2, label='TLO (parameters)')
+            ax.plot([0.25], [0.99], ls='none', marker='o', ms=9, mfc='white', mec=COLOR['tlo'], mew=2, label='TLO port (parameters)')
         ax.set_title(title)
         ax.set_xlim(0, 8)
         ax.set_ylim(0, 1.02)
@@ -147,7 +147,7 @@ def fig_curves(val):
     frame(fig, 'Optima′ keeps the diagnosed waiting; EMOD′ keeps interrupters off ART',
           'Kaplan-Meier, censored at death or the end of 2024; Malawi',
           'HIVsim starts everyone it diagnoses at once (its number on ART is above the number diagnosed); it interrupts only when the number on ART\n'
-          'exceeds its target (2005–09, 2020–24). Synthesis′ restarts need at least 2 quarters off ART. TLO: 99% offered a restart 3 months after stopping.')
+          'exceeds its target (2005–09, 2020–24). Synthesis′ restarts need at least 2 quarters off ART. TLO port: 99% offered a restart 3 months after stopping.')
     save(fig, 'art_side_curves')
 
 

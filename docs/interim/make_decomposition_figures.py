@@ -46,7 +46,7 @@ QUANTS = [  # key, panel title, scale, unit
     ('interrupted', 'Interrupted', 1, ' pts'),
 ]
 NAME = dict(emod='EMOD′', optima='Optima′')
-OWNER = dict(emod="EMOD's", optima="Optima's")
+OWNER = dict(emod="EMOD′'s", optima="Optima′'s")
 OTHER = dict(emod='optima', optima='emod')
 
 # Reference palette (dataviz skill, references/palette.md): categorical slots 1-3,
@@ -130,6 +130,8 @@ def a33_step(d, y, cal, q):
     if 'calibration' in c:
         c = c[c.calibration == cal]
     elif cal != 'uncalibrated':
+        return None
+    if A33['chl'] not in set(c.arm): # Analysis 33 as merged has no C+H+lever arm
         return None
     get = lambda a: c[c.arm == a].set_index('cell')[q]
     if A33['ch'] in set(c.arm):
@@ -298,7 +300,7 @@ def fig_absorbed(y):
     fig.legend(handles=[Patch(color=UNCAL_COL, label='uncalibrated'),
                         Patch(color=COMP_COL, label='compensated (hybrid and own model each refit)')],
                loc='upper left', bbox_to_anchor=(0.08, 0.99), ncol=2, frameon=False, fontsize=15)
-    fig.suptitle(f"What calibration absorbs, {y}: refitting absorbs most of each part's effect on new "
+    fig.suptitle(f"What refitting absorbs, {y}: it absorbs most of each part's effect on new "
                  "infections into EMOD′,\nless into Optima′; the shifts in the shares largely survive",
                  x=0.08, ha='left', fontsize=21, fontweight='bold', y=1.12, linespacing=1.3)
     fig.text(0.08, -0.04,
