@@ -98,9 +98,9 @@ MODEL_RUNS = [
     dict(id='syn', model=SY, priority=10,
          label='Synthesis′: first-draft Starsim translation of HIV Synthesis, its own runs',
          note='Synthesis′ is our first-draft translation of UCL\'s HIV Synthesis (MLW21Jan25 with the Malawi parameters) into Starsim parts, not yet checked against Synthesis runs. '
-              'The runs shown are the 18 of 200 parameter draws (1 seed each, 100,000 cohort, proportional mode) that pass Synthesis\'s own Malawi rejection windows (docs/synthesis/first_run.md). '
+              'The runs shown are the 66 of 600 runs (200 parameter draws × 3 seeds, 100,000 cohort, proportional mode) that pass Synthesis\'s own Malawi rejection windows, with SAS 3321-3323 read as executed (per-person, per-quarter redraws of ych_risk_beh_newp and ych2_risk_beh_newp; a point to clarify with UCL; analysis 43, docs/synthesis/first_run.md). '
               'Scaled to Malawi as Synthesis scales: × 11.85M / modelled 15+ in mid-2022. PLHIV and on ART are ages 15+ (the cohort has no children), at mid-year. The runs end on 1 Jan 2025, so 2024 is the latest year.',
-         path='raw_results/synthesis/draws200 (accepted runs)'),
+         path='raw_results/synthesis/draws200_quarter (accepted runs)'),
     dict(id='tlo', model=TL, priority=11,
          label='TLO (Starsim port): Cliff Kerr\'s port of Thanzi La Onse, its own runs',
          note='TLO (Starsim port) is Cliff Kerr\'s Starsim port of Thanzi La Onse (starsimhub/TLOmodel, branch starsim-version), run unmodified at TLO\'s MIHPSA module set: neither the original TLO nor our rebuild, and checked against TLO only through published numbers (analysis 35). '
@@ -108,7 +108,7 @@ MODEL_RUNS = [
               'TLO has no sources of infection: its force of infection is mean-field, so the source shares are proportional (each unsuppressed infected adult of the other sex counted equally), not traced.',
          path='analyses/35_tlo_port (runs of config mihpsa)'),
 ]
-SYN_RAW = 'synthesis/draws200'
+SYN_RAW = 'synthesis/draws200_quarter' # models/synthesis/v4/run_malawi.py draws200_quarter --draws 0-199 --seeds 1-3 --pars ych_reading=quarter
 TLO_RAW = Path(os.environ.get('TLO_RUNS', REPO / 'analyses' / '35_tlo_port' / 'outputs' / 'runs')) # Or wherever analysis 35 was run
 MODEL_RUNS_CSV = HERE / 'data' / 'model_runs.csv'
 PMED = REPO / 'common' / 'pmed2026_deaths_malawi.csv'
@@ -117,10 +117,10 @@ DEATH_STATUS = ['undiagnosed', 'diagnosed_naive', 'on_art', 'interrupted']
 
 def model_runs():
     """ Yearly series per run for Synthesis′ (accepted draws) and TLO (Starsim port) -> data/model_runs.csv.
-    Counts national; shares in % (Figure 3A's categories); d_<status> = HIV deaths 15+ by status at death (TLO only) """
+    Counts national; shares in % (Figure 3A's categories); d_<status> = HIV deaths 15+ by status at death """
     rows = []
     # Synthesis′: raw_results/synthesis/draws200, accepted runs only (windows.csv)
-    folder = next((p for p in [RAW / SYN_RAW, REPO.parent / 'synth-explore' / 'raw_results' / SYN_RAW] if (p / 'windows.csv').exists()), None)
+    folder = next((p for p in [RAW / SYN_RAW, REPO / 'raw_results' / SYN_RAW] if (p / 'windows.csv').exists()), None)
     if folder is None:
         print(f'  model runs: {SYN_RAW} not found; Synthesis′ skipped')
     else:
@@ -131,19 +131,25 @@ def model_runs():
             d = pd.read_csv(folder / f'{k}.csv.gz')
             scale = 11.85e6 / float(d.loc[np.isclose(d.year, 2022.5), 'alive15'].iloc[0])
             d['cal'] = np.floor(d.year + 1e-9).astype(int)
-            flows = d.groupby('cal')[['new_infections', 'hiv_deaths']].sum()
+            dcols = ['hiv_deaths_undiagnosed', 'hiv_deaths_diagnosed_never_treated', 'hiv_deaths_on_art', 'hiv_deaths_interrupted_art'] # By status at death
+            flows = d.groupby('cal')[['new_infections', 'hiv_deaths'] + [c for c in dcols if c in d]].sum()
             mid = d[np.isclose(d.year % 1, 0.5)].set_index('cal')
             log = pd.read_csv(folder / f'{k}_log.csv.gz')
             log = log[log.category >= 0]
             sh = pd.crosstab(np.floor(log.year + 1e-9).astype(int), log.category, normalize='index').reindex(columns=range(4), fill_value=0) * 100
             for y in range(1990, 2025):
                 rows.append(dict(model=SY, run=k, year=y, new_infections=flows.at[y, 'new_infections'] * scale, plhiv=mid.at[y, 'hiv15'] * scale,
-                                 on_art_n=mid.at[y, 'onart'] * scale, hiv_deaths=flows.at[y, 'hiv_deaths'] * scale,
+                                 on_art_n=mid.at[y, 'onart'] * scale, hiv_deaths=flows.at[y, 'hiv_deaths'] * scale, hiv_deaths_15plus=flows.at[y, 'hiv_deaths'] * scale,
+                                 **{f'd_{st}': flows.at[y, c] * scale for st, c in zip(DEATH_STATUS, dcols) if c in flows},
                                  **{c: (sh.at[y, i] if y in sh.index else np.nan) for i, c in enumerate(cats)}))
         print(f'  model runs: Synthesis′, {w["all"].sum()} accepted runs from {folder}')
     # TLO (Starsim port): analysis 35's pickles, config mihpsa, through its tables.one
     runs = sorted(TLO_RAW.glob('mihpsa_n*_s*.pkl'))
-    if not runs:
+    if not runs and MODEL_RUNS_CSV.exists(): # Keep the committed TLO rows
+        old = pd.read_csv(MODEL_RUNS_CSV)
+        rows += old[old.model == TL].to_dict('records')
+        print(f'  model runs: analysis 35 runs not found; TLO rows kept from {MODEL_RUNS_CSV.name}')
+    elif not runs:
         print('  model runs: analysis 35 runs not found; TLO skipped')
     else:
         import pickle
