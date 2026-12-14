@@ -27,3 +27,7 @@ site/_gen/
 site/docs/
 site/analyses/
 site/explorer/swap_explorer.html
+
+# Large files kept out of git (>2 MB): third-party reports, regenerable snapshots
+resources/*.pdf
+analyses/02_emod_network/outputs/snap.csv.gz

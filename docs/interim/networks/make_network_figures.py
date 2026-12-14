@@ -621,6 +621,14 @@ def seq_cmap():
     return LinearSegmentedColormap.from_list('blue', ramp)
 
 
+def shrink_gif(path, colors=32, every=2):
+    """ Rewrite a GIF with a small palette and every `every`th frame (each shown `every` times as long) """
+    from PIL import Image, ImageSequence
+    im = Image.open(path)
+    frames = [f.convert('RGB').convert('P', palette=Image.ADAPTIVE, colors=colors) for f in ImageSequence.Iterator(im)][::every]
+    frames[0].save(path, save_all=True, append_images=frames[1:], optimize=True, duration=im.info.get('duration', 167)*every, loop=0)
+
+
 def fig_animation(S, nodes, pos, keys, plt, years=(2008, 2013)):
     """ Animation of Figure 1's A and B: the partnerships present each month, `years`, on the same people and layout """
     from matplotlib.collections import LineCollection
@@ -666,6 +674,7 @@ def fig_animation(S, nodes, pos, keys, plt, years=(2008, 2013)):
 
     anim = FuncAnimation(fig, draw, frames=len(months))
     anim.save(HERE / 'networks_animation.gif', writer=PillowWriter(fps=6), dpi=80)
+    shrink_gif(HERE / 'networks_animation.gif') # Under 2 MB, to keep large files out of git
     plt.close(fig)
     print('wrote', HERE / 'networks_animation.gif', f'{(HERE / "networks_animation.gif").stat().st_size/1e6:.1f} MB')
 
