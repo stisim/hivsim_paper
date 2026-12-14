@@ -1,0 +1,72 @@
+Realised partnership statistics, EMOD′'s network on Optima′'s people (N3, uncalibrated) against EMOD′'s own (network without HIV), adults 15-49,
+EMOD′ sets [0, 25, 50] × 4 seeds each; ratio N3 / EMOD′ own of each rate, conditioned on sex, age band and Risk (LOW, MEDIUM, HIGH),
+then combined over groups with EMOD′ own's person-years (so the population's composition, Optima′'s, does not enter), and unconditioned (each model's own population).
+
+1995-2005:
+  type                        per_person                new_per_py         acts_per_rel_year              condom_share                 dur_years
+  TRANSITORY                       0.955                     1.055                     1.015                     0.990                     0.998
+  INFORMAL                         0.996                     1.160                     1.041                     0.986                     1.005
+  MARITAL                          0.803                     1.290                     1.019                     0.993                     1.008
+  COMMERCIAL                       0.443                     1.213                     2.743                     0.998                     0.999
+  unconditioned, all adults: partnerships per person, EMOD′ own | N3 (by type T/I/M/C); share with 2+ at once
+    (0, 'COMMERCIAL')            0.165 | 0.066   concurrent 0.097 | 0.083
+    (0, 'INFORMAL')              0.237 | 0.231   concurrent 0.097 | 0.083
+    (0, 'MARITAL')               0.165 | 0.128   concurrent 0.097 | 0.083
+    (0, 'TRANSITORY')            0.046 | 0.043   concurrent 0.097 | 0.083
+  unconditioned, by sex: partnerships per person, EMOD′ own | N3 (by type T/I/M/C); share with 2+ at once
+    ('f', 'COMMERCIAL')          0.164 | 0.064   concurrent 0.096 | 0.084
+    ('f', 'INFORMAL')            0.239 | 0.226   concurrent 0.096 | 0.084
+    ('f', 'MARITAL')             0.184 | 0.136   concurrent 0.096 | 0.084
+    ('f', 'TRANSITORY')          0.046 | 0.042   concurrent 0.096 | 0.084
+    ('m', 'COMMERCIAL')          0.165 | 0.068   concurrent 0.098 | 0.083
+    ('m', 'INFORMAL')            0.234 | 0.237   concurrent 0.098 | 0.083
+    ('m', 'MARITAL')             0.147 | 0.119   concurrent 0.098 | 0.083
+    ('m', 'TRANSITORY')          0.046 | 0.045   concurrent 0.098 | 0.083
+  unconditioned, by Risk: partnerships per person, EMOD′ own | N3 (by type T/I/M/C); share with 2+ at once
+    (0, 'COMMERCIAL')            0.000 | 0.000   concurrent 0.002 | 0.002
+    (0, 'INFORMAL')              0.087 | 0.093   concurrent 0.002 | 0.002
+    (0, 'MARITAL')               0.111 | 0.067   concurrent 0.002 | 0.002
+    (0, 'TRANSITORY')            0.025 | 0.025   concurrent 0.002 | 0.002
+    (1, 'COMMERCIAL')            0.016 | 0.002   concurrent 0.096 | 0.085
+    (1, 'INFORMAL')              0.283 | 0.287   concurrent 0.096 | 0.085
+    (1, 'MARITAL')               0.188 | 0.141   concurrent 0.096 | 0.085
+    (1, 'TRANSITORY')            0.052 | 0.051   concurrent 0.096 | 0.085
+    (2, 'COMMERCIAL')            3.023 | 1.554   concurrent 0.723 | 0.722
+    (2, 'INFORMAL')              0.649 | 0.543   concurrent 0.723 | 0.722
+    (2, 'MARITAL')               0.242 | 0.430   concurrent 0.723 | 0.722
+    (2, 'TRANSITORY')            0.103 | 0.069   concurrent 0.723 | 0.722
+
+2010-2020:
+  type                        per_person                new_per_py         acts_per_rel_year              condom_share                 dur_years
+  TRANSITORY                       0.952                     1.038                     1.010                     1.001                     1.002
+  INFORMAL                         1.012                     1.138                     1.035                     0.999                     1.001
+  MARITAL                          0.867                     1.210                     1.018                     0.999                     1.007
+  COMMERCIAL                       0.449                     1.229                     2.746                     1.000                     1.000
+  unconditioned, all adults: partnerships per person, EMOD′ own | N3 (by type T/I/M/C); share with 2+ at once
+    (0, 'COMMERCIAL')            0.159 | 0.066   concurrent 0.097 | 0.087
+    (0, 'INFORMAL')              0.237 | 0.237   concurrent 0.097 | 0.087
+    (0, 'MARITAL')               0.171 | 0.141   concurrent 0.097 | 0.087
+    (0, 'TRANSITORY')            0.045 | 0.043   concurrent 0.097 | 0.087
+  unconditioned, by sex: partnerships per person, EMOD′ own | N3 (by type T/I/M/C); share with 2+ at once
+    ('f', 'COMMERCIAL')          0.158 | 0.063   concurrent 0.096 | 0.087
+    ('f', 'INFORMAL')            0.238 | 0.231   concurrent 0.096 | 0.087
+    ('f', 'MARITAL')             0.188 | 0.146   concurrent 0.096 | 0.087
+    ('f', 'TRANSITORY')          0.045 | 0.041   concurrent 0.096 | 0.087
+    ('m', 'COMMERCIAL')          0.161 | 0.068   concurrent 0.098 | 0.087
+    ('m', 'INFORMAL')            0.236 | 0.245   concurrent 0.098 | 0.087
+    ('m', 'MARITAL')             0.153 | 0.137   concurrent 0.098 | 0.087
+    ('m', 'TRANSITORY')          0.046 | 0.045   concurrent 0.098 | 0.087
+  unconditioned, by Risk: partnerships per person, EMOD′ own | N3 (by type T/I/M/C); share with 2+ at once
+    (0, 'COMMERCIAL')            0.000 | 0.000   concurrent 0.002 | 0.002
+    (0, 'INFORMAL')              0.087 | 0.095   concurrent 0.002 | 0.002
+    (0, 'MARITAL')               0.115 | 0.073   concurrent 0.002 | 0.002
+    (0, 'TRANSITORY')            0.025 | 0.025   concurrent 0.002 | 0.002
+    (1, 'COMMERCIAL')            0.017 | 0.004   concurrent 0.098 | 0.090
+    (1, 'INFORMAL')              0.284 | 0.293   concurrent 0.098 | 0.090
+    (1, 'MARITAL')               0.194 | 0.157   concurrent 0.098 | 0.090
+    (1, 'TRANSITORY')            0.051 | 0.050   concurrent 0.098 | 0.090
+    (2, 'COMMERCIAL')            2.929 | 1.522   concurrent 0.712 | 0.723
+    (2, 'INFORMAL')              0.651 | 0.551   concurrent 0.712 | 0.723
+    (2, 'MARITAL')               0.255 | 0.456   concurrent 0.712 | 0.723
+    (2, 'TRANSITORY')            0.103 | 0.071   concurrent 0.712 | 0.723
+
