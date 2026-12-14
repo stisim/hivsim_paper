@@ -16,7 +16,7 @@ Each step of the method can be done, and the steps give clear answers that survi
 
 8. **EMOD′'s actual partnership network also swaps in.** On Optima′'s people, with C+H and compensated, it closes the on-ART gap (1.03; measured mixing 0.70) and what was left of undiagnosed (remains −0.6 points), but the refit needs Optima's per-act probability at about 5×, and new infections overshoot EMOD′ by about 7k (analysis 39). [fig 17]
 
-*Analysis 37 (seeding and transmission swaps, more combinations): still running; a line goes here when it lands.*
+9. **Seeding (S) and transmission (T) swap both ways too, so the whole disease part swaps.** They move the Figure 3A shares by a few points at most; the cascade gap is C+H's. Into Optima′, compensated, C+H+N+S+T closes 0.65 of the on-ART gap and all of diagnosed-never-treated and interrupted. Uncalibrated, T is what breaks first: Optima's T on EMOD′'s network dies out, and EMOD's T on one-off contacts explodes (652k new infections), so only compensated T arms can be read. The explorer now has 47 built combinations (analysis 37).
 
 ## Not done, or not yet trustworthy
 
