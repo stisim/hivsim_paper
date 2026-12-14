@@ -1,0 +1,56 @@
+---
+title: "Method: swaps, hybrids and endpoint identity"
+subtitle: "Replacing one part of a model with another model's part, and checking that the bookkeeping is exact"
+---
+
+The method in four steps ([interim write-up](../docs/interim/README.md)):
+
+1. Rebuild each model in Starsim from the same kinds of parts ([Parts](../parts/index.qmd)).
+2. Check each rebuild reproduces its original ([Models](../models/index.qmd)).
+3. Swap parts between the rebuilds one at a time, with [common random numbers](crn.qmd). The change in output at each step is that part's contribution to the gap ([attribution](attribution.qmd)). A model with every part swapped must equal the other model exactly (endpoint identity).
+4. Refit after each swap, to separate what a part does from what calibration would absorb ([calibration](calibration.qmd)).
+
+The idea works if each step can be done and the steps give clear, stable answers.
+
+## Swaps and hybrids
+
+The terms, from [Naming](../docs/naming.md):
+
+| Term | Meaning |
+|---|---|
+| **Hybrid** | A model whose parts come from more than one model, for example EMOD′ with Optima′'s cascade. It runs on the population (D) of one model, its **base** (or host) |
+| **Swap** | Replacing one part of the base with another model's part ("swap C"). Parts are swapped only between our Starsim models, never with the originals |
+| **Own** | A model with all of its own parts ("EMOD′ own"). The two **ends** of a comparison are the base's own run and the other model's own run |
+| **Direction** | Which model is the base. Direction 1: EMOD′ taking Optima′'s parts; direction 2: Optima′ taking EMOD′'s |
+| **Path** | A sequence of single swaps from one end to the other, in a given order. Running the same order backwards visits the same hybrids, so order effects come from starting at the other end, or from Shapley values |
+| **Cell** | One run of one parameter set and seed. Every hybrid of an analysis runs in the same cells |
+
+A hybrid is named by its choice of model for each slot, for example `D=hivsim,RN=hivsim,V=emod,C=emod`. Where one model's part has to read another's state, a small adapter does it, and is inserted only when a consumer and its provider come from different models. **Adapters are choices**, and part of the result: for example, infectiousness from another model's H is relative to the base model's own untreated chronic stage (decision 7), and EMOD′'s cascade on Optima′'s people needs Optima's population label on each agent ([analysis 22](../analyses/22_optima_host/SUMMARY.md)).
+
+**What has been swapped so far:**
+
+| Path | Swaps | Analyses |
+|---|---|---|
+| HIVsim → EMOD′ | C, then V (S+T+H), then RN, then D: the full path, uncalibrated | [15](../analyses/15_path_hybrids/SUMMARY.md), [16](../analyses/16_hivsim_to_emod/SUMMARY.md), [21](../analyses/21_seeding/SUMMARY.md) |
+| EMOD′ ↔ Optima′ (the core path) | C, H and C+H, both ways, uncalibrated and compensated; the infectiousness-on-ART lever as parameters | [24](../analyses/24_cascade_swap/SUMMARY.md), [27](../analyses/27_h_swap/SUMMARY.md)–[29](../analyses/29_h_refit/SUMMARY.md), [32](../analyses/32_art_infectiousness/SUMMARY.md), [33](../analyses/33_release_furthest/SUMMARY.md) |
+| EMOD′ → Optima′, network | EMOD′'s measured mixing (N) into Optima′'s one-off contacts; N, C+H, C+H+N | [36](../analyses/36_network_swap/SUMMARY.md) |
+
+The core path still needs S, T, the partnership network and population; until then C+H is the furthest hybrid between EMOD′ and Optima′, and the remainder of the gap is reported as "parts not yet swapped".
+
+## Endpoint identity
+
+**A fully swapped hybrid equals the other model exactly.** This is a unit test of the bookkeeping, separate from fidelity (each rebuild against its original). It is checked by comparing results: every result array equal, with the same seed and module order (decided 27 Oct; [swap_design.md](../docs/swap_design.md) §3).
+
+It holds by construction if each model's own `make_sim` is built from the same slot factories as the runner, in the same canonical order (D, R, N, RN, V, S, T, H, C, M). The tests guard against regressions:
+
+1. **Both endpoints**, for every path: building "all A" through the runner equals A's own `make_sim`, and "all B" equals B's.
+2. **Adapters are inert**: they are inserted only between slots from different models, so test 1 catches any that leak.
+3. **Splitting is exact**: EMOD′'s disease split into S, T and H modules is bit-identical to the unsplit module, for every cascade form and with the fixes (`tests/test_components.py`, the `split_*` cases).
+
+**Where it has been shown.** On the HIVsim → EMOD′ path, building HHHH and EEEE through the runner gives the stand-alone HIVsim and EMOD′ with 0 result arrays differing and the stored yearly table reproduced (seed 1, to 2025; [analysis 16](../analyses/16_hivsim_to_emod/SUMMARY.md)). EMOD′ resumed from its stored 1985 burn-in equals a continuous run exactly ([analysis 11](../analyses/11_slot_factories/SUMMARY.md)). A full EMOD′ ↔ Optima′ path with an exact endpoint doesn't exist yet: it needs the remaining swaps.
+
+**Caveat:** the identity check is one seed. Bit-identity also depends on the software pin: installing a different Starsim changes every hybrid's ID and draws ([analysis 40](../analyses/40_newborn_crn/SUMMARY.md)).
+
+![The HIVsim → EMOD′ path, one part at a time: 2020 shares and new infections per step, mean of 200 runs; both ends exact (analysis 16; figures_fidelity.md, Fig 3).](../docs/interim/figures/fig3_swap_path_hivsim_to_emod.png)
+
+On that path ([analysis 16](../analyses/16_hivsim_to_emod/SUMMARY.md)), almost all of the HIVsim–EMOD′ difference in the 2020 shares comes with the cascade; the disease and network steps move the shares a lot in opposite directions and nearly cancel; population multiplies infections without moving the shares. The epidemic takes off in only 72% and 82% of runs at the two middle steps, and the count steps depend on the seeding rule while the share steps don't ([analysis 21](../analyses/21_seeding/SUMMARY.md)).

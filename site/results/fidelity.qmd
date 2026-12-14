@@ -1,0 +1,8 @@
+---
+title: "Fidelity and swap-path figures"
+subtitle: "Do the rebuilds reproduce the originals, and does a full path land on the other model?"
+---
+
+This page is [figures_fidelity.md](../docs/interim/figures_fidelity.md), with each figure shown after the paragraph that describes it. The figures are made by `docs/interim/make_fidelity_figures.py`, which only reads stored outputs.
+
+{{< include ../_gen/fidelity.md >}}

@@ -1,0 +1,46 @@
+---
+title: "Uncalibrated and compensated"
+subtitle: "What a part does with everything else held fixed, and what calibration would absorb"
+---
+
+A swap changes a model's epidemic, and the swapped model no longer fits the data its original was calibrated to. Two readings answer different questions, and both are reported ([swap_design.md](../docs/swap_design.md) §3; decided 9 Nov):
+
+| | Uncalibrated (tier 1) | Compensated, refitted (tier 2) |
+|---|---|---|
+| What it is | Each part keeps its own parameters; no refit after the swap | The hybrid is refitted on two knobs to the same targets as the ends |
+| What it answers | What a part does, with everything else held fixed | What a part does once the model is made to fit the data again, as a modeller would |
+| Role | Reported alongside | **The headline** |
+
+The difference between the two is what calibration absorbs, and is itself a result. "Compensated (refitted)" is the name on first use; not "calibrated", which is what the original models are ([Naming](../docs/naming.md)).
+
+## How the refit works
+
+- **Two knobs** (`common/knobs.py`): `beta`, a transmission scale, and `art_uptake`, which scales the rates into ART. Each model applies them in the slot that owns them in the hybrid: `beta` in T (or HIVsim's V); `art_uptake` in C, as the rates into ART in a flow cascade, or the testing rates in a cascade with a number-on-ART target, which meets its target by construction.
+- **Both ends are refitted the same way**, so a compensated path runs between compensated ends; the difference between each published model and its refit is a component of its own.
+- **The fit** (`common/swaps/refit.py`, [analysis 28](../analyses/28_tier2_refit/SUMMARY.md)): per hybrid and parameter-set pair, a 3 × 3 design in the log of the knobs with 3 seeds to 2022, a quadratic emulator per target, and the stopping rule's four parts scored with `targetfit.score()`, staged.
+- **The targets**: UNAIDS and MPHIA ART coverage, PLHIV, and prevalence by age. An earlier run scored MPHIA by its survey intervals, which then decided the fit, and the hybrids met them by switching the epidemic off (beta 0.25–0.49). Decided: MPHIA gets UNAIDS's ±10 points.
+- **Sanity:** with that score, beta fits at 0.79–0.99 and ART uptake at 1.10–1.94 across hybrids and pairs on the C step; PLHIV stays within ×1.5; no fit ends on its box's edge (analysis 28).
+
+## What calibration absorbs
+
+For each part swapped alone into its own model ("C first", "H first"), 2020 ([figures_decomposition.md](../docs/interim/figures_decomposition.md), Figure 2; analysis 29):
+
+| Swap | New infections | Diagnosed, never treated (points) | On ART (points) | Undiagnosed (points) |
+|---|---|---|---|---|
+| Optima′'s C into EMOD′ | +15.8k → +2.2k | +17.8 → +17.1 | −9.6 → −5.4 | +2.7 → −0.6 |
+| Optima′'s H into EMOD′ | −23.6k → −6.1k | +3.5 → +3.3 | −9.0 → −10.8 | −11.0 → −6.1 |
+| EMOD′'s C into Optima′ | −1.5k → +6.9k | −28.1 → −39.7 | +17.2 → +16.6 | −12.1 → −0.3 |
+| EMOD′'s H into Optima′ | +51.7k → +31.8k | −24.8 → −27.1 | +7.1 → +7.7 | +21.6 → +26.0 |
+
+: Uncalibrated → compensated, paired Δ over 48 cells.
+
+![What refitting absorbs, 2020: each part swapped alone, uncalibrated (light) against compensated (dark), with 95% intervals (figures_decomposition.md, Figure 2).](../docs/interim/figures/decomp2_calibration_absorbs_2020.png)
+
+**Calibration absorbs most of each part's effect on new infections into EMOD′** (C 86%, H 74%), **and less into Optima′** (H 39%). As Shapley values over the two orders, H's effect on new infections is −32.3k → −8.8k into EMOD′ (about 73% absorbed) and +38.8k → +28.0k into Optima′ (about 28%) ([analysis 29](../analyses/29_h_refit/SUMMARY.md)). **The share shifts in "diagnosed, never treated", "on ART" and "interrupted" survive the refit**, so the structure of Figure 3A is set by the parts, not by the fitting.
+
+**Caveats** ([figures_decomposition.md](../docs/interim/figures_decomposition.md)):
+
+- The undiagnosed share is the exception: its C-step shift is largely absorbed (−12.1 → −0.3 into Optima′). "The share shifts survive" applies to the treatment shares.
+- Compensated differences into Optima′ include Optima′'s own refit (ART uptake 1.73, which lowers its 2020 infections by 13.4k). That is why C into Optima′ *grows*. Analysis 28 recommends reporting the endpoint refit as a step of its own; it isn't one yet.
+- Two hybrids, both with Optima′'s C on an epidemic that isn't Optima′'s, can't meet UNAIDS's ART coverage curve at any knobs; their compensated arms are the worst fits. In analysis 36 the network arms fit worst too (score 4.3–5.6 against about 2.0 for own).
+- Two knobs are not a full recalibration, which is out of scope.

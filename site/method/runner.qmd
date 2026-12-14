@@ -1,0 +1,47 @@
+---
+title: "The runner"
+subtitle: "Building hybrids from slot factories, running them in cells, and keeping track of what has been run"
+---
+
+The swap runner (`common/swaps/`; [README](https://github.com/stisim/hivsim_paper/tree/main/common/swaps)) builds hybrids from each model's slot factories, runs them in cells in a process pool, stores one table per run with a manifest, and skips runs already stored.
+
+## Slot factories
+
+Each model provides one file of factories (`models/emod/v4/components.py`, `models/optima/v4/components.py`, `models/hivsim/components.py`, `models/synthesis/v4/components.py`): `make_D(pars, ctx)`, `make_RN`, `make_S`, `make_T`, `make_H`, `make_C` and so on, one per slot it fills, each returning Starsim `Sim` keywords; plus `pars(pid)` (its parameter set), `HOST` (its `CascadeHost`) and `SIM` (its sim class).
+
+`build(choice, cell)` calls the chosen factories in the canonical slot order (D, R, N, RN, V, S, T, H, C, M), joins their module lists, sets the cell's seed, and adds the outputs analyzer last. A factory that has to fit another model's slot reads `ctx.choice` and does so itself. When every slot comes from one model nothing foreign is inserted, so **identity holds by construction** if the model's own `make_sim` calls the same factories in the same order ([endpoint identity](index.qmd#endpoint-identity)).
+
+## Configuration and cells
+
+```python
+config = {
+    'from': 'hivsim', 'to': 'emod',
+    'slots': ['C', 'V', 'RN', 'D'],   # a sequential path, swapped in this order
+    'lattice': False,                 # or True: every subset, for Shapley
+    'pairs': {'hivsim': [...], 'emod': [0, 25, 50]},  # parameter sets, paired 1:1
+    'seeds': 3,                       # cell p{i}_s{s} has seed 100*i + s, shared by every hybrid
+    'stop': 2025,
+}
+```
+
+Choices may also carry options (non-slot keys, such as `mixing='emod'` in analysis 36), which are passed on and become part of the hybrid's name and ID.
+
+## Bookkeeping
+
+- **Store** (`raw_results/swaps/`, not committed): per hybrid, its choice, code version, pins and knobs; per run, one yearly table and the common-target measures; a manifest of every finished run (hybrid, cell, seed, commit, Starsim and STIsim pins, knobs, seconds, error). Each analysis copies what its figures need into its own `outputs/`.
+- **Hybrid IDs** hash the choice, the stop year, the model files, the git trees of `models/` and `common/` (plus any uncommitted changes there), the Starsim and STIsim versions and commits, and the knobs. So a hybrid reruns when the code it runs changes, but not for commits to docs or analyses.
+- **Stored runs can't be reused by mistake**: since 9 Dec the runner refuses a stored run made with other parameter sets ([components.md](../docs/components.md), "Problems found").
+- **Compensated runs**: the knobs reach every factory as `ctx.knobs`; `refit.py` fits them per hybrid and pair ([calibration](calibration.qmd)).
+
+## Run times and budget
+
+| Model | Measured | Source |
+|---|---|---|
+| EMOD′, condensed cascade, 1% scale, to 2025 | 74 s per run (30 at once) | analysis 06 |
+| EMOD′, 1960.5–1985 burn-in | 10 s; then 60 s to 2025 from the saved state | analysis 11 |
+| HIVsim, 10,000 agents | 10 s alone, 20–30 s with 150 at once | hivsim_malawi |
+| Optima′ as agent modules, 100,000 agents | About 213 s (declared form 449 s) | analysis 26 |
+
+: From [swap_design.md](../docs/swap_design.md) §4 and the status of 3 Dec.
+
+Compute doesn't constrain the design: the 16-hybrid lattice for exact Shapley values on four parts is about 16 core-hours, minutes on the 160-core machine. What constrains it is the adapters, which every combination of parts needs.
