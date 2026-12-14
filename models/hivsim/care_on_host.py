@@ -24,23 +24,20 @@ It follows STIsim's rules, step by step (STIsim 2.0's HIVTest, ANCTest, ART and 
   willingness (uniform), counting those the host has circumcised already (e.g. by EMOD′'s traditional circumcision).
 
 ART's effect on the body (infectiousness, mortality, CD4) is the host's H, as with any cascade on a host.
+Every draw is the person's own (a Starsim distribution per call site, by slot: common/crn.py), not by position.
 """
 import re
 import numpy as np
 import starsim as ss
 
 import malawi
+from common.crn import uniforms
 
 TEST_START = 1990
 ANC_START, ANC_P = 2004, 0.9
 P_INITIATE = 0.9
 DUR_ART = (3, 1.5) # Years: mean and sd of the lognormal time on ART
 SUPPRESSIVE, NONSUPPRESSIVE = 'suppressive', 'nonsuppressive'
-
-
-def lognormal(rng, mean, sd, n):
-    s2 = np.log(1 + (sd/mean)**2)
-    return rng.lognormal(np.log(mean) - s2/2, np.sqrt(s2), n)
 
 
 class HostCare(ss.Intervention):
@@ -51,10 +48,10 @@ class HostCare(ss.Intervention):
         uptake (float): tier 2's ART uptake knob (testing hazards; 1 changes nothing)
         scale (float): people per agent, for the numbers on ART (default `sim.pop_scale`)
     """
-    def __init__(self, host, pars=None, uptake=1, scale=None, name='hivsim_care', seed_offset=3803):
+    def __init__(self, host, pars=None, uptake=1, scale=None, name='hivsim_care'):
         super().__init__(name=name)
         pars = pars or {}
-        self.host_class, self.uptake, self.scale, self.seed_offset = host, uptake, scale, seed_offset
+        self.host_class, self.uptake, self.scale = host, uptake, scale
         self.test_scale, self.test_rel_m, self.test_start = pars.get('test_scale', 1), pars.get('test_rel_m', 1), pars.get('test_start', 2004)
         n = malawi.read('n_art.csv')
         self.n_art = (n.year.to_numpy(float), n.n_art.to_numpy(float))
@@ -69,12 +66,15 @@ class HostCare(ss.Intervention):
             ss.FloatArr('care_seeking'), ss.FloatArr('adherence'), ss.FloatArr('willing'),
             ss.FloatArr('ti_stop'), ss.FloatArr('ti_anc'), ss.BoolArr('was_pregnant', default=False), ss.BoolArr('circ', default=False), # circ: those it circumcised, for a host whose state it can't read
         )
+        # Each person's draws (by slot), one distribution per call site
+        self.d_care = ss.normal(mean=1, std=0.5)
+        self.u_adh, self.u_will, self.u_test, self.u_anc, self.u_month, self.u_init = (uniforms() for _ in range(6))
+        self.d_dur = [ss.lognormal(mean=DUR_ART[0], std=DUR_ART[1]) for _ in range(2)] # ART starts: those referred, then the correction
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
         self.host = self.host_class(sim)
-        self.rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         return
 
     def init_post(self):
@@ -86,9 +86,9 @@ class HostCare(ss.Intervention):
     def new_agents(self, au):
         new = au[np.isnan(self.care_seeking.raw[au])]
         if len(new):
-            self.care_seeking[new] = np.maximum(self.rng.normal(1, 0.5, len(new)), 0.01)
-            self.adherence[new] = self.rng.random(len(new))
-            self.willing[new] = self.rng.random(len(new))
+            self.care_seeking[new] = np.maximum(self.d_care.rvs(new), 0.01)
+            self.adherence[new] = self.u_adh.rvs(new)
+            self.willing[new] = self.u_will.rvs(new)
         return
 
     def per_step(self, p):
@@ -119,7 +119,7 @@ class HostCare(ss.Intervention):
         p_gen = self.per_step(self.annual(np.minimum(0.1*self.test_scale*up*rel, 1)))
         p_low = np.where(np.asarray(h.cd4(elig)) < 200, self.per_step(self.annual(min(0.8*self.test_scale*up, 1))), 0)
         p = 1 - (1 - p_gen)*(1 - p_low)
-        found = ss.uids(elig[self.rng.random(len(elig)) < p])
+        found = ss.uids(elig[self.u_test.rvs(elig) < p])
         if len(found):
             h.test(found)
         return found
@@ -132,8 +132,9 @@ class HostCare(ss.Intervention):
         new = f[preg & ~self.was_pregnant.raw[f]]
         self.was_pregnant[f] = preg
         if year >= ANC_START - 1e-9 and len(new):
-            go = new[self.rng.random(len(new)) < ANC_P]
-            self.ti_anc[go] = ti + np.round(self.rng.integers(1, 9, len(go))/12/self.t.dt_year) # Months, in steps
+            go = new[self.u_anc.rvs(new) < ANC_P]
+            months = 1 + np.floor(8*self.u_month.rvs(go)) # 1-8, equally likely
+            self.ti_anc[go] = ti + np.round(months/12/self.t.dt_year) # In steps
         due = f[(self.ti_anc.raw[f] == ti)]
         if not len(due):
             return ss.uids()
@@ -157,14 +158,14 @@ class HostCare(ss.Intervention):
     def vls_now(self, year):
         return float(np.interp(year, *self.vls))
 
-    def start(self, uids, year, ti):
+    def start(self, uids, year, ti, k):
         if not len(uids):
             return
         supp = self.adherence.raw[uids] >= 1 - self.vls_now(year)
         for arm, m in ((SUPPRESSIVE, supp), (NONSUPPRESSIVE, ~supp)):
             if m.any():
                 self.host.start_art(ss.uids(uids[m]), arm)
-        self.ti_stop[uids] = ti + np.floor(lognormal(self.rng, *DUR_ART, len(uids))/self.t.dt_year)
+        self.ti_stop[uids] = ti + np.floor(self.d_dur[k].rvs(uids)/self.t.dt_year)
         return
 
     def stop(self, uids):
@@ -182,10 +183,10 @@ class HostCare(ss.Intervention):
         # Those referred this step who initiate, up to the spaces left
         new = found[np.isin(found, inf)]
         new = new[~np.asarray(h.on_art(new), bool)]
-        new = new[self.rng.random(len(new)) < P_INITIATE]
+        new = new[self.u_init.rvs(new) < P_INITIATE]
         spaces = target - len(on)
         if spaces > 0 and len(new):
-            self.start(self.top(new, spaces, self.priority(new)), year, ti)
+            self.start(self.top(new, spaces, self.priority(new)), year, ti, 0)
         # The number corrected to the target
         on_mask = np.asarray(h.on_art(inf), bool)
         on = inf[on_mask]
@@ -194,7 +195,7 @@ class HostCare(ss.Intervention):
         elif len(on) < target:
             wait = inf[~on_mask]
             wait = wait[np.asarray(h.cascade_stage(wait)['diagnosed'], bool)]
-            self.start(self.top(wait, target - len(on), self.priority(wait)), year, ti)
+            self.start(self.top(wait, target - len(on), self.priority(wait)), year, ti, 1)
         # Suppression: the arm by adherence against the share suppressed now
         on = inf[np.asarray(h.on_art(inf), bool)]
         if len(on):

@@ -25,6 +25,7 @@ import stisim as sti
 
 from stisim_host import StisimHost
 from common.cascade.interface import CascadeHost
+from common.crn import uniforms
 
 NETS = ['emodnet'] # Other models' sexual networks between men and women, by name (EMOD′'s EmodNetwork)
 GESTATION = 280/(365/12) # EMOD's pregnancy (280 days), in months
@@ -35,7 +36,7 @@ class HIVOn(sti.HIV):
     sti.HIV in a hybrid (see the module docstring)
 
     Args:
-        seeding (func): `seeding(hiv)` gives the uids to infect, drawn with `hiv.rng`; None: sti.HIV's own seeding
+        seeding (func): `seeding(hiv)` gives the uids to infect, drawn with `hiv.u_seed` (each person's uniform); None: sti.HIV's own seeding
         seed_year (float): the year of the first step it seeds in
     """
     hetero_networks = sti.HIV.hetero_networks + NETS
@@ -46,11 +47,7 @@ class HIVOn(sti.HIV):
             kwargs['init_prev'] = 0
         super().__init__(**kwargs)
         self.seeding, self.seed_year, self.seeded = seeding, seed_year, seeding is None
-        return
-
-    def init_pre(self, sim):
-        super().init_pre(sim)
-        self.rng = np.random.default_rng(sim.pars.rand_seed + 3801)
+        self.u_seed = uniforms()
         return
 
     def step(self):

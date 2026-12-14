@@ -25,11 +25,16 @@ The network swap's middle step (docs/components.md): `OptimaActs(mixing=table)` 
 (measured_mixing.py: acts per person-year of each population with each partner population, by type, and condom use, by year)
 in place of Optima's acts and condom use. Everything else is as above: each act is drawn with Optima's whole and
 fractional acts per 0.2-year step from the table's rate, to a partner drawn from the partner population; T is Optima's.
+
+Draws are each person's (common/crn.py): a person's acts for each of their rows come from their own stream for the
+step (two uniforms per row, whether or not the row has partners), and each act's partner from the acting person's
+stream, as a position in the partner population (so partners still shift when that population changes).
 """
 import numpy as np
 import starsim as ss
 import optima_prime as opp
 from modules import OptimaT, ref, at, leaving, pop_of, NP
+from common.crn import AgentDraws
 
 KINDS = ('reg', 'cas', 'com')
 
@@ -44,17 +49,17 @@ class OptimaActs(ss.Network):
     one_way = True
     one_step = True
 
-    def __init__(self, name='optima_acts', seed_offset=2701, mixing=None, **kwargs):
+    def __init__(self, name='optima_acts', mixing=None, **kwargs):
         super().__init__(name=name, **kwargs)
         self.table = mixing # A measured mixing table (measured_mixing.load()), in place of Optima's acts and condom use; None, Optima's
         self.meta.kind = np.int8
         self.meta.condoms = ss.dtypes.float
-        self.seed_offset = seed_offset
+        self.u_acts, self.u_partner = AgentDraws(), AgentDraws()
+        self.binom = ss.binom(n=1, p=0.5) # Its inverse CDF only
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
-        self.rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         r = ref()
         f = opp.Transmission(r)
         assert not r.simpars['actsinj'], 'Injecting (actsinj) is not handled'
@@ -109,14 +114,17 @@ class OptimaActs(ss.Network):
             for r in self.by_pop[a]:
                 b = self.other[r]
                 lo, hi = self.pool_start[b], self.pool_start[b+1]
+                u1, u2 = self.u_acts.draw(actors), self.u_acts.draw(actors) # Every row draws, so a person's later rows don't depend on others
                 if hi == lo or acts[r] <= 0:
                     continue
-                n = self.rng.binomial(int(whole[r]), k, size=len(actors)) + (self.rng.random(len(actors)) < frac[r]*k)
+                self.binom.set(n=int(whole[r]), p=k)
+                n = self.binom.ppf(u1).astype(int) + (u2 < frac[r]*k)
                 m = int(n.sum())
                 if not m:
                     continue
-                p2.append(np.repeat(actors, n))
-                p1.append(self.pool[lo + self.rng.integers(hi - lo, size=m)])
+                who = np.repeat(actors, n)
+                p2.append(who)
+                p1.append(self.pool[lo + np.minimum((self.u_partner.draw(who)*(hi - lo)).astype(int), hi - lo - 1)])
                 kind.append(np.full(m, self.kind[r], np.int8))
                 cnd.append(np.full(m, cond[r]))
         cat = lambda x, dtype: np.concatenate(x).astype(dtype) if x else np.zeros(0, dtype)
@@ -198,13 +206,13 @@ class OptimaNetT(OptimaT):
         dst, src, hz = dst[order], src[order], hz[order]
         who, first = np.unique(dst, return_index=True)
         tot = np.add.reduceat(hz, first)
-        hit = self.rng.random(len(who)) < -np.expm1(-tot)
+        hit = self.u_hit.rvs(who) < -np.expm1(-tot)
         if not hit.any():
             return
         cum = np.cumsum(hz)
         before = cum[first] - hz[first]
         last = np.append(first[1:], len(hz)) - 1
-        pick = np.searchsorted(cum, before[hit] + self.rng.random(hit.sum())*tot[hit], side='right')
+        pick = np.searchsorted(cum, before[hit] + self.u_cell.rvs(who[hit])*tot[hit], side='right') # The act, by the recipient's own uniform
         pick = np.clip(pick, first[hit], last[hit])
         new = ss.uids(who[hit])
         self.hiv.infect(new, source=src[pick], route=np.full(len(new), self.ROUTE))

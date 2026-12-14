@@ -26,12 +26,22 @@ What EMOD does (docs/emod_inventory.md, section 3; EMOD source in brackets), and
 
 Nodes are separate: people pair only within their node (`people.node`). `people.risk` (0 LOW, 1 MEDIUM, 2 HIGH) is
 set by the risk module (risk.py). Edges: p1 is the man, p2 the woman.
+
+Random numbers are each person's (common/crn.py), so a person draws the same in two runs of a cell whoever else is
+there: debut, flags and maxima by slot; queue entry from each person's own stream for the step; in matching, each
+man's entry has its own uniforms (bin, Risk level, woman) and each woman's entry a key, and he takes the woman of the
+class whose key comes next after his uniform (going round), which picks a woman of the class at random, as EMOD does,
+but keeps the same pairs when someone else joins or leaves the class; a relationship's duration and its acts in
+each step are drawn from the man's.
 """
 import numpy as np
 import numba as nb
 import pandas as pd
 import sciris as sc
 import starsim as ss
+from common.crn import uniforms, AgentDraws
+
+draws = ss.draws
 
 TYPES = ['TRANSITORY', 'INFORMAL', 'MARITAL', 'COMMERCIAL']
 KEYS = ['T', 'I', 'M', 'C'] # Short names, for results
@@ -39,20 +49,6 @@ COLS = [t.lower() for t in TYPES] # Columns of the per-type states
 NT = len(TYPES)
 MAX_SLOTS = 63 # The most relationships plus queue entries anyone can have (IRelationship.h)
 BIG = np.int64(1) << 32 # For pair keys, man*BIG + woman
-
-
-@nb.njit(cache=True)
-def nb_seed(seed):
-    np.random.seed(seed)
-
-
-def nb_state():
-    """ The state of Numba's random generator (this thread's), which the network's compiled functions draw from """
-    return nb._helperlib.rnd_get_state(nb._helperlib.rnd_get_np_state_ptr())
-
-
-def nb_set_state(state):
-    nb._helperlib.rnd_set_state(nb._helperlib.rnd_get_np_state_ptr(), state)
 
 
 def available_all(a, q, mx, flags):
@@ -84,8 +80,8 @@ def available(a, q, mx, flags, t):
 
 
 @nb.njit(cache=True)
-def nb_enter(rates, a, q, mx, flags, dt):
-    """ Queue entries in one step: exponential waiting times at the summed rates of the types each person is available for; returns person index and type of each, in order """
+def nb_enter(rates, a, q, mx, flags, dt, states):
+    """ Queue entries in one step: exponential waiting times at the summed rates of the types each person is available for, from each person's stream (`states`, `ss.Dist.streams()`); returns person index and type of each, in order """
     n, nt = rates.shape
     out_i, out_t = nb.typed.List.empty_list(nb.int64), nb.typed.List.empty_list(nb.int64)
     r = np.zeros(nt)
@@ -95,10 +91,13 @@ def nb_enter(rates, a, q, mx, flags, dt):
             r[t] = rates[i, t] if available(a[i], q[i], mx[i], flags[i], t) else 0.0
             cum += r[t]
         elapsed = 0.0
+        st = states[i]
         while cum > 0 and elapsed < dt:
-            elapsed += -np.log(1 - np.random.random())/cum
+            x, st = draws.next_u(st)
+            elapsed += -np.log(1 - x)/cum
             if elapsed <= dt:
-                u = np.random.random()*cum
+                x, st = draws.next_u(st)
+                u = x*cum
                 acc = 0.0
                 t = 0
                 for t in range(nt):
@@ -117,25 +116,28 @@ def nb_enter(rates, a, q, mx, flags, dt):
 
 
 @nb.njit(cache=True)
-def nb_match(m_uid, m_bin, m_risk, f_uid, f_bin, f_risk, joint, assort, threshold, keys):
+def nb_match(m_uid, m_bin, m_risk, m_u, f_uid, f_bin, f_risk, f_key, joint, assort, threshold, keys):
     """
     Match one queue (one type, one node). Men in queue order; each picks a female age bin among those with women
     queued, by his row of the (row-normalized) joint table, if its total is above the threshold, then a woman in the
     bin with probability proportional to the assortativity weight of her Risk (drawn as a Risk level, weighted by the
-    number queued at it, then a woman at random within it). `keys` are the existing pairs (man*BIG + woman), sorted.
-    Returns the indices of the matched men and women entries.
+    number queued at it, then a woman at random within it: the one of the class whose key, `f_key`, comes next after
+    his uniform, going round). `m_u` are each man's three uniforms (bin, Risk level, woman), `keys` the existing pairs
+    (man*BIG + woman), sorted. Returns the indices of the matched men and women entries.
     """
     nfb = joint.shape[1]
     nf, nm = len(f_uid), len(m_uid)
     cls = f_bin*3 + f_risk
-    order = np.argsort(cls, kind='mergesort')
-    count = np.zeros(nfb*3, np.int64)
+    order = np.argsort(cls + f_key, kind="mergesort") # By class, then key (keys are in (0, 1))
+    skey = f_key[order]
+    size = np.zeros(nfb*3, np.int64)
     for c in cls:
-        count[c] += 1
+        size[c] += 1
     start = np.zeros(nfb*3, np.int64)
     for c in range(1, nfb*3):
-        start[c] = start[c-1] + count[c-1]
-    slots = order.copy() # Live entries of class c are slots[start[c]:start[c] + count[c]]
+        start[c] = start[c-1] + size[c-1]
+    count = size.copy() # Entries of class c still unmatched, among order[start[c]:start[c] + size[c]]
+    live = np.ones(nf, np.bool_)
     binsize = np.zeros(nfb, np.int64)
     for c in range(nfb*3):
         binsize[c//3] += count[c]
@@ -151,7 +153,7 @@ def nb_match(m_uid, m_bin, m_risk, f_uid, f_bin, f_risk, joint, assort, threshol
             cum += pref[b]
         if cum <= threshold:
             continue
-        u = np.random.random()*cum
+        u = m_u[i, 0]*cum
         b, acc = 0, pref[0]
         while u > acc and b < nfb - 1:
             b += 1
@@ -162,20 +164,24 @@ def nb_match(m_uid, m_bin, m_risk, f_uid, f_bin, f_risk, joint, assort, threshol
             tot += w[r]
         if tot <= 0:
             continue
-        u = np.random.random()*tot
+        u = m_u[i, 1]*tot
         r, acc = 0, w[0]
         while u > acc and r < 2:
             r += 1
             acc += w[r]
         c = b*3 + r
-        k = start[c] + int(np.random.random()*count[c])
-        j = slots[k]
+        lo, n = start[c], size[c]
+        k = np.searchsorted(skey[lo:lo + n], m_u[i, 2]) # The first key at or after his uniform, then on round the class to one unmatched
+        while not live[lo + k % n]:
+            k += 1
+        k = lo + k % n
+        j = order[k]
         key = m_uid[i]*BIG + f_uid[j]
         pos = np.searchsorted(keys, key)
         if (pos < len(keys) and keys[pos] == key) or key in new:
             continue
         new.add(key)
-        slots[k] = slots[start[c] + count[c] - 1]
+        live[k] = False
         count[c] -= 1
         binsize[b] -= 1
         mi.append(i)
@@ -212,6 +218,13 @@ class EmodNetwork(ss.SexualNet):
         self.meta.dur_days = ss.dtypes.float
         self.meta.total_acts = ss.dtypes.int
         self.edge_defaults.update(beta=1.0, acts=0.0, total_acts=0)
+        # Each person's draws (common/crn.py): debut, flags (one call per link of the chain) and maxima by slot; queue
+        # entry from each one's stream for the step; matching, durations and acts from each one's draws in the step
+        self.u_debut, self.u_flag, self.u_max = uniforms(), uniforms(), uniforms()
+        self.enter = uniforms()
+        self.m_bin, self.m_risk, self.m_pick, self.f_key, self.u_dur = (AgentDraws() for _ in range(5))
+        self.acts_dist = ss.poisson(mean=0.0) # Its inverse CDF only, at the man's uniforms
+        self.u_acts = AgentDraws()
         return
 
     def init_pre(self, sim):
@@ -226,22 +239,6 @@ class EmodNetwork(ss.SexualNet):
         self.burnin_left = inp.burnin
         self.queue = sc.objdict(uid=np.zeros(0, np.int64), type=np.zeros(0, np.int64), bin=np.zeros(0, np.int64)) # In order of joining
         self.starts, self.ended = [], []
-        self.rng = np.random.default_rng(sim.pars.rand_seed + 1)
-        nb_seed(sim.pars.rand_seed + 2)
-        return
-
-    def __getstate__(self):
-        """ Saved with Numba's generator state, which lives outside the sim, so that a sim loaded in another process (e.g. after a burn-in) goes on with the same draws """
-        state = self.__dict__.copy()
-        if getattr(self, 'initialized', False):
-            state['_nb_state'] = nb_state()
-        return state
-
-    def __setstate__(self, state):
-        rng = state.pop("_nb_state", None)
-        self.__dict__.update(state)
-        if rng is not None:
-            nb_set_state(rng)
         return
 
     def init_results(self):
@@ -257,31 +254,30 @@ class EmodNetwork(ss.SexualNet):
         return getattr(self, name).raw[uids]
 
     def set_people(self):
-        """ Debut ages for those with none; flags and maxima for those whose Risk has changed (or who have none) """
+        """ Debut ages for those with none; flags and maxima for those whose Risk has changed (or who have none). Each
+        distribution is called every time (with no one, if so), so the number of calls in a step never depends on who is there """
         inp, ppl = self.inp, self.sim.people
         auids = ppl.auids
         uids = auids[np.isnan(self.debut.raw[auids])]
-        if len(uids):
-            sex = ppl.female.raw[uids].astype(int)
-            draw = np.array(inp.debut.scale)[sex]*(-np.log(self.rng.random(len(uids))))**np.array(inp.debut.het)[sex]
-            self.debut[uids] = np.maximum(inp.debut.min, draw)
+        sex = ppl.female.raw[uids].astype(int)
+        draw = np.array(inp.debut.scale)[sex]*(-np.log(self.u_debut.rvs(uids)))**np.array(inp.debut.het)[sex]
+        self.debut[uids] = np.maximum(inp.debut.min, draw)
         risk = self.risk.raw[auids]
         uids = auids[(risk >= 0) & (risk != self.risk_drawn.raw[auids])]
-        if len(uids):
-            risk, sex = self.risk.raw[uids], ppl.female.raw[uids].astype(int)
-            flags, going = np.zeros(len(uids), int), np.ones(len(uids), bool)
-            p_extra = np.array([typ.p_extra for typ in inp.types]) # Type × risk × sex
-            for pos in range(NT): # Along the chain, stopping at the first failure
-                t = np.array(inp.flag_order)[risk, pos]
-                p = p_extra[t, risk, sex]
-                got = going & (self.rng.random(len(uids)) < p)
-                flags[got] |= 1 << t[got]
-                going &= got
-            self.flags[uids] = flags
-            for t, typ in enumerate(inp.types):
-                m = typ.max_rels[risk, sex]
-                self.maxrel.raw[uids, t] = np.floor(m).astype(int) + (self.rng.random(len(uids)) < m - np.floor(m))
-            self.risk_drawn[uids] = risk
+        risk, sex = self.risk.raw[uids], ppl.female.raw[uids].astype(int)
+        flags, going = np.zeros(len(uids), int), np.ones(len(uids), bool)
+        p_extra = np.array([typ.p_extra for typ in inp.types]) # Type × risk × sex
+        for pos in range(NT): # Along the chain, stopping at the first failure
+            t = np.array(inp.flag_order)[risk, pos]
+            p = p_extra[t, risk, sex]
+            got = going & (self.u_flag.rvs(uids) < p)
+            flags[got] |= 1 << t[got]
+            going &= got
+        self.flags[uids] = flags
+        for t, typ in enumerate(inp.types):
+            m = typ.max_rels[risk, sex]
+            self.maxrel.raw[uids, t] = np.floor(m).astype(int) + (self.u_max.rvs(uids) < m - np.floor(m))
+        self.risk_drawn[uids] = risk
         return
 
     def bins(self, uids):
@@ -374,7 +370,7 @@ class EmodNetwork(ss.SexualNet):
             self.set_rates(el)
 
         rates = self.rates[node[:, None], np.arange(NT)[None, :], female[:, None], bins, has_flag]
-        ei, et = nb_enter(rates, a, q, mx, flags, self.dt_days)
+        ei, et = nb_enter(rates, a, q, mx, flags, self.dt_days, self.enter.streams(uids))
         self.q.raw[uids] = q
         Q = self.queue
         Q.uid = np.concatenate([Q.uid, uids[ei]])
@@ -392,14 +388,21 @@ class EmodNetwork(ss.SexualNet):
         keys = np.sort(self.edges.p1.astype(np.int64)*BIG + self.edges.p2) if len(self) else np.zeros(0, np.int64)
         taken = np.zeros(len(Q.uid), bool)
         p1, p2 = [], []
+        # Every entry of the type draws, whether or not its node's queue has both sexes: three uniforms per man's entry, a key per woman's
+        ofm = (Q.type == t) & ~female[Q.uid]
+        ofw = (Q.type == t) & female[Q.uid]
+        mu_all = np.zeros((len(Q.uid), 3))
+        mu_all[ofm] = np.column_stack([d.draw(Q.uid[ofm]) for d in (self.m_bin, self.m_risk, self.m_pick)])
+        fkey_all = np.zeros(len(Q.uid))
+        fkey_all[ofw] = self.f_key.draw(Q.uid[ofw])
         for n in range(3):
-            inq = (Q.type == t) & (node[Q.uid] == n)
-            men, women = np.flatnonzero(inq & ~female[Q.uid]), np.flatnonzero(inq & female[Q.uid])
+            inq = node[Q.uid] == n
+            men, women = np.flatnonzero(inq & ofm), np.flatnonzero(inq & ofw)
             if not len(men) or not len(women):
                 continue
             mu = Q.uid[men]
             mbin = np.minimum(np.searchsorted(typ.edges[0], ppl.age.raw[mu], side='right'), len(typ.edges[0]) - 1) # His current age
-            mi, fi = nb_match(mu, mbin, risk[mu], Q.uid[women], Q.bin[women], risk[Q.uid[women]], typ.joint, typ.assort, self.inp.threshold, keys)
+            mi, fi = nb_match(mu, mbin, risk[mu], mu_all[men], Q.uid[women], Q.bin[women], risk[Q.uid[women]], fkey_all[women], typ.joint, typ.assort, self.inp.threshold, keys)
             taken[men[mi]] = taken[women[fi]] = True
             p1.append(mu[mi])
             p2.append(Q.uid[women[fi]])
@@ -412,7 +415,7 @@ class EmodNetwork(ss.SexualNet):
         for p in (p1, p2):
             np.add.at(self.q.raw[:, t], p, -1)
             np.add.at(self.n.raw[:, t], p, 1)
-        days = 365*typ.dur_scale*(-np.log(self.rng.random(len(p1))))**typ.dur_het
+        days = 365*typ.dur_scale*(-np.log(self.u_dur.draw(p1)))**typ.dur_het
         dur = np.maximum(1, np.ceil(days/self.dt_days)) # Steps, including this one
         self.append(p1=p1, p2=p2, dur=dur, dur_days=days, type=np.full(len(p1), t), start=np.full(len(p1), self.ti))
         self.results[f'new_{k}'][self.ti] = len(p1)
@@ -431,7 +434,8 @@ class EmodNetwork(ss.SexualNet):
         most = np.minimum(np.maximum(nrels[e.p1], nrels[e.p2]), 4)
         rate = np.array([typ.coital_rate for typ in inp.types])[e.type]
         lam = self.dt_days*np.array(inp.dilution)[most]*rate
-        acts = self.rng.poisson(lam)
+        self.acts_dist.set(mean=lam)
+        acts = self.acts_dist.ppf(self.u_acts.draw(e.p1)).astype(int) # The man's next uniform for each of his relationships, in their order
         acts[(e.total_acts == 0) & (acts == 0) & (lam > 0)] = 1 # The first act is forced
         e.total_acts = e.total_acts + acts
         e.acts = acts.astype(float)

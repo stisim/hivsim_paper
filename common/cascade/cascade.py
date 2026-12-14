@@ -31,11 +31,15 @@ not further on. The pathways:
   `p_option_b`, else A) or single-dose nevirapine; with `blocked_if_staged` 1, women sent to staging then get none of
   the combination (as EMOD's campaign does, through its update order).
 - vmmc, prep: numbers a year by group (the flows table), chosen at random among those eligible.
+
+The deliveries draw from Starsim's distributions; the holder's own draws (who a flow chooses, PMTCT and the ART arm)
+are each person's (common/crn.py), so they don't depend on who else is drawn for.
 """
 import numpy as np
 import pandas as pd
 import starsim as ss
 from starsim.internals.conditions import Cond
+from common.crn import AgentDraws
 
 NONE, UPTAKE, TESTING, STAGING, PREART, LINKING, ON_ART, OUT, LOST = range(9)
 CARE = ['none', 'uptake', 'testing', 'staging', 'preart', 'linking', 'on_art', 'out', 'lost']
@@ -66,6 +70,7 @@ class Holder(ss.Intervention):
     def __init__(self, params, host, name='cascade'):
         super().__init__(name=name)
         self.params, self.host_class = params, host
+        self.u_flow, self.u_anc, self.u_supp = AgentDraws(), AgentDraws(), AgentDraws() # Each person's stream for the step
         return
 
     def init_pre(self, sim):
@@ -76,7 +81,6 @@ class Holder(ss.Intervention):
         self.vmmc = sim.people.add_state(ss.BoolArr('cx_circ', default=False)) # Circumcised by the programme
         self.arm = sim.people.add_state(ss.IntArr('arm', default=0))
         self.host = self.host_class(sim)
-        self.rng = np.random.default_rng(sim.pars.rand_seed + 7)
         self.flow_plans = {}
         return
 
@@ -116,7 +120,8 @@ class Holder(ss.Intervention):
                     u = u[np.isin(host.risk(u), [RISKS.index(v) for v in val.split('|')])]
                 elif key == 'not' and val == 'vmmc':
                     u = u[~self.vmmc.raw[u]]
-            out.append(u[self.rng.permutation(len(u))[:n]])
+            key = self.u_flow.draw(u) # n at random: the smallest of the eligible's own draws (as ss.choose_n), so mostly the same people if the eligible differ a little
+            out.append(u[np.sort(np.argsort(key, kind='stable')[:n])])
         return ss.uids(np.concatenate(out)) if out else ss.uids()
 
 
@@ -174,7 +179,7 @@ class ANC(CareProduct):
 
     def administer(self, uids):
         cx = self.cx
-        r = cx.rng.random((3, len(uids)))
+        r = np.array([cx.u_anc.draw(uids) for _ in range(3)])
         staged = r[0] < cx.p('anc', 'p_stage')
         comb = r[1] < cx.p('pmtct', 'p_combination')
         blocked = staged & (cx.params.value('pmtct', 'blocked_if_staged') > 0)
@@ -194,7 +199,7 @@ class StartART(CareProduct):
         female, age = h.female(uids), h.age_years(uids)
         split = cx.params.value('art', 'age_split')
         p = np.array([cx.p('art', 'p_suppressive_under' if a < split else 'p_suppressive_over', 'f' if f else 'm') for f, a in zip(female, age)])
-        supp = cx.rng.random(len(uids)) < p
+        supp = cx.u_supp.draw(uids) < p
         for mask, arm in ((supp, 'suppressive'), (~supp, 'nonsuppressive')):
             if mask.any():
                 h.start_art(uids[mask], arm)

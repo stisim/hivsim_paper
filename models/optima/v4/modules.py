@@ -9,8 +9,12 @@ agents.py), with the same rates: Optima's probability per step of 0.2 years divi
   its band (fixed per agent, as `host.OptimaHost`'s); background death; population forcing (agents.ForcePopsize: from
   the counts at the start of the step, departures, and arrivals that are copies of residents of the population, of
   the same kind: without HIV, with HIV not on ART); Optima's births with mother-to-child transmission and PMTCT
-  (optima_prime.Births: Optima's births have no mothers, so these read the mothers' places in care by population
-  through the host); then ageing and risk transfers, in the declared order. With `pregnancy` (on when the cascade
+  (optima_prime.Births, from the mothers' places in care through the host), given mothers: Optima's births per woman
+  by population, so each woman has Poisson births at her population's rate, each into a population by Optima's
+  split and infected with the chance Optima gives a birth to a mother in her place (`mtct()`); summed over women,
+  these are Optima's Poisson births by population and kind exactly; then ageing and risk transfers, in the declared
+  order. Arrivals are copies of residents: each resident of the population and kind has Poisson copies, at an equal
+  share of the arrivals (the same as Poisson arrivals copying residents drawn at random). With `pregnancy` (on when the cascade
   isn't Optima's, so another model's cascade has pregnancies to act on), also a pregnancy record per woman (below).
 - `OptimaT`: Optima's force of infection by population pair (optima_prime.Transmission), from the counts at the start
   of the step: each source is the infected agents of a population in one place in care and CD4 band, with the sum of
@@ -30,7 +34,8 @@ H has EmodH's interface (models/emod/v4/hiv.py), so EMOD's and Optima's T, H and
 it: T reads each source's place in care and CD4 band through the host (for effdx and its sources); C → H
 `start_art`/`stop_art`/`switch_arm` and the places, through the host; H → D `hiv_survival()` (Optima's death
 before other moves: D's background death is among those who survive HIV); D → H, T and C `bg_survival()`; D → H
-`infect()` for infected births; S → H `seed(uids, band)`. Each module has its own random stream. Within a step: D,
+`infect()` for infected births; S → H `seed(uids, band)`. Each module draws each person's own random numbers
+(common/crn.py: by slot, so the same person draws the same in two runs of a cell). Within a step: D,
 then H's moves (among those present at the start of the step and not dying or leaving), then C, then T's exposure;
 the declared engine draws D's, T's and H's moves for each agent in one competing draw before the cascade, which
 differs by order dt² per step, and by when in the step infections happen (before or after the cascade: one step's
@@ -45,6 +50,7 @@ import poplabel as pl
 from host import AGE_LO, AGE_W, FEMALE, CHILD, CD4_RANGE, fixed_fraction
 from common.cascade.interface import CascadeHost
 from common.cascade.pathways import PLACES
+from common.crn import uniforms, AgentDraws
 
 UNDX, DX, CARE, LOST, SVL, USVL = range(1, 7)
 NB, NP = len(opp.CD4), len(pl.POPS)
@@ -113,22 +119,24 @@ class OptimaDR(ss.Demographics):
     TWELVE_WEEKS = 12*7/365
     SIX_WEEKS = 6*7/365
 
-    def __init__(self, host, pregnancy=False, infant_dx=None, name='optima_dr', seed_offset=2401, **kwargs):
+    def __init__(self, host, pregnancy=False, infant_dx=None, name='optima_dr', **kwargs):
         super().__init__(name=name, **kwargs)
-        self.host_class, self.seed_offset, self.pregnancy = host, seed_offset, pregnancy
+        self.host_class, self.pregnancy = host, pregnancy
         self.infant_dx = not pregnancy if infant_dx is None else infant_dx
         self.debuts = self.born = self.twelve_weeks = self.six_weeks = ss.uids()
         self.born_by_ti = {}
+        self.u_split, self.u_go, self.u_conceive, self.u_move = uniforms(), uniforms(), uniforms(), uniforms() # By slot (common/crn.py); u_move once per transfer
+        self.u_births, self.u_arrive = uniforms(), uniforms() # Each woman's births, each resident's copies (Poisson, by their inverse CDF)
+        self.u_child, self.u_mtct = AgentDraws(), AgentDraws() # Each birth's population and infection, from the mother's stream for the step
+        self.poisson = ss.poisson(mean=0.0) # Its inverse CDF only
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
         self.optima_pop = sim.people.add_state(ss.IntArr('optima_pop', default=-1))
-        self.rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         if self.pregnancy:
             for name in ('conceived', 'preg_until', 'pmtct_eff', 'pmtct_until'): # Years (pmtct_eff: efficacy)
                 setattr(self, name, sim.people.add_state(ss.FloatArr(name, default=np.nan)))
-            self.preg_rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset + 1)
         r = ref()
         sp = r.simpars
         pl.check(r)
@@ -172,7 +180,7 @@ class OptimaDR(ss.Demographics):
     def init_post(self):
         super().init_post()
         uids = self.sim.people.auids
-        order = np.argsort(self.rng.random(len(uids)), kind='stable') # Exactly the split, in a random order, as the declared engine's groups
+        order = np.argsort(self.u_split.rvs(uids), kind='stable') # Exactly the split, in a random order, as the declared engine's groups
         counts = round_preserving(self.fracs*len(uids)).astype(int)
         self.optima_pop[uids[order]] = np.repeat(np.arange(NP), counts)
         self.set_people(uids)
@@ -183,7 +191,7 @@ class OptimaDR(ss.Demographics):
         p = self.optima_pop.raw[uids]
         ppl = self.sim.people
         ppl.female[uids] = FEMALE[p]
-        ppl.age[uids] = AGE_LO[p] + fixed_fraction(uids, 0)*AGE_W[p]
+        ppl.age[uids] = AGE_LO[p] + fixed_fraction(ppl, uids, 0)*AGE_W[p]
         return
 
     @property
@@ -233,7 +241,7 @@ class OptimaDR(ss.Demographics):
         hl = leave[cls, pop]
         tot = hb + hl
         p = -np.expm1(-tot*dt)
-        u = self.rng.random(len(au))
+        u = self.u_go.rvs(au)
         go = u < p
         die = go & (u < p*np.divide(hb, tot, out=np.zeros_like(tot), where=tot > 0))
         ppl.request_death(au[die], cause=self)
@@ -242,13 +250,32 @@ class OptimaDR(ss.Demographics):
         if self.pregnancy:
             self.step_pregnancy(au, pop, year, dt)
 
-        # Births, with mother-to-child transmission (optima_prime.Births), from the start of the step
-        amounts = self.births(pop, cls, dx, year, scale, au)
-        kids = []
-        for amount in amounts:
-            n = self.rng.poisson(np.maximum(amount, 0)*dt/scale)
-            new = self.grow(np.repeat(np.arange(NP), n))
-            kids.append(new)
+        # Births, with mother-to-child transmission (optima_prime.Births), from the start of the step: each woman's
+        rates = at(self.rates, year, self.tvec) # Births per woman a year, mother's population × child's
+        r = rates.sum(axis=1)[pop]
+        self.poisson.set(mean=r*dt)
+        n = self.poisson.ppf(self.u_births.rvs(au)).astype(int)
+        moms, mp = np.repeat(au, n), np.repeat(pop, n)
+        cum = np.cumsum(rates[mp], axis=1)
+        child = np.minimum((cum <= (self.u_child.draw(moms)*cum[:, -1])[:, None]).sum(axis=1), NP - 1) # Optima's split of her population's births
+        hit = self.u_mtct.draw(moms) < np.repeat(self.mtct(au, pop, cls, dx, year, scale), n)
+        dxm = np.repeat(dx, n)
+
+        # Arrivals (population forcing): copies of residents at the start of the step, of the population and class
+        size = np.bincount(cls*NP + pop, minlength=3*NP).reshape(3, NP) # Residents, by class × population
+        lam = np.divide(arrive, size*scale, out=np.zeros_like(arrive), where=size > 0)
+        lam[2] = 0 # No arrivals on ART
+        self.poisson.set(mean=lam[cls, pop])
+        k = self.poisson.ppf(self.u_arrive.rvs(au)).astype(int)
+        donors = np.repeat(au, k)
+
+        # Births and arrivals made together, each from the agent it comes from (its mother, or the resident it copies),
+        # so that, where Starsim gives children slots from their parent's (ss.options.crn_newborns), each has the same
+        # slot in every run of the cell; an arrival's parent is then cleared (it is a copy, not a child)
+        made = self.grow(np.concatenate([child, np.repeat(pop, k)]), parent=np.concatenate([moms, donors]))
+        new, arrivals = made[:len(moms)], made[len(moms):]
+        ppl.parent[arrivals] = -1
+        kids = [new[~hit], new[hit & ~dxm], new[hit & dxm]] # Without HIV; with HIV, to undiagnosed and to diagnosed mothers
         dis = modules(sim)[2]
         infected = ss.uids(np.concatenate(kids[1:]))
         if len(infected):
@@ -260,24 +287,17 @@ class OptimaDR(ss.Demographics):
             self.born_by_ti[ti] = self.born
             self.six_weeks = self.born_by_ti.pop(ti - int(round(self.SIX_WEEKS/dt)), ss.uids())
 
-        # Arrivals (population forcing): copies of residents at the start of the step, of the population and class
-        for c in (0, 1):
-            n = self.rng.poisson(arrive[c]/scale)
-            for j in np.flatnonzero(n):
-                members = au[(cls == c) & (pop == j)]
-                if not len(members): continue
-                donors = members[self.rng.integers(len(members), size=n[j])]
-                self.clone(self.grow(np.full(n[j], j)), donors)
+        if len(donors):
+            self.clone(arrivals, donors)
 
         # Ageing and risk transfers, each in turn (as the declared engine takes them), for everyone now
         au = ppl.auids
         pop0 = self.optima_pop.raw[au].copy()
         p = pop0.copy()
-        for src, dst, rate in self.transfers:
+        for src, dst, rate in self.transfers: # One call of u_move for each, whoever is in it
             idx = np.flatnonzero(p == src)
-            if not len(idx): continue
             r = at(rate, year, self.tvec)
-            moving = idx[self.rng.random(len(idx)) < -np.expm1(-max(r, 0)*dt)]
+            moving = idx[self.u_move.rvs(au[idx]) < -np.expm1(-max(r, 0)*dt)]
             p[moving] = dst
         self.optima_pop[au] = p
         self.debuts = au[CHILD[pop0] & ~CHILD[p] & (AGE_LO[p] >= 15)]
@@ -310,7 +330,7 @@ class OptimaDR(ss.Demographics):
         r = at(self.rates, year, self.tvec).sum(axis=1)[pop]
         open_ = np.isnan(preg_until) | (preg_until <= year)
         h = r/np.maximum(1 - r*self.GESTATION, 1e-9)
-        new = au[open_ & (r > 0) & (self.preg_rng.random(len(au)) < -np.expm1(-h*dt))]
+        new = au[open_ & (r > 0) & (self.u_conceive.rvs(au) < -np.expm1(-h*dt))]
         self.conceived[new] = year
         self.preg_until[new] = year + self.GESTATION
         c = self.conceived.raw[au]
@@ -346,15 +366,32 @@ class OptimaDR(ss.Demographics):
             mtctdx = rates.T @ alldx*(proppmtct*pmtcteff + (1 - proppmtct)*effmtct) + rates.T @ alltx*pmtcteff # Mothers on ART count as both on treatment and eligible for PMTCT, as in Optima
         return births - mtctundx - mtctdx, mtctundx, mtctdx
 
+    def mtct(self, au, pop, cls, dx, year, scale):
+        """ Each woman's chance that a birth of hers has HIV: `births()`' arithmetic per mother (0 without HIV, effmtct
+        undiagnosed, and for the diagnosed the PMTCT mix Optima gives them; so the births of each kind summed over
+        women are `births()`'), at most 1 """
+        effmtct, pmtcteff = at(self.effmtct, year, self.tvec), at(self.pmtcteff, year, self.tvec)
+        q = np.where((cls == 1) & ~dx, effmtct, 0.0)
+        if self.pregnancy:
+            q = np.where(dx & (cls == 1), effmtct*(1 - self.pmtct_share(au, cls, dx, year)), q)
+            q = np.where(cls == 2, 2*pmtcteff, q)
+        else:
+            rates = at(self.rates, year, self.tvec)
+            alldx = np.bincount(pop[dx], minlength=NP)*scale
+            pregdx = (alldx*rates.sum(axis=1)).sum()*opp.REF_DT
+            proppmtct = min(at(self.numpmtct, year, self.tvec)*opp.REF_DT/(1e-3*opp.REF_DT + pregdx), 1)
+            q = np.where(dx, proppmtct*pmtcteff + (1 - proppmtct)*effmtct, q) + np.where(cls == 2, pmtcteff, 0.0)
+        return np.clip(q, 0, 1)
+
     def hiv_survival(self, uids):
         h = modules(self.sim)[2]
         return h.hiv_survival(uids) if h is not None and hasattr(h, 'hiv_survival') else np.ones(len(uids))
 
-    def grow(self, pops):
-        """ New agents in these populations """
+    def grow(self, pops, parent=None):
+        """ New agents in these populations (with their mothers, for births) """
         if not len(pops):
             return ss.uids()
-        new = self.sim.people.grow(len(pops))
+        new = self.sim.people.grow(len(pops), parent=parent)
         self.optima_pop[new] = pops
         self.set_people(new)
         return new
@@ -383,15 +420,15 @@ class OptimaT(ss.Disease):
     ROUTE = 4 # The route of its infections in H's log (EMOD's relationship types are 0-3)
     RELATIVE = True # Another model's H (analysis 27): its infectiousness relative to its own untreated chronic level (`chronic_infectiousness()`), times Optima's, so the level is T's and H gives its shape by stage and ART. False: per act as H gives it, over transmfi (the level is H's)
 
-    def __init__(self, host=None, hiv='hiv', name='optima_t', seed_offset=2203, beta=1.0, **kwargs):
+    def __init__(self, host=None, hiv='hiv', name='optima_t', beta=1.0, **kwargs):
         super().__init__(name=name, **kwargs)
-        self.host_class, self.hivname, self.seed_offset, self.beta = host, hiv, seed_offset, beta
+        self.host_class, self.hivname, self.beta = host, hiv, beta
+        self.u_hit, self.u_cell, self.u_pick = uniforms(), uniforms(), uniforms() # By slot (common/crn.py): infection, then the source's group and an agent in it
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
         self.circumcised = sim.people.add_state(ss.BoolArr('circumcised', default=False))
-        self.rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         r = ref()
         sp = r.simpars
         self.foi = opp.Transmission(r) # Its arrays: partnerships, acts, per-act probabilities, condoms, susceptibility (alleff), force, inhomo
@@ -483,8 +520,9 @@ class OptimaT(ss.Disease):
         sus = au[~inf & (au < self.n_start)]
         c = (self.circumcised.raw[sus] & ~ppl.female.raw[sus]).astype(int)
         p = -np.expm1(-self.rate[c, pop_of(sim, sus)]*self.t.dt_year)
-        hit = self.rng.random(len(sus)) < p
+        hit = self.u_hit.rvs(sus) < p
         new, circ = sus[hit], c[hit]
+        ucell, upick = self.u_cell.rvs(new), self.u_pick.rvs(new)
         if not len(new):
             return
         cand = au[inf]
@@ -500,12 +538,14 @@ class OptimaT(ss.Disease):
         dst, src = [], []
         for cc in (0, 1):
             for i in np.unique(rpop[circ == cc]):
-                who = new[(rpop == i) & (circ == cc)]
+                m = (rpop == i) & (circ == cc)
+                who = new[m]
                 w = self.parts[i, :, cc, :]*has
                 if w.sum() <= 0:
                     w = has.astype(float)
-                cell = self.rng.choice(w.size, size=len(who), p=(w/w.sum()).ravel())
-                pick = start[cell] + (self.rng.random(len(who))*count[cell]).astype(int)
+                cum = np.cumsum((w/w.sum()).ravel())
+                cell = np.minimum(np.searchsorted(cum, ucell[m], side='right'), w.size - 1) # As rng.choice(), by the recipient's own uniform
+                pick = start[cell] + (upick[m]*count[cell]).astype(int) # An agent of the group, by position (analyses/41_crn_safe)
                 dst.append(who); src.append(cand[pick])
         dst, src = ss.uids(np.concatenate(dst)), np.concatenate(src)
         hiv.infect(dst, source=src, route=np.full(len(dst), self.ROUTE))
@@ -516,10 +556,10 @@ class OptimaH(ss.Disease):
     """ Optima's natural history and ART biology on agents: see the module docstring """
     MIDSTEP = True # Entering a band during a step, its rates for the rest of it, as the declared engine (False: rates over whole steps only, for those in a band at the step's start, as code usually is)
 
-    def __init__(self, host=None, name='hiv', seed_offset=2501, **kwargs):
+    def __init__(self, host=None, name='hiv', **kwargs):
         super().__init__(name=name, **kwargs)
         self.host_class = host or ModulesHost
-        self.seed_offset = seed_offset
+        self.u_draw = [uniforms(), uniforms()] # By slot (common/crn.py): the step's draw, and the second over half a step for those who moved band
         self.define_states(
             ss.BoolArr('infected', default=False, label='Infected'),
             ss.IntArr('place', default=0), # pathways.PLACES: 0 without HIV, then undx, dx, care, lost, svl, usvl
@@ -536,7 +576,6 @@ class OptimaH(ss.Disease):
 
     def init_pre(self, sim):
         super().init_pre(sim)
-        self.rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         sp = ref().simpars
         assert np.all(np.asarray(sp['hivdeath']) == 1), 'Relative HIV death rates other than 1 are not handled'
         R = opp.REF_DT
@@ -619,7 +658,7 @@ class OptimaH(ss.Disease):
 
     def cd4(self, uids):
         out = np.full(len(uids), np.inf)
-        f = fixed_fraction(uids, 1)
+        f = fixed_fraction(self.sim.people, uids, 1)
         b = self.band.raw[uids]
         for i, (lo, hi) in enumerate(CD4_RANGE.values()):
             m = self.infected.raw[uids] & (b == i)
@@ -664,8 +703,8 @@ class OptimaH(ss.Disease):
         self._new, self._sexual = [], []
         return
 
-    def draw(self, uids, span):
-        """ HIV death, and the band moves off ART (progression) and on ART (recovery and progression), as one competing draw over `span` steps for each; returns those who moved band """
+    def draw(self, uids, span, k=0):
+        """ HIV death, and the band moves off ART (progression) and on ART (recovery and progression), as one competing draw over `span` steps for each (from `u_draw[k]`); returns those who moved band """
         sim, ppl = self.sim, self.sim.people
         arm, b = self.arm(uids), self.band.raw[uids]
         d = self.death[arm, b]
@@ -674,7 +713,7 @@ class OptimaH(ss.Disease):
         hd, hu, hn = d/R, self.up[arm, b]*surv/R, self.down[arm, b]*surv/R
         tot = hd + hu + hn
         p = -np.expm1(-tot*self.t.dt_year*span)
-        x = self.rng.random(len(uids))*np.divide(tot, p, out=np.zeros_like(tot), where=p > 0) # Where in the hazards each falls, if they leave
+        x = self.u_draw[k].rvs(uids)*np.divide(tot, p, out=np.zeros_like(tot), where=p > 0) # Where in the hazards each falls, if they leave
         go = x < tot
         dead = uids[go & (x < hd)]
         upm = go & (x >= hd) & (x < hd + hu)
@@ -706,7 +745,7 @@ class OptimaH(ss.Disease):
             self.span[au] = 1.0
             moved = moved[~leaving(ppl, moved, ti)]
             if len(moved):
-                self.draw(moved, 0.5)
+                self.draw(moved, 0.5, k=1)
         else:
             au = au[(au < self.n_start) & (self.ti_infected.raw[au] < ti)]
             self.draw(au, 1.0)
@@ -729,9 +768,10 @@ class OptimaH(ss.Disease):
 
 class OptimaS(ss.Intervention):
     """ Optima's state in 1990: each population's shares of the 38 states, exactly in each population (with at least one agent in each state with people, as the declared engine) """
-    def __init__(self, host=None, name='optima_s', seed_offset=2601, **kwargs):
+    def __init__(self, host=None, name='optima_s', **kwargs):
         super().__init__(name=name, **kwargs)
-        self.host_class, self.seed_offset = host, seed_offset
+        self.host_class = host
+        self.u_split = uniforms() # By slot (common/crn.py)
         return
 
     def init_post(self):
@@ -741,14 +781,13 @@ class OptimaS(ss.Intervention):
         names = [s.replace('-', '_') for s in r.settings['statelabels']]
         people0 = r.raw['people'][:, :, 0]
         shares = people0/people0.sum(axis=0) # States × pops
-        rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         uids = sim.people.auids
         pop = pop_of(sim, uids)
         assert (pop >= 0).all(), 'S needs each agent\'s Optima population (D)'
         plan, wanted, placed = {}, np.zeros(len(names)), np.zeros(len(names))
         for g in range(NP):
             inds = uids[pop == g]
-            inds = inds[np.argsort(rng.random(len(inds)), kind='stable')]
+            inds = inds[np.argsort(self.u_split.rvs(inds), kind='stable')] # One call per population (a fixed number)
             want = shares[:, g]*len(inds)
             n = round_preserving(want)
             plan[g] = (inds, want, n)

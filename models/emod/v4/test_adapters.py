@@ -77,16 +77,13 @@ def test_repeat(network):
 
 
 def test_numba_stream():
-    """ EmodNetwork's draws don't depend on other Numba code's use of the global stream, with own_stream (the default);
-    without it they do, since EmodNetwork's base seeds that stream once, at init """
-    def run(own, other):
+    """ EmodNetwork's draws don't depend on other Numba code's use of the global stream (it draws each person's from its Starsim distributions) """
+    def run(other):
         sim = adapters.make_sim(pid=0, seed=5, n_agents=N, stop=1995, network='emod', hiv=False)
         sim.init()
-        sim.networks.emodnet.own_stream = own
         for _ in range(24):
             if other:
                 other_numba_code(1000)
             sim.run_one_step()
         return summary(sim)
-    assert np.array_equal(run(True, False), run(True, True))
-    assert not np.array_equal(run(False, False), run(False, True))
+    assert np.array_equal(run(False), run(True))

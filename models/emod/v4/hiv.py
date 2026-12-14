@@ -39,13 +39,20 @@ The modules talk only through H's interface: EmodS and EmodT infect people with 
 reads H's `infected`, `on_art()` (the mother's, at birth) and `infectiousness()`; the cascade reads and changes H through
 the host (cascade_host.py: `go_on_art()`, `go_off_art()`, ...); H requests the HIV deaths. EmodH keeps the name `hiv`
 and the infection and death logs (`infections`, `deaths`, and each step's `new_uids`, `sexual` and `dead_uids`). Each
-of the three draws from its own random stream (`stream()`; docs/swap_design.md D15), so swapping one for another
-model's doesn't shift the others' draws. With `shared_stream` in the parameter set, they draw in turn from one stream,
-as EMOD does and as EmodHIV did as one module (bit-identical to it); either way EmodS, EmodT and EmodH step in that order.
+of the three draws from its own distributions (docs/swap_design.md D15), so swapping one for another
+model's doesn't shift the others' draws; EmodS, EmodT and EmodH step in that order. The draws are each person's
+(common/crn.py), so a person draws the same in two runs of a cell whoever else is there: by slot where a draw is made
+once a step, and from each person's own stream for the step where the number of calls varies (H's draws at
+infection, which come from several routes, and at ART start and dropout, which come from the cascade).
 """
+import sys
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import starsim as ss
+if str(Path(__file__).resolve().parents[3]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from common.crn import uniforms, AgentDraws # noqa: E402
 
 ACUTE, LATENT, AIDS, ON_ART = 0, 1, 2, 3
 OFF, RAMP, SUPPRESSED, FAILING = 0, 1, 2, 3 # ART status (HIVInterventionsContainer)
@@ -53,14 +60,6 @@ WHO_KAPPA, WHO_LAMBDA = np.array([0.9664, 0.9916, 0.9356]), np.array([0.26596, 0
 CD4_SQ, CD4_LIN, CD4_SAT, CD4_MONTHS = -0.2113, 15.584, 287.3415, 3.073*12 # CD4 reconstitution on ART
 IDEAL_MONTH = 30 # IDEALDAYSPERMONTH
 BAND_CD4 = [(500, np.inf), (500, np.inf), (350, 500), (200, 350), (50, 200), (0, 50)] # CD4 bands (Optima's, common/cascade/rates.BANDS), for seed()
-
-
-def stream(sim, inp, k):
-    """ The random stream of EMOD′'s HIV module `k` (0 EmodS, 1 EmodT, 2 EmodH): its own (D15); or, if the parameter
-    set has `shared_stream` (off by default), the one stream per sim the three draw from in turn, as EMOD has one """
-    if inp.get('shared_stream', False):
-        return sim.__dict__.setdefault('_emod_hiv_rng', np.random.default_rng(sim.pars.rand_seed + 5))
-    return np.random.default_rng([sim.pars.rand_seed + 5, k])
 
 
 def people_cofactors(sim):
@@ -97,6 +96,9 @@ class EmodH(ss.Disease):
         )
         self.infections, self.deaths = [], []
         self.newly_symptomatic = self.new_uids = self.dead_uids = ss.uids()
+        # Each person's stream for the step, one per draw (common/crn.py): prognosis, symptoms, WHO stages (three),
+        # fast-forward at seeding, CD4 band at another model's seeding, ART death times (one per duration bin)
+        self.u_prog, self.u_symp, self.u_who, self.u_ff, self.u_band, self.u_artdeath = (AgentDraws() for _ in range(6))
         return
 
     def init_pre(self, sim):
@@ -104,7 +106,6 @@ class EmodH(ss.Disease):
         self.node = sim.people.add_state(ss.IntArr('node', default=0))
         for st in people_cofactors(sim): # PMTCT and PrEP, which the cascade sets here
             setattr(self, st.name, st)
-        self.rng = stream(sim, self.inp, 2)
         self.dt_days = self.t.dt_year*365 # The step in days (EMOD's Simulation_Timestep)
         h = self.inp.hiv
         self.acute_len, self.aids_len = h.Acute_Duration_In_Months*365/12, h.AIDS_Duration_In_Months*365/12
@@ -121,9 +122,9 @@ class EmodH(ss.Disease):
 
     # %% Natural history
 
-    def draw_prognosis(self, age):
+    def draw_prognosis(self, uids, age):
         """ Days from infection to death from HIV, by age at infection (years) """
-        h, u = self.inp.hiv, self.rng.random(len(age))
+        h, u = self.inp.hiv, self.u_prog.draw(uids)
         child = age < h.HIV_Age_Max_for_Child_Survival_Function
         a = h.HIV_Child_Survival_Rapid_Progressor_Fraction
         rapid = child & (u < a)
@@ -139,13 +140,13 @@ class EmodH(ss.Disease):
     def draw_symptoms(self, uids):
         h = self.inp.hiv
         het = h.Days_Between_Symptomatic_And_Death_Weibull_Heterogeneity
-        self.symp_days[uids] = h.Days_Between_Symptomatic_And_Death_Weibull_Scale*(-np.log(self.rng.random(len(uids))))**het
+        self.symp_days[uids] = h.Days_Between_Symptomatic_And_Death_Weibull_Scale*(-np.log(self.u_symp.draw(uids)))**het
         self.symptomatic[uids] = False
         return
 
     def untreated_timers(self, uids):
         """ InfectionHIV::SetupNonSuppressedDiseaseTimers: a prognosis from the age now, its stages, and WHO-stage shares; returns the prognosis """
-        prog = self.draw_prognosis(self.age_years(uids))
+        prog = self.draw_prognosis(uids, self.age_years(uids))
         acute = np.minimum(self.acute_len, prog)
         aids = np.maximum(np.minimum(self.aids_len, prog - acute), 0)
         self.prognosis[uids] = prog
@@ -153,7 +154,7 @@ class EmodH(ss.Disease):
         self.aids_start[uids] = prog - aids # The end of acute + latent
         self.days[uids] = 0.0
         for k, arr in enumerate((self.who1, self.who2, self.who3)):
-            arr[uids] = WHO_LAMBDA[k]*(-np.log(self.rng.random(len(uids))))**(1/WHO_KAPPA[k])
+            arr[uids] = WHO_LAMBDA[k]*(-np.log(self.u_who.draw(uids)))**(1/WHO_KAPPA[k])
         return prog
 
     def infect(self, uids, source=-1, route='seed', fast_forward=False):
@@ -177,7 +178,7 @@ class EmodH(ss.Disease):
         self.cd4_rate[uids] = (self.sqrt_death - self.sqrt_post)/prog
         self.draw_symptoms(uids)
         if fast_forward:
-            ff = self.rng.random(len(uids))*prog
+            ff = self.u_ff.draw(uids)*prog
             self.days[uids] = ff
             self.sqrt_cd4[uids] = self.sqrt_post + self.cd4_rate.raw[uids]*ff
         self.set_stage(uids)
@@ -231,7 +232,7 @@ class EmodH(ss.Disease):
             cd4_lo, cd4_hi = BAND_CD4[band]
             lo = np.clip((np.sqrt(cd4_hi) - self.sqrt_post)/rate, acute, prog) # Days to fall to the band's top (√CD4 falls linearly)
             hi = np.clip((np.sqrt(cd4_lo) - self.sqrt_post)/rate, lo, prog)
-        d = lo + self.rng.random(len(uids))*(hi - lo)
+        d = lo + self.u_band.draw(uids)*(hi - lo)
         self.days[uids] = d
         self.sqrt_cd4[uids] = np.maximum(self.sqrt_post + rate*d, self.sqrt_death)
         self.set_stage(uids)
@@ -311,7 +312,7 @@ class EmodH(ss.Disease):
             hi = rows[np.arange(len(k)), ci[k]]
             frac = np.where(ci[k] > 0, (cd4[k] - cd4_bins[np.maximum(ci[k] - 1, 0)])/np.maximum(cd4_bins[ci[k]] - cd4_bins[np.maximum(ci[k] - 1, 0)], 1e-9), 0)
             rate = np.where(cd4[k] >= cd4_bins[-1], rows[:, -1], np.where(ci[k] == 0, rows[:, 0], lo + frac*(hi - lo)))
-            d = np.where(rate > 0, -np.log(self.rng.random(len(k)))/np.where(rate > 0, rate, 1)*365, np.inf)
+            d = np.where(rate > 0, -np.log(self.u_artdeath.draw(uids[k]))/np.where(rate > 0, rate, 1)*365, np.inf)
             days[k] = d
             di[k] += 1
             todo[k] = (di[k] < len(dur_bins)) & (d > dur_bins[di[k] - 1] - on[k])
@@ -463,6 +464,8 @@ class EmodT(ss.Disease):
         super().__init__(name=name, **kwargs)
         self.inp, self.netname, self.hivname, self.beta = inp, net, hiv, beta
         self.define_states(ss.FloatArr('p_act')) # Per-act infectiousness at the start of the step
+        self.u_birth = uniforms() # The mother's, by slot (common/crn.py)
+        self.u_condom, self.u_hit, self.u_order = AgentDraws(), AgentDraws(), AgentDraws() # Per act, from the exposed person's stream for the step, in the order of their acts
         return
 
     def init_pre(self, sim):
@@ -470,7 +473,6 @@ class EmodT(ss.Disease):
         self.sti = sim.people.add_state(ss.BoolArr('sti', default=False))
         self.circumcised = sim.people.add_state(ss.BoolArr('circumcised', default=False))
         self.pmtct, self.pmtct_until, self.prep_until, self.prep_eff = people_cofactors(sim)
-        self.rng = stream(sim, self.inp, 1)
         return
 
     @property
@@ -484,7 +486,7 @@ class EmodT(ss.Disease):
         m = dem.mothers
         p = np.where(hiv.on_art(m), h.Maternal_Infection_Transmission_Probability*h.Maternal_Transmission_ART_Multiplier,
                      h.Maternal_Infection_Transmission_Probability*(1 - np.where(self.pmtct_until.raw[m] >= self.t.now('year'), self.pmtct.raw[m], 0)))
-        hit = hiv.infected.raw[m] & (self.rng.random(len(m)) < p)
+        hit = hiv.infected.raw[m] & (self.u_birth.rvs(m) < p)
         hiv.infect(dem.born[hit], source=m[hit], route='birth')
         return
 
@@ -519,12 +521,13 @@ class EmodT(ss.Disease):
         acq = acq*np.where(self.prep_until.raw[dst] >= self.t.now('year'), 1 - self.prep_eff.raw[dst], 1)*ok
         n = e.acts[a['idx']].astype(int)
         act = np.repeat(np.arange(len(n)), n)
-        condom = self.rng.random(len(act)) < e.condoms[a['idx']][act]
+        who = dst[act]
+        condom = self.u_condom.draw(who) < e.condoms[a['idx']][act]
         p = (a['p']*acq)[act]*np.where(condom, 1 - h.Condom_Transmission_Blocking_Probability, 1)
-        hit = np.flatnonzero(self.rng.random(len(act)) < p)
+        hit = np.flatnonzero(self.u_hit.draw(who) < p)
+        order = hit[np.argsort(self.u_order.draw(who[hit]), kind='stable')] # Acts in random order; the first for each person infects them
         if not len(hit):
             return none
-        order = hit[np.argsort(self.rng.random(len(hit)))] # Acts in random order; the first for each person infects them
         who = dst[act[order]]
         _, first = np.unique(who, return_index=True)
         return ss.uids(who[first]), act[order[first]]
@@ -559,20 +562,20 @@ class EmodS(ss.Disease):
         inp (objdict): EMOD's inputs for one parameter set, from `inputs.load()`
         net (str): the name of the network (for seeding rules that read it)
         hiv (str): the name of the H module
-        seeding (callable): who is seeded at the seeding step, as `seeding(s)` (with this module) returning uids
-            (adapters.py has options); None for EMOD's rule (`seed_coverage` of everyone at Risk HIGH)
+        seeding (callable): who is seeded at the seeding step, as `seeding(s)` (with this module) returning uids, drawing
+            from `s.u_seed` (adapters.py has options); None for EMOD's rule (`seed_coverage` of everyone at Risk HIGH)
     """
     def __init__(self, inp, net='emodnet', hiv='hiv', seeding=None, name='emods', **kwargs):
         super().__init__(name=name, **kwargs)
         self.inp, self.netname, self.hivname, self.seeding = inp, net, hiv, seeding
         self.seeded = self.circ_started = False
+        self.u_circ, self.u_seed = uniforms(), uniforms() # By slot (common/crn.py); seeding rules draw from u_seed too
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
         self.node = sim.people.add_state(ss.IntArr('node', default=0))
         self.circumcised = sim.people.add_state(ss.BoolArr('circumcised', default=False))
-        self.rng = stream(sim, self.inp, 0)
         return
 
     @property
@@ -588,13 +591,13 @@ class EmodS(ss.Disease):
                 uids = self.sim.demographics.emoddemog.born
             else:
                 uids, self.circ_started = ppl.auids, True
-            got = uids[self.rng.random(len(uids)) < c.p_circ[self.node.raw[uids]]] # EMOD draws for everyone, and circumcises only men
+            got = uids[self.u_circ.rvs(uids) < c.p_circ[self.node.raw[uids]]] # EMOD draws for everyone, and circumcises only men
             self.circumcised[got[~ppl.female.raw[got]]] = True
         if year >= c.seed_year and not self.seeded:
             self.seeded = True
             if self.seeding is None:
                 high = ppl.auids[ppl.risk.raw[ppl.auids] == 2]
-                chosen = high[self.rng.random(len(high)) < c.seed_coverage]
+                chosen = high[self.u_seed.rvs(high) < c.seed_coverage]
             else:
                 chosen = self.seeding(self)
             self.hiv.infect(chosen, fast_forward=True)

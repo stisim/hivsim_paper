@@ -24,8 +24,13 @@ EMOD′ demography: EMOD-HIV Malawi's population, births and background deaths (
 
 The births of each step are in `born` (newborns) and `mothers`, for diseases that pass to the child at birth.
 """
+import sys
+from pathlib import Path
 import numpy as np
 import starsim as ss
+if str(Path(__file__).resolve().parents[3]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from common.crn import uniforms # noqa: E402
 
 GESTATION = 280 # Days (DAYSPERWEEK * WEEKS_FOR_GESTATION)
 f32 = np.float32
@@ -50,13 +55,14 @@ class EmodDemography(ss.Demographics):
         self.born = self.mothers = ss.uids()
         self.n_births = self.n_deaths = 0
         self.twelve_weeks = ss.uids()
+        self.u_age, self.u_preg0, self.u_left0 = uniforms(), uniforms(), uniforms() # Each person's draws, by slot (common.crn): the start's
+        self.u_death, self.u_conceive, self.u_due = uniforms(), uniforms(), uniforms() # Each step's
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
         self.node = sim.people.add_state(ss.IntArr('node', default=0))
         self.emod_age = sim.people.add_state(ss.FloatArr('emod_age', default=0.0)) # Days, after this step's ageing
-        self.rng = np.random.default_rng(sim.pars.rand_seed + 4)
         self.dt_days = self.t.dt_year*365 # The step in days (EMOD's Simulation_Timestep)
         return
 
@@ -73,13 +79,13 @@ class EmodDemography(ss.Demographics):
         counts = inp.init_pop.astype(int)
         assert counts.sum() == len(uids), f'the sim needs n_agents={counts.sum()}'
         self.node[uids] = np.repeat(np.arange(3), counts)
-        days = np.interp(self.rng.random(len(uids)), inp.age_cdf.cdf, inp.age_cdf.age)*365
+        days = np.interp(self.u_age.rvs(uids), inp.age_cdf.cdf, inp.age_cdf.age)*365
         self.emod_age[uids] = days.astype(f32)
         ppl.age[uids] = self.emod_age.raw[uids]/365
         moms = uids[self.can_conceive(uids)]
         rate = lookup(inp.fertility, ppl.age.raw[moms], self.t.now('year'))/365
-        preg = moms[self.rng.random(len(moms)) < rate*GESTATION]
-        self.preg_days[preg] = self.rng.random(len(preg))*GESTATION
+        preg = moms[self.u_preg0.rvs(moms) < rate*GESTATION]
+        self.preg_days[preg] = self.u_left0.rvs(preg)*GESTATION
         return
 
     def can_conceive(self, uids, age=None):
@@ -101,7 +107,7 @@ class EmodDemography(ss.Demographics):
 
         # Background deaths
         rate = np.where(female, lookup(inp.mortality[1], age, year), lookup(inp.mortality[0], age, year))/365*(1000 if self.fix_mortality else 1)
-        dead = uids[self.rng.random(len(uids)) < rate*dt]
+        dead = uids[self.u_death.rvs(uids) < rate*dt]
         ppl.request_death(dead, cause=self)
 
         # Births to those whose pregnancy ends, then new pregnancies
@@ -115,8 +121,8 @@ class EmodDemography(ss.Demographics):
         moms = uids[ok]
         r = lookup(inp.fertility, age[ok], year)/365
         r = r/(1 - r*GESTATION) # So that the birth rate is r, allowing for the time pregnant
-        new = moms[self.rng.random(len(moms)) < r*dt]
-        self.preg_days[new] = GESTATION - self.rng.random(len(new))*dt
+        new = moms[self.u_conceive.rvs(moms) < r*dt]
+        self.preg_days[new] = GESTATION - self.u_due.rvs(new)*dt
         self.mothers = born
         self.born = ppl.grow(len(born), parent=born, age=0) if len(born) else ss.uids()
         self.node[self.born] = self.node.raw[born]
