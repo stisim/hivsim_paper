@@ -9,7 +9,8 @@ puts them together in the canonical order; `malawi.make_sim()` and `swap.make_si
     ctx:  from the runner, `choice`, `models`, `pars`, `seed`, `stop`, `cell`, `knobs` (tier 2: knob()); from make_sim(), also: n_agents (default
           10,000); `cascade`: 'own' (HIVsim's testing, ART and VMMC; the default) or 'condensed' (the condensed cascade,
           with `params`, by default EMOD's Malawi table), or 'table' (pathways by rate and level, common/cascade/pathways.py,
-          with `params`, e.g. Optima's table); `art_mortality`: deaths on ART by EMOD's table (default True; False for STIsim's default)
+          with `params`, e.g. Optima's table), or 'host' (HIVsim's own cascade as one intervention through the host,
+          care_on_host.py, as it runs on another model's V or D); `art_mortality`: deaths on ART by EMOD's table (default True; False for STIsim's default)
 
 Fine slots, and the runner's coarse ones made of them: RN = R + N, V = T + H + S. Where one module covers several
 slots, the first slot it belongs to builds it, and the others give nothing:
@@ -37,6 +38,7 @@ for p in (here / 'malawi', here, here.parents[1]):
         sys.path.insert(0, str(p))
 import malawi # noqa: E402
 from stisim_host import StisimHost, art_for_cascade # noqa: E402
+import bridges # noqa: E402
 
 HOST = StisimHost # The CascadeHost, when HIVsim's V is in the hybrid
 SIM = sti.Sim # The sim the runner makes when HIVsim's D is in the hybrid
@@ -57,6 +59,16 @@ def own(ctx, slot):
     if not choice or slot not in choice:
         return True
     return Path(getattr(ctx.models[choice[slot]], f'make_{slot}').__code__.co_filename).resolve() == Path(__file__).resolve()
+
+
+def native(ctx):
+    """ Whether HIVsim's V is on HIVsim's own D and RN (as in HIVsim), so needs none of bridges.py """
+    return own(ctx, 'D') and own(ctx, 'RN')
+
+
+def host_for(ctx):
+    """ The CascadeHost when HIVsim's V is in the hybrid: StisimHost; on another model's D or RN, bridges.StisimHostOn """
+    return HOST if native(ctx) else bridges.StisimHostOn
 
 
 def knob(ctx, name):
@@ -94,12 +106,12 @@ def make_R(pars, ctx):
 
 
 def make_N(pars, ctx):
-    """ Sexual contact: sti.StructuredSexual with Malawi's condom use (times condom_scale, at most 1), and the prenatal
-    network (mother to fetus, for sti.HIV's MTCT: only with HIVsim's V; without it, fetuses aren't agents) """
+    """ Sexual contact: sti.StructuredSexual with Malawi's condom use (times condom_scale, at most 1). The prenatal
+    network (mother to fetus) is V's, for sti.HIV's MTCT (make_H) """
     condoms = malawi.read('condom_use.csv')
     if condoms is not None:
         condoms = condoms.set_index('partnership').mul(pars.get('condom_scale', 1)).clip(upper=1).reset_index()
-    return dict(networks=[sti.StructuredSexual(condom_data=condoms, **sub(pars, 'nw_'))] + ([ss.PrenatalNet()] if own(ctx, 'V') else []))
+    return dict(networks=[sti.StructuredSexual(condom_data=condoms, **sub(pars, 'nw_'))])
 
 
 def make_T(pars, ctx):
@@ -108,7 +120,10 @@ def make_T(pars, ctx):
 
 
 def make_H(pars, ctx):
-    """ Natural history (and, as sti.HIV, transmission and seeding): beta_m2f, the 1985 prevalence by group, the surveys' age groups """
+    """ Natural history (and, as sti.HIV, transmission and seeding): beta_m2f, the 1985 prevalence by group, the surveys'
+    age groups; and the prenatal network (mother to fetus, for its MTCT; fetuses are agents of ss.Pregnancy, HIVsim's D).
+    On another model's D or RN, the bridges (bridges.py): `HIVOn`, seeded in 1985 by `seeding_for()`'s rule; on another
+    D, transmission in pregnancy at birth (`PrenatalAtBirth`), and condoms on the sexual network as sti.Sim adds them """
     if not own(ctx, 'S'):
         raise NotImplementedError("Another model's S on HIVsim's V isn't built")
     kw = {
@@ -118,7 +133,17 @@ def make_H(pars, ctx):
     } | sub(pars, 'hiv_')
     if knob(ctx, 'beta') != 1: # Tier 2's transmission scale: T is inside sti.HIV, so it acts here (on beta_m2f; f2m is relative to it)
         kw['beta_m2f'] = kw['beta_m2f']*knob(ctx, 'beta')
-    return dict(diseases=[sti.HIV(**kw)])
+    if native(ctx):
+        return dict(diseases=[sti.HIV(**kw)], networks=[ss.PrenatalNet()])
+    out = dict(diseases=[bridges.HIVOn(seeding=seeding_for(pars, ctx), seed_year=malawi.start, **kw)])
+    if own(ctx, 'D'):
+        out['networks'] = [ss.PrenatalNet()]
+    else:
+        out['networks'] = [bridges.PrenatalAtBirth()]
+        if getattr(ctx.models[ctx.choice['D']], 'SIM', ss.Sim) is not SIM: # sti.Sim adds the condoms (process_condoms()); ss.Sim doesn't
+            net = 'structuredsexual' if own(ctx, 'RN') else 'emodnet'
+            out['connectors'] = [ss.modify('hiv.infection', multiply=lambda sim: 1 - float(sim.diseases.hiv.pars.eff_condom), frac=lambda net: net.edges.condoms, network=[net], name='condoms_hiv')]
+    return out
 
 
 def make_S(pars, ctx):
@@ -150,7 +175,7 @@ def seeding_for(pars, ctx):
                     cond = cond & (nw.fsw if r.sex == 'female' else nw.client)
                 p[cond[uids]] = r.init_prev
         else:
-            net = sim.networks[hiv.netname]
+            net = sim.networks.emodnet
             p = np.asarray(RISK_PREV)[ppl.risk.raw[uids], ppl.female.raw[uids].astype(int)]
             p[ppl.emod_age.raw[uids]/365 < net.debut.raw[uids]] = 0
         return uids[hiv.rng.random(len(uids)) < np.clip(p*rel, 0, 1)]
@@ -166,7 +191,20 @@ def make_art(kind, mortality=True):
 
 
 def make_C(pars, ctx):
-    """ Care cascade and prevention: HIVsim's testing, ART and VMMC (`own`), or the condensed cascade (`condensed`) """
+    """ Care cascade and prevention: HIVsim's testing, ART and VMMC (`own`), or the condensed cascade (`condensed`). On
+    another model's V or D, HIVsim's own cascade as one intervention on the host of the hybrid's H (care_on_host.py),
+    after what HIVsim's V needs for it (sti.ART as the holder of ART's states) """
+    cx = opt(ctx, 'cascade', 'own')
+    if cx == 'host' or (cx == 'own' and not (own(ctx, 'V') and own(ctx, 'D'))): # 'host': the same on HIVsim's own V and D, to check it against `own`
+        from care_on_host import HostCare
+        if own(ctx, 'V'):
+            host = host_for(ctx) if cx == 'own' else bridges.StisimHostOn
+        else:
+            vm = ctx.models[ctx.choice['V']]
+            host = vm.host_for(ctx) if hasattr(vm, 'host_for') else vm.HOST
+        pre = [make_art('cascade', opt(ctx, 'art_mortality', True))] if own(ctx, 'V') else []
+        scale = getattr(ctx.models[ctx.choice['D']], 'SCALE', None) if getattr(ctx, 'choice', None) else None
+        return dict(interventions=pre + [HostCare(host, pars, uptake=knob(ctx, 'art_uptake'), scale=scale)])
     if opt(ctx, 'cascade', 'own') == 'own':
         intvs = malawi.make_testing(pars.get('test_scale', 1), pars.get('test_rel_m', 1), pars.get('test_start', 2004), uptake=knob(ctx, 'art_uptake')) + [make_art('own', opt(ctx, 'art_mortality', True))]
         vmmc = malawi.read('vmmc.csv') # Share of men circumcised, by age

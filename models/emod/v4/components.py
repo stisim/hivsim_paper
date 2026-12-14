@@ -75,10 +75,13 @@ def on_optima(ctx):
 
 def host_for(ctx):
     """ The CascadeHost when EMOD′'s H (or V) is in the hybrid: EmodHost; on Optima′'s D, on_optima.EmodHOnOptimaHost
-    (Optima's people with EmodH) """
+    (Optima's people with EmodH); on HIVsim's D or RN, adapters.EmodHostOnSti """
     if on_optima(ctx):
         from on_optima import EmodHOnOptimaHost
         return EmodHOnOptimaHost
+    if not (own(ctx, 'D') and own(ctx, 'RN')): # On HIVsim's D or RN
+        from adapters import EmodHostOnSti
+        return EmodHostOnSti
     return HOST
 
 
@@ -147,8 +150,9 @@ def make_H(inp, ctx):
     hiv = EmodH(inp, record=opt(ctx, 'record', False))
     if own(ctx, 'RN'):
         return dict(diseases=[hiv])
-    if own(ctx, 'D'):
-        raise NotImplementedError("EMOD′'s V on another model's RN needs that RN on EMOD′'s D (no bridge yet)")
+    if own(ctx, 'D'): # EMOD′'s demography has the other people fields
+        from adapters import EmodRiskOnSti
+        return dict(diseases=[hiv], demographics=[EmodRiskOnSti(inp)])
     from adapters import EmodPeople
     return dict(diseases=[hiv], demographics=[EmodPeople(inp, risk_net='structuredsexual')])
 
@@ -231,11 +235,7 @@ def condensed(inp, ctx):
     if own_h(ctx) and not on_optima(ctx):
         from harness import Snapshots, EmodReport
         analyzers = [Snapshots(), EmodReport()]
-        if own(ctx, 'D'):
-            host = HOST
-        else:
-            from adapters import EmodHostOnSti
-            host = EmodHostOnSti
+        host = host_for(ctx)
     else:
         hm = ctx.choice['V'] if 'V' in ctx.choice else ctx.choice['H']
         vm = ctx.models[hm]

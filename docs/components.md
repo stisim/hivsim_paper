@@ -106,12 +106,12 @@ Optima's suppressed people never transmit; EMOD's do at 4%. That alone moves the
 
 | Swap | EMOD′ ↔ Optima′ | HIVsim ↔ EMOD′ | HIVsim ↔ Optima′ |
 |---|---|---|---|
-| Interventions | ✓ both ways (analyses 24, 27–29) | EMOD's into HIVsim only | Optima's into HIVsim: written, never run |
-| Disease | progression only, ✓ both ways (analyses 27–29) | EMOD's into HIVsim only | not yet |
-| Network | not yet (Optima's network is level 2, above) | EMOD's into HIVsim only | not yet |
-| Population | not yet | EMOD's into HIVsim only | not yet |
+| Interventions | ✓ both ways (analyses 24, 27–29) | ✓ both ways (analysis 38: HIVsim's as one intervention on any host, `care_on_host.py`) | Optima's into HIVsim: written, never run |
+| Disease | progression only, ✓ both ways (analyses 27–29) | ✓ both ways, as one part (analysis 38) | not yet |
+| Network | not yet (Optima's network is level 2, above) | ✓ both ways (analysis 38) | not yet |
+| Population | not yet | ✓ both ways (analysis 38) | not yet |
 
-The HIVsim ↔ EMOD′ path (analysis 16) ran in one order, swapping EMOD's parts into HIVsim one at a time, with both endpoints matching each model exactly.
+The HIVsim ↔ EMOD′ path (analysis 16) ran in one order, swapping EMOD's parts into HIVsim one at a time, with both endpoints matching each model exactly. Since analysis 38, every subset of population, network, disease and interventions between HIVsim and EMOD′ runs (16 hybrids), with bridges for HIVsim's disease on EMOD′'s network and population (seeded in 1985 by its starting prevalence by group; mother-to-child transmission given at birth) and HIVsim's interventions on EMOD′'s disease (as one intervention through EMOD's host, matching STIsim's modules on HIVsim in distribution).
 
 The three levers can also be swapped on their own:
 - **ART logic:** both shared cascade tables already group their rows by pathway (testing, linkage, ART start, stopping, return, targets), so swapping just the stop and return rows, or just the target, is a change of table rows. HIVsim's interventions aren't a table yet; that's the main work to bring it in.

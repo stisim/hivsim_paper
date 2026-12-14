@@ -22,6 +22,7 @@ Needs pandas, numpy and scipy (e.g. `conda run -n hp_v4`). The script prints wha
 |---|---|---|
 | Analysis 33 | `analyses/33_release_furthest/outputs/cells.csv` | EMOD′ ↔ Optima′: own, C, H, C+H both ways; uncalibrated and compensated; 48 cells; 2020 and 2024 |
 | Analysis 36 | `analyses/36_network_swap/outputs/cells.csv` | Into Optima′ (level 2): own, N (EMOD′'s measured mixing), C+H, C+H+N, and EMOD′'s own runs |
+| Analysis 38 | `analyses/38_hivsim_bridges/outputs/cells.csv` | HIVsim ↔ EMOD′: every subset of D, RN, V (S+T+H), C (16 hybrids), with analysis 38's bridges; uncalibrated; 48 cells; 2010, 2020 and 2024 (shown before analysis 16 where both have a hybrid) |
 | Analysis 16 | `analyses/16_hivsim_to_emod/outputs/means_fixed.csv` | HIVsim → EMOD′ (fixed) path: C, then V (S+T+H), then RN, then D; means and 95% CIs only (no per-cell table) |
 | Figure 3A | `common/fig3a_malawi.csv` | The published shares, 2020 and 2024 |
 | Synthesis′ | `data/model_runs.csv` (from `raw_results/synthesis/draws200`) | Its own runs: the 18 of 200 draws that pass Synthesis's Malawi windows (`docs/synthesis/first_run.md`), yearly 1990–2024 per run; traced source shares |

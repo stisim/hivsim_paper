@@ -70,7 +70,7 @@ def v4_tables(pid):
     sim = harness.make_sim(pid, seed=inp.run_number % 2**31)
     sim.run()
     net, dt = sim.networks.emodnet, inp.dt
-    s, e = net.starts, net.ends
+    s, e = net.starts, net.ended
     starts = pd.DataFrame(dict(year=START + (s.ti - 1)/12, type=s.type, node=s.node + 1, age_m=s.age_m, age_f=s.age_f,
                                risk_m=s.risk_m, risk_f=s.risk_f, dur_days=s.dur_days, m=s.p1, f=s.p2))
     ends = pd.DataFrame(dict(year=START + (e.start - 1)/12, type=e.type, days=(e.end - e.start)*dt, acts=e.acts, died=e.died))
