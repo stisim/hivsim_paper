@@ -1,0 +1,13 @@
+---
+title: "Swap explorer"
+subtitle: "Pick which model fills each part, and see what the hybrid gives"
+toc: false
+---
+
+The swap explorer is a one-page app: pick which model (EMOD′, Optima′, HIVsim, Synthesis′, TLO (Starsim port)) fills each part (D, RN, S, T, H, C), and see what the hybrid gives: Figure 3A shares beside the two end models and the published bars, new infections, PLHIV, on ART and HIV deaths with intervals across cells, and the share of the gap closed. An "HIV deaths" tab sets each model's deaths beside the PLoS Med 2026 published totals. **Nothing runs live:** the page looks up hybrids already run and stored in committed tables; combinations not yet built show as "not built yet", with the reason and the nearest built ones. Its About tab explains what is and isn't built.
+
+[Open the explorer on its own page](swap_explorer.html){.btn .btn-primary} · source and data: [tools/swap_explorer](https://github.com/stisim/hivsim_paper/tree/main/tools/swap_explorer)
+
+::: {.column-screen-inset}
+<iframe class="explorer-frame" src="swap_explorer.html" title="Swap explorer"></iframe>
+:::

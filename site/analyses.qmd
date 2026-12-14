@@ -1,0 +1,12 @@
+---
+title: "Analyses"
+subtitle: "Every result, numbered: its question, its answer, and whether it still stands"
+---
+
+Each analysis has a folder `analyses/NN_slug/` with a README written before running (the question and the plan) and a SUMMARY written after (the answer, with numbers and caveats), plus its outputs and figures. A superseded analysis says so at the top of its SUMMARY. The table below is generated from the SUMMARYs at every render by `site/scripts/build.py`, so it follows them: the answer is the first sentence or two of each SUMMARY's answer, and the status reads its superseded line. Follow the number for the whole SUMMARY.
+
+::: {.column-page}
+{{< include _analyses_table.md >}}
+:::
+
+Numbers 37–39 are not used.
