@@ -158,6 +158,56 @@ def stats_report(df=None):
     print('\n'.join(L))
 
 
+def mixing_one(pid):
+    """ N3 in a cell (seed 1, uncalibrated, to END) with analysis 36's mixing analyzer, its people labelled by their Optima population """
+    from common import swaps
+    c = config(arms=dict(N3=ARMS['N3']))
+    cell = next(x for x in swaps.cells(c) if x['pids']['emod'] == pid and x['seed'] % 100 == 1)
+    sim = swaps.build(c['hybrids'][0], cell, c, outputs=False)
+    import measured_mixing as mm
+    import poplabel as pl
+    lab = pl.emod_label
+    pl.emod_label = lambda s, uids=None: s.people.optima_pop.raw[s.people.auids if uids is None else uids] # Optima′'s people carry their population
+    sim.pars.analyzers = [mm.Mixing()]
+    sim.run()
+    pl.emod_label = lab
+    return pid, sim.analyzers.mixing.arrays()
+
+
+def mixing3(cores=3):
+    """ N3's realised mixing (acts per person-year by population, all partners and types, and condom share) against
+    the step-2 table (EMOD′'s own mixing, analysis 36), 2005 and 2020: outputs/mixing_n3.txt """
+    import multiprocessing
+    sys.path.append(str(REPO / 'models' / 'optima' / 'v4'))
+    import measured_mixing as mm
+    import poplabel as pl
+    with multiprocessing.get_context('forkserver').Pool(cores) as pool:
+        res = dict(pool.map(mixing_one, PIDS))
+    L = ['Acts per person-year by Optima population (all partners and types; condom share in brackets): EMOD′\'s own (the step-2 table, per set) | N3 (EMOD′\'s network on Optima′\'s people, seed 1, uncalibrated)', '']
+    rows = []
+    for y in (1995, 2005, 2020):
+        L.append(f'{y}: {"population":10s}' + ''.join(f'{"set " + str(p):>36s}' for p in PIDS))
+        for i, p in enumerate(pl.POPS):
+            cells_ = []
+            for pid in PIDS:
+                t = mm.load(pid)
+                t = t[(t.year == y) & (t.own == p)]
+                z = res[pid]
+                k = list(z['years']).index(y)
+                a, c, py = z['acts'][k, i].sum(), z['condom_acts'][k, i].sum(), z['py'][k, i]
+                sw = z['acts'][k, i, :2].sum() # With FSW or clients
+                rows.append(dict(year=y, pop=p, set=pid, emod=t.acts.sum(), emod_cond=(t.acts*t.condoms).sum()/max(t.acts.sum(), 1e-300), n3=a/max(py, 1e-300), n3_cond=c/max(a, 1e-300),
+                                 emod_sw=t[t.other.isin(['FSW', 'Clients'])].acts.sum(), n3_sw=sw/max(py, 1e-300)))
+                r = rows[-1]
+                cells_.append(f'{r["emod"]:7.1f} ({100*r["emod_cond"]:4.1f}%) | {r["n3"]:7.1f} ({100*r["n3_cond"]:4.1f}%)')
+            if any(r['emod'] > 0 or r['n3'] > 0 for r in rows[-3:]):
+                L.append(f'      {p:10s}' + ''.join(f'{c:>36s}' for c in cells_))
+        L.append('')
+    pd.DataFrame(rows).to_csv(OUT / 'mixing_n3.csv', index=False, float_format='%.5g')
+    (OUT / 'mixing_n3.txt').write_text('\n'.join(L) + '\n')
+    print('\n'.join(L))
+
+
 # %% Runs
 
 FITS = OUT / 'fits.json'
@@ -300,6 +350,8 @@ if __name__ == '__main__':
         check_off(int(a[0]) if a else 2)
     elif cmd == 'stats':
         stats(int(a[0]))
+    elif cmd == 'mixing3':
+        mixing3()
     elif cmd == 'stats_report':
         stats_report()
     elif cmd == 'runs':
