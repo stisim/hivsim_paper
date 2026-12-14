@@ -133,7 +133,7 @@ class HostCare(ss.Intervention):
         self.was_pregnant[f] = preg
         if year >= ANC_START - 1e-9 and len(new):
             go = new[self.rng.random(len(new)) < ANC_P]
-            self.ti_anc[go] = ti + self.rng.integers(1, 9, len(go))
+            self.ti_anc[go] = ti + np.round(self.rng.integers(1, 9, len(go))/12/self.t.dt_year) # Months, in steps
         due = f[(self.ti_anc.raw[f] == ti)]
         if not len(due):
             return ss.uids()

@@ -6,6 +6,8 @@ Analysis 38: HIVsim ↔ EMOD′ hybrids beyond analysis 16's path, with the new 
     python run.py pilot [CORES]              # the 16 hybrids in 2 cells, to 2025 (store swaps_a38_pilot)
     python run.py runs [CORES]               # the 16 hybrids in 48 cells (EMOD′ sets 0, 25, 50 x 16 seeds), to 2025
     python run.py tables [pilot]             # outputs/cells.csv (the swap explorer's format), means.csv, shapley.csv, report.txt
+    python run.py optima [CORES]             # HIVsim ↔ Optima′, the cascade both ways (own, own, and each C in the other), 16 seeds
+    python run.py optima_tables              # outputs/cells_optima.csv, report_optima.txt
 """
 import os
 os.environ.setdefault('NUMBA_NUM_THREADS', '1')
@@ -184,6 +186,54 @@ def tables(pilot=False):
     print('\n'.join(lines))
 
 
+# %% HIVsim ↔ Optima′: the cascade both ways
+
+OPTIMA = dict(HHHH=dict(D='hivsim', RN='hivsim', V='hivsim', C='hivsim'), HHHO=dict(D='hivsim', RN='hivsim', V='hivsim', C='optima'),
+              OOOO=dict(D='optima', RN='optima', V='optima', C='optima'), OOOH=dict(D='optima', RN='optima', V='optima', C='hivsim'))
+
+
+def config_optima():
+    return dict(hybrids=list(OPTIMA.values()), pairs={'hivsim': [0], 'optima': [0]}, seeds=16, stop=2025, burnin=False,
+                models={'optima': 'models/optima/v4/components.py'})
+
+
+def runs_optima(cores):
+    T = time.time()
+    rows = swaps.runner.run(config_optima(), out=RAW / 'swaps_a38_optima', cores=cores)
+    print(len(rows), 'runs,', sum(bool(r['error']) for r in rows), f'errors, {time.time() - T:.0f} s', flush=True)
+
+
+def optima_tables():
+    out = RAW / 'swaps_a38_optima'
+    man = pd.read_csv(out / 'manifest.csv')
+    man = man[man.error.isna()].drop_duplicates(['hybrid', 'cell'])
+    arm = {swaps.name(c): a for a, c in OPTIMA.items()}
+    sc = dict(hivsim=scales()['hivsim'], optima=float(t27.optima_scale()))
+    rows = []
+    for r in man.itertuples():
+        q = t27.quantities(pd.read_csv(out / r.hybrid / f'{r.cell}.csv.gz'), sc[OPTIMA[arm[r.name]]['D']])
+        rows.append(q.reset_index().assign(arm=arm[r.name], cell=r.cell, seed=r.seed))
+    c = pd.concat(rows, ignore_index=True).assign(direction='hivsim_optima', calibration='uncalibrated')
+    took = c[c.year == 2020].set_index(['arm', 'cell']).prev.ge(TAKEOFF).rename('took_off')
+    c = c.join(took, on=['arm', 'cell'])
+    OUT.mkdir(exist_ok=True)
+    c[c.year.isin(YEARS)].to_csv(OUT / 'cells_optima.csv', index=False)
+    lines = ['Analysis 38: HIVsim ↔ Optima′, the cascade both ways (H = HIVsim, O = Optima′; D, RN, V, C), uncalibrated, 16 seeds', '',
+             'Take-off, cells:', c[c.year == 2020].groupby('arm').took_off.agg(['sum', 'size']).T.to_string(), '',
+             'Means over all cells', c[c.year.isin(YEARS)].groupby(['year', 'arm'])[Q].mean().round(1).to_string(), '']
+    for y in (2020, 2024):
+        w = c[c.year == y]
+        lines.append(f'{y}: C step, paired by cell (95% t): into HIVsim (HHHO − HHHH) and into Optima′ (OOOH − OOOO); gap = other own − own')
+        for q in ['new_infections'] + t27.SHARES:
+            p = w.pivot_table(index='cell', columns='arm', values=q, aggfunc='first')
+            for base, step, oth in (('HHHH', 'HHHO', 'OOOO'), ('OOOO', 'OOOH', 'HHHH')):
+                m, lo, hi, n = t27.ci((p[step] - p[base]).dropna())
+                lines.append(f'  {q:16s} {step} − {base}: {t27.fmt(m, lo, hi, q):>26s}   gap {p[oth].mean() - p[base].mean():+9.1f}')
+        lines.append('')
+    (OUT / 'report_optima.txt').write_text('\n'.join(lines) + '\n')
+    print('\n'.join(lines))
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'carecheck':
@@ -194,3 +244,7 @@ if __name__ == '__main__':
         runs(int(sys.argv[2]) if len(sys.argv) > 2 else 16)
     elif cmd == 'tables':
         tables('pilot' in sys.argv[2:])
+    elif cmd == 'optima':
+        runs_optima(int(sys.argv[2]) if len(sys.argv) > 2 else 16)
+    elif cmd == 'optima_tables':
+        optima_tables()
