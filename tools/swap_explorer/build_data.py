@@ -53,6 +53,11 @@ def a36_choice(direction, arm):
     return {'own': full(O), 'N': full(O, RN=E), 'CH': full(O, C=E, H=E), 'CHN': full(O, RN=E, C=E, H=E), 'emod': full(E)}[arm]
 
 
+def a39_choice(direction, arm):
+    """ Analysis 39's own arms (its cells.csv also has analysis 36's, shown from analysis 36) """
+    return {'own': full(O), 'N3': full(O, RN=E), 'CHN3': full(O, RN=E, C=E, H=E), 'emod': full(E)}[arm]
+
+
 def a16_choice(direction, short):
     """ Analysis 16's hybrids are named D, RN, V, C (H = HIVsim, E = EMOD′); V is S, T and H together """
     m = {'H': HV, 'E': E}
@@ -70,6 +75,10 @@ SOURCES = [
          label='Analysis 36: EMOD′\'s mixing into Optima′ (network swap)',
          note='Optima′ with a network (level 2, one-off contacts). "RN from EMOD′" here is EMOD′\'s measured mixing (acts and condom use by Optima population pair) as one-off contacts: the middle step, not EMOD′\'s partnership network. 48 cells as analysis 33.',
          ends=lambda direction: (('optima', 'own'), ('optima', 'emod'))),
+    dict(id='a39', path='analyses/39_step3_network/outputs/cells.csv', kind='cells', choice=a39_choice, priority=1.5, direction='optima',
+         label='Analysis 39: EMOD′\'s network into Optima′ (network swap, step 3)',
+         note='Optima′ with EMOD′\'s actual partnership network (N=emod on Optima′\'s people: EMOD′\'s pair formation, types, durations, concurrency, regions, coital acts and condoms; Risk HIGH = Optima\'s FSW and clients), Optima\'s transmission per act. "RN from EMOD′" here is that network, not analysis 36\'s measured mixing. 48 cells as analysis 36, paired.',
+         arms=['own', 'N3', 'CHN3', 'emod'], ends=lambda direction: (('optima', 'own'), ('optima', 'emod'))),
     dict(id='a16', path='analyses/16_hivsim_to_emod/outputs/means_fixed.csv', kind='means', choice=a16_choice, priority=3, direction='hivsim',
          label='Analysis 16: HIVsim → EMOD′ path (fixed EMOD′)',
          note='One path, swapping EMOD′\'s parts into HIVsim in the order C, then S+T+H together (EMOD′\'s disease), then RN, then D. 200 seeds, one parameter set each (HIVsim provisional, uncalibrated; EMOD′ set 0 with the two fixes of analysis 17). Older pins (Starsim 4.0.0rc3). Means over all cells, including runs whose epidemic did not take off.',
@@ -123,6 +132,8 @@ def from_cells(src, df):
         df['on_art_n'] = df['on_art_count']
     recs = []
     for (direction, cal, arm), d in df.groupby(['direction', 'calibration', 'arm']):
+        if 'arms' in src and arm not in src['arms']:
+            continue
         try:
             choice = src['choice'](direction, arm)
         except KeyError:
