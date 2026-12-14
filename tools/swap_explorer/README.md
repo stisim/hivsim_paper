@@ -13,7 +13,7 @@ For GitHub Pages, publish `tools/swap_explorer/` (or copy `index.html` anywhere)
 ```bash
 python tools/swap_explorer/build_data.py                  # reads the committed tables, rewrites the data block in index.html
 python tools/swap_explorer/build_data.py --trajectories   # first refreshes data/trajectories.csv from raw_results/swaps_a31, swaps_a32
-python tools/swap_explorer/build_data.py --models         # first refreshes data/model_runs.csv from raw_results/synthesis/draws200 and analysis 35's runs (TLO_RUNS=<dir> if elsewhere)
+python tools/swap_explorer/build_data.py --models         # first refreshes data/model_runs.csv from raw_results/synthesis/draws200_quarter (analysis 43) and analysis 35's runs (TLO_RUNS=<dir> if elsewhere)
 ```
 
 Needs pandas, numpy and scipy (e.g. `conda run -n hp_v4`). The script prints what it read and what it skipped.
@@ -26,7 +26,7 @@ Needs pandas, numpy and scipy (e.g. `conda run -n hp_v4`). The script prints wha
 | Analysis 38 (Optima′) | `analyses/38_hivsim_bridges/outputs/cells_optima.csv` | HIVsim ↔ Optima′: both ends (HHHH, OOOO) and the cascade each way (HHHO, OOOH); 16 cells; uncalibrated |
 | Analysis 16 | `analyses/16_hivsim_to_emod/outputs/means_fixed.csv` | HIVsim → EMOD′ (fixed) path: C, then V (S+T+H), then RN, then D; means and 95% CIs only (no per-cell table) |
 | Figure 3A | `common/fig3a_malawi.csv` | The published shares, 2020 and 2024 |
-| Synthesis′ | `data/model_runs.csv` (from `raw_results/synthesis/draws200`) | Its own runs: the 18 of 200 draws that pass Synthesis's Malawi windows (`docs/synthesis/first_run.md`), yearly 1990–2024 per run; traced source shares |
+| Synthesis′ | `data/model_runs.csv` (from `raw_results/synthesis/draws200_quarter`) | Its own runs: the 66 of 600 runs (200 draws × 3 seeds) that pass Synthesis's Malawi windows, with SAS 3321–3323 read as executed (analysis 43, `docs/synthesis/first_run.md`), yearly 1990–2024 per run; drawn (proportional) source shares; HIV deaths by status at death |
 | TLO (Starsim port) | `data/model_runs.csv` (from analysis 35's `mihpsa` runs) | Its own runs: 5 seeds, yearly 2010–2025 per run; proportional (mean-field) source shares; HIV deaths 15+ by status at death |
 | PLoS Med 2026 | `common/pmed2026_deaths_malawi.csv` | Published HIV deaths in 2025 (EMOD, Optima HIV, HIV Synthesis, TLO) and their split by status at death (Fig 3A, digitised) |
 | Trajectories | `data/trajectories.csv` | Yearly mean and 2.5–97.5% across cells for EMOD′, Optima′ and EMOD′ + Optima′'s C (uncalibrated), from the stored runs of analyses 31–32 |

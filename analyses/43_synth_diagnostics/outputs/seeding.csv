@@ -1,0 +1,3 @@
+exp,seeds_per_draw,n_seeded_median,within_draw_cv_2024_median,infections_2024_mean,prev1549_1998_mean,pass_rate,extinct_share
+base,20.0,31.0,0.472,35869.909,0.143,52.5,1.944
+e_n400k,10.0,112.5,0.269,26324.372,0.125,48.889,0.556

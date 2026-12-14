@@ -1,0 +1,9 @@
+exp,pairs,infections_2024_ratio_of_means,infections_2024_mean_diff,deaths_2024_ratio_of_means,deaths_2024_mean_diff,primary_share_2020_24_ratio_of_means,primary_share_2020_24_mean_diff,src_undiagnosed_2024_ratio_of_means,src_undiagnosed_2024_mean_diff,src_on_art_2024_ratio_of_means,src_on_art_2024_mean_diff,src_interrupted_art_2024_ratio_of_means,src_interrupted_art_2024_mean_diff,hiv_deaths_on_art_2024_ratio_of_means,hiv_deaths_on_art_2024_mean_diff
+a_traced,360,0.965,-1258.244,0.977,-91.499,,0.133,,1.93,,-1.29,,-0.599,0.994,-11.995
+a_traced_current,360,0.548,-16197.357,0.734,-1044.536,,-11.467,,-13.362,,8.285,,4.065,0.79,-423.045
+b_ep_not_primary,360,0.779,-7939.912,0.874,-493.092,,-18.481,,-5.293,,3.023,,2.102,0.888,-226.247
+c_ych2_one,360,0.766,-8405.613,0.936,-249.91,,-1.747,,-3.042,,1.409,,1.63,0.967,-65.868
+c_quarter,360,0.73,-9690.397,0.937,-245.718,,-1.953,,-3.622,,2.119,,1.357,0.968,-64.358
+d_pcp,360,1.071,2548.711,0.924,-296.322,,0.555,,0.374,,-0.748,,0.289,0.883,-235.13
+d_adh2nd_missing,360,1.042,1524.296,0.937,-246.435,,-0.008,,0.277,,-0.786,,0.348,0.91,-180.533
+e_n400k,180,0.706,-10945.025,0.727,-1061.739,,3.402,,3.866,,-2.858,,-0.979,0.724,-565.604

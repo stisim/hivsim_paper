@@ -48,6 +48,9 @@ DEFAULTS = dict(
     fold_change_w=NET_DEFAULTS['fold_change_w'], fold_change_yw=NET_DEFAULTS['fold_change_yw'], fold_change_sti=NET_DEFAULTS['fold_change_sti'],
     exp_setting_lower_p_vl1000=0, external_exp_factor=1.0, rate_exp_set_lower_p_vl1000=0.0,
     startyr=1989.25, newp_seed=7, # Seeding (151-160, 7175-7180): not overridden for Malawi, which starts in 1984
+    # A sensitivity, not a reading: False treats a long-term partner infected this quarter like any other unsuppressed
+    # one (0.05 × fold_tr, band 4) instead of primary (SAS 6416, followed by default)
+    ep_primary=True,
 )
 TR_SD = np.array([0.000025, 0.0025, 0.0075, 0.015, 0.025, 0.075]) # Jitter by VL band 1–6
 EP_SD = 0.0125 # The long-term partner's fixed rate's jitter
@@ -216,9 +219,10 @@ class SynthT(ss.Disease):
         epi = net.epi.raw[sus] & net.ep.raw[sus] & ~by_newp
         j = np.flatnonzero(epi)
         vls, ep1 = net.epvls.raw[sus[j]], net.epi_tm1.raw[sus[j]]
-        epb = np.where(vls, 1, np.where(~ep1, 6, 4))
-        mean = np.where(vls, self.mu[0], np.where(~ep1, self.mu[5], 0.05*self.sp['fold_tr']))
-        sd = np.where(vls, TR_SD[0], np.where(~ep1, TR_SD[5], EP_SD))
+        prim = ~ep1 & bool(self.sp['ep_primary'])
+        epb = np.where(vls, 1, np.where(prim, 6, 4))
+        mean = np.where(vls, self.mu[0], np.where(prim, self.mu[5], 0.05*self.sp['fold_tr']))
+        sd = np.where(vls, TR_SD[0], np.where(prim, TR_SD[5], EP_SD))
         reip = np.maximum(0, mean + sd*rng.standard_normal(len(j)))*acq[j]
         by_ep = j[rng.random(len(j)) < reip]
 
@@ -302,8 +306,9 @@ class SynthT(ss.Disease):
             pnew[ok] = 1 - e
         epi = net.epi.raw[sus] & net.ep.raw[sus]
         vls, ep1 = net.epvls.raw[sus], net.epi_tm1.raw[sus]
-        mean = np.where(vls, self.mu[0], np.where(~ep1, self.mu[5], 0.05*self.sp['fold_tr']))
-        sd = np.where(vls, TR_SD[0], np.where(~ep1, TR_SD[5], EP_SD))
+        prim = ~ep1 & bool(self.sp['ep_primary'])
+        mean = np.where(vls, self.mu[0], np.where(prim, self.mu[5], 0.05*self.sp['fold_tr']))
+        sd = np.where(vls, TR_SD[0], np.where(prim, TR_SD[5], EP_SD))
         pep = np.where(epi, capped_mean(mean, sd, acq), 0.0)
         return float(pnew.sum()), float(((1 - pnew)*pep).sum())
 

@@ -76,6 +76,8 @@ DEFAULTS = dict(
     tb_base_prob_diag_l=0.5, crypm_base_prob_diag_l=0.5, sbi_base_prob_diag_l=0.5, oth_adc_base_prob_diag_l=0.5,  # {0.25 0.5 0.75} L343-346
     rel_rate_death_tb_diag_e=0.67, rel_rate_death_oth_adc_diag_e=0.67, rel_rate_death_crypm_diag_e=0.67, rel_rate_death_sbi_diag_e=0.67,  # L347-353
     ind_effect_art_hiv_disease_death=0.6,  # L604
+    effect_pcp_p_death_rate=0.8,    # L619: co-trimoxazole (pcp_p) × the death rate; × 0.8 on ADC (L12551)
+    pcp_p_on_art=False,             # Prophylaxis is off (reduced H); True applies pcp_p to everyone on ART (L12335), not the off-ART rules
     rr_non_aids_death_hiv_off_art=2, rr_non_aids_death_hiv_on_art=1.3,  # {1.5 2 3}, {1.1 1.3 1.5} L325-328
     # ART
     v_min_art=1.0, sd_v_art=0.5,    # L428-429
@@ -779,6 +781,7 @@ class SynthHIV(ss.Disease):
         self.step_mtct()
         uids = inf[self.ti_infected.raw[inf] < self.ti]
         self.newly_symptomatic = self.dead_uids = ss.uids()
+        self.dead_onart = np.zeros(0, bool)
         if not len(uids):
             return
         p, r, n, now = self.p, self.rng, len(uids), self.now()
@@ -786,11 +789,12 @@ class SynthHIV(ss.Disease):
         base = BASE_CD4_RATE[np.clip(np.searchsorted(BASE_CD4_EDGES, cd4, side='right') - 1, 0, None)]
         base = base*BASE_VL_FACTOR[np.searchsorted(BASE_VL_EDGES, vl, side='right')]*(age/38)**1.2*p.fold_change_in_risk_base_rate
         artf = np.where(on, p.ind_effect_art_hiv_disease_death, 1.0)
+        pcp = on & bool(p.pcp_p_on_art)
         risk = lambda rate: 1 - np.exp(-DT*rate)
         who3_rate = base*p.fold_incr_who3*artf
         non_tb = r.random(n) <= risk(who3_rate*4/5)
         tb = r.random(n) <= risk(who3_rate/5)
-        adc = r.random(n) <= risk(base*artf) # One hazard for the three ADC kinds (independent hazards add)
+        adc = r.random(n) <= risk(base*artf*np.where(pcp, 0.8, 1.0)) # One hazard for the three ADC kinds (independent hazards add)
         kind = np.searchsorted(np.cumsum([1 - p.prop_adc_crypm - p.prop_adc_sbi, p.prop_adc_crypm]), r.random(n), side='right') # 0 other, 1 crypm, 2 sbi
         early = r.random(n)
         tb_m = np.where(early < 1 - p.tb_base_prob_diag_l, p.incr_death_rate_tb*p.rel_rate_death_tb_diag_e, p.incr_death_rate_tb)
@@ -798,7 +802,7 @@ class SynthHIV(ss.Disease):
         rel = np.array([p.rel_rate_death_oth_adc_diag_e, p.rel_rate_death_crypm_diag_e, p.rel_rate_death_sbi_diag_e])
         diag_l = np.array([p.oth_adc_base_prob_diag_l, p.crypm_base_prob_diag_l, p.sbi_base_prob_diag_l])
         adc_m = inc[kind]*np.where(early < 1 - diag_l[kind], rel[kind], 1)
-        death_rate = base*p.fold_decr_hivdeath*np.where(tb & ~adc, tb_m, 1)*np.where(adc, adc_m, 1)*artf
+        death_rate = base*p.fold_decr_hivdeath*np.where(tb & ~adc, tb_m, 1)*np.where(adc, adc_m, 1)*artf*np.where(pcp, p.effect_pcp_p_death_rate, 1.0)
         dead = r.random(n) <= risk(death_rate)
         who4_death = dead & (r.random(n) < 0.85)
         self.who3[uids], self.tb[uids], self.adc[uids] = non_tb | tb, tb, adc
@@ -810,6 +814,7 @@ class SynthHIV(ss.Disease):
         self.dcause[uids[dead]] = np.where(who4_death[dead], 1, 2)
         self.newly_symptomatic = uids[non_tb | tb | adc]
         self.dead_uids = uids[dead]
+        self.dead_onart = np.asarray(on[dead], bool) # Status at death (on_death() clears onart)
         if len(self.dead_uids):
             ppl.request_death(self.dead_uids, cause=self)
         return

@@ -1,0 +1,5 @@
+exp,primary_weight_share_lagged,primary_weight_share_current,primary_newp_lagged_per_person,primary_newp_current_per_person,deaths_on_art_per_100py,share_on_art_vl_lt1000_cd4_ge200,share_deaths_on_art_vl_lt1000_cd4_ge200,death_rate_per_100py_vl_lt1000_cd4_ge200,share_on_art_vl_lt1000_cd4_lt200,share_deaths_on_art_vl_lt1000_cd4_lt200,death_rate_per_100py_vl_lt1000_cd4_lt200,share_on_art_vl_ge1000_cd4_ge200,share_deaths_on_art_vl_ge1000_cd4_ge200,death_rate_per_100py_vl_ge1000_cd4_ge200,share_on_art_vl_ge1000_cd4_lt200,share_deaths_on_art_vl_ge1000_cd4_lt200,death_rate_per_100py_vl_ge1000_cd4_lt200
+a_traced,6.768,4.135,2.661,1.54,0.23,91.432,11.362,0.029,3.948,20.915,1.217,3.444,2.061,0.138,1.175,65.661,12.835
+base,6.699,4.174,2.678,1.579,0.229,91.418,10.397,0.026,3.942,19.923,1.155,3.45,1.886,0.125,1.189,67.795,13.035
+d_adh2nd_missing,6.475,4.045,2.579,1.527,0.204,91.688,12.777,0.028,3.969,23.227,1.192,3.259,1.678,0.105,1.085,62.317,11.703
+d_pcp,6.634,4.168,2.642,1.573,0.195,91.239,9.899,0.021,4.097,20.638,0.984,3.443,1.79,0.101,1.222,67.673,10.817

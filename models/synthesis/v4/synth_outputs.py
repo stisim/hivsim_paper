@@ -56,8 +56,20 @@ class SynthOutputs(ss.Analyzer):
             p_vl1000=1 - (inf & a1564 & (vl >= 3)).sum()/h1564 if h1564 else np.nan,
             diagnosed=int((reg & a15).sum()), onart=int((on & a15).sum()), onart_vl1000=int((on & a15 & (vl < 3)).sum()),
             new_infections=int(hr.new_infections[self.ti]), hiv_deaths=int(hr.hiv_deaths[self.ti]) if self.ti < len(hr.hiv_deaths) else 0,
+            **self.deaths_by_status(cas),
         ))
         return
+
+    def deaths_by_status(self, cas):
+        """ This step's HIV deaths by status at death (the PLoS Med 2026 categories): undiagnosed, diagnosed never
+        treated, on ART, interrupted """
+        hiv = self.sim.diseases.hiv
+        d = np.asarray(getattr(hiv, 'dead_uids', []), int)
+        reg = np.asarray(cas.registd.raw[d], bool) if cas is not None else np.zeros(len(d), bool)
+        on = np.asarray(getattr(hiv, 'dead_onart', hiv.onart.raw[d]), bool)
+        naive = np.asarray(hiv.naive.raw[d], bool)
+        cat = np.select([~reg, naive, on], [0, 1, 2], 3)
+        return {f'hiv_deaths_{c}': int((cat == i).sum()) for i, c in enumerate(CATEGORY_NAMES)}
 
     def df(self):
         return pd.DataFrame(self.rows)
