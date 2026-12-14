@@ -1,5 +1,7 @@
 # 10: EMOD′ and Optima′ on Starsim 4.0.0rc3 — summary
 
+*Superseded by analysis 33, which checks the models on the released Starsim 4.0.1 and STIsim 2.0.0 (env `hp_v4`), the current pin.*
+
 **Answer:** apart from rc3's intended changes, nothing changes. EMOD′ gives bit-for-bit the same runs as on ebd52c1a. In Optima′, stocks and new infections are identical, and HIV deaths are identical in every year except the extra final step (open item below).
 
 **EMOD′ (agents, 90 runs: compiled, condensed and interpreted, 10 sets × 3 seeds each)**
