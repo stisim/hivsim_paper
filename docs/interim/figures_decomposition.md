@@ -2,7 +2,7 @@
 
 Made by `make_decomposition_figures.py` (from the repo root: `python docs/interim/make_decomposition_figures.py`). It reads stored outputs only and runs no simulations. Figures are in `figures/`, as PNG (200 dpi) and SVG (text kept as text). Running the script also prints every number quoted here.
 
-**Terms.** C = cascade and interventions; H = natural history and ART biology (EMOD's `EmodH`, Optima's `OptimaH`). Direction 1 is EMOD′ taking Optima's parts; direction 2 is Optima′ taking EMOD's. The shares are Figure 3A's, as % of sexual transmissions, by the source's status. Δ is paired over 48 cells (EMOD′ parameter sets 0/25/50 × 16 seeds), with 95% t intervals. The gap is the other model's own value minus this model's own value.
+**Terms.** C = cascade and interventions; H = natural history and ART biology (EMOD′'s `EmodH`, Optima′'s `OptimaH`). Direction 1 is EMOD′ taking Optima′'s parts; direction 2 is Optima′ taking EMOD′'s. Names as in `docs/naming.md`. The shares are Figure 3A's, as % of sexual transmissions, by the source's status. Δ is paired over 48 cells (EMOD′ parameter sets 0/25/50 × 16 seeds), with 95% t intervals. The gap is the other model's own value minus this model's own value.
 
 **Caveats for every figure**
 - **Hybrids are counterfactuals, not predictions.** An uncalibrated hybrid shows what one part does with everything else held fixed. No hybrid has been checked against data, and the compensated arms fit only two knobs.
@@ -59,7 +59,7 @@ Below a gap, the **ART-infectiousness lever (analysis 32)** is drawn as a separa
 
 ---
 
-## Figure 2: what calibration absorbs
+## Figure 2: what refitting absorbs
 
 Files: `decomp2_calibration_absorbs_{2020,2024}.png/.svg`.
 
@@ -69,17 +69,17 @@ Files: `decomp2_calibration_absorbs_{2020,2024}.png/.svg`.
 
 | Swap | New infections | Dx never treated | On ART | Undiagnosed |
 |---|---|---|---|---|
-| Optima's C into EMOD′ | +15.8k → +2.2k | +17.8 → +17.1 | −9.6 → −5.4 | +2.7 → −0.6 |
-| Optima's H into EMOD′ | −23.6k → −6.1k | +3.5 → +3.3 | −9.0 → −10.8 | −11.0 → −6.1 |
-| EMOD's C into Optima′ | −1.5k → +6.9k | −28.1 → −39.7 | +17.2 → +16.6 | −12.1 → −0.3 |
-| EMOD's H into Optima′ | +51.7k → +31.8k | −24.8 → −27.1 | +7.1 → +7.7 | +21.6 → +26.0 |
+| Optima′'s C into EMOD′ | +15.8k → +2.2k | +17.8 → +17.1 | −9.6 → −5.4 | +2.7 → −0.6 |
+| Optima′'s H into EMOD′ | −23.6k → −6.1k | +3.5 → +3.3 | −9.0 → −10.8 | −11.0 → −6.1 |
+| EMOD′'s C into Optima′ | −1.5k → +6.9k | −28.1 → −39.7 | +17.2 → +16.6 | −12.1 → −0.3 |
+| EMOD′'s H into Optima′ | +51.7k → +31.8k | −24.8 → −27.1 | +7.1 → +7.7 | +21.6 → +26.0 |
 
 **Takeaway.** Calibration absorbs most of each part's effect on new infections into EMOD′ (C 86%, H 74%), and less into Optima′ (H 39%). The share shifts in "diagnosed, never treated", "on ART" and "interrupted" survive the refit, so the structure of Figure 3A is set by the parts, not by the fitting.
 
 **Caveats**
 - **Compensated Δs into Optima′ include Optima′'s own refit.** Optima′ refits to ART uptake 1.73, which lowers its 2020 infections by 13.4k. That is why C into Optima′ *grows* (−1.5k → +6.9k). Analysis 28 recommends reporting the endpoint refit as a step of its own; it isn't one here.
 - The undiagnosed share is the exception. Its C-step shift is largely absorbed (−12.1 → −0.3 into Optima′), so "the share shifts survive" applies to the treatment shares, not to undiagnosed.
-- Two hybrids, both with Optima's C on an epidemic that isn't Optima's (EMOD′ + Optima's C; Optima′ + EMOD's H), can't meet UNAIDS's ART coverage curve at any knobs. Their compensated arms are the worst fits (analyses 28, 29).
+- Two hybrids, both with Optima′'s C on an epidemic that isn't Optima′'s (EMOD′ + Optima′'s C; Optima′ + EMOD′'s H), can't meet UNAIDS's ART coverage curve at any knobs. Their compensated arms are the worst fits (analyses 28, 29).
 - The Shapley versions (analysis 29 SUMMARY table) tell the same story: H on infections −32.3k → −8.8k into EMOD′, +38.8k → +28.0k into Optima′.
 
 **Source.** `analyses/29_h_refit/outputs/steps.csv`, steps "C first" and "H first", by calibration. These match analysis 28's `deltas.csv` for the C step (+15.8k → +2.2k; −1.5k → +6.9k).
@@ -96,16 +96,16 @@ Files: `decomp3_art_infectiousness_lever_{2020,2024}.png/.svg`.
 
 | | 2020: new infections | 2020: on ART | 2024: new infections | 2024: on ART |
 |---|---|---|---|---|
-| EMOD′ with Optima's numbers | −4.7k (−5.6, −3.7) = **1.46×** gap −3.2k | −4.2 pts = **0.125** of −33.9 | −6.9k = **0.82×** gap −8.4k | −4.2 = 0.127 |
-| Optima′ with EMOD's numbers | +11.3k (9.7, 12.9) = **3.52×** gap | +3.8 pts = **0.113** | +14.1k = **1.68×** | +3.7 = 0.113 |
+| EMOD′ with Optima′'s numbers | −4.7k (−5.6, −3.7) = **1.46×** gap −3.2k | −4.2 pts = **0.125** of −33.9 | −6.9k = **0.82×** gap −8.4k | −4.2 = 0.127 |
+| Optima′ with EMOD′'s numbers | +11.3k (9.7, 12.9) = **3.52×** gap | +3.8 pts = **0.113** | +14.1k = **1.68×** | +3.7 = 0.113 |
 
 **Takeaway (2020).** A handful of parameters moves new infections by 1.5–3.5 times the whole gap, but moves the on-ART share by only 11–13% of its 34-point gap. So the totals are sensitive to this lever while the on-ART share isn't. The on-ART share gap sits in who is on ART and who transmits (C, H and the parts not yet swapped), not in how infectious people on ART are.
 
 **Caveats**
-- **"More than the whole gap" holds in 2020, not in 2024 for direction 1.** EMOD′ with Optima's numbers moves 2024 infections by 0.82× the gap (the 2024 gap is larger, −8.4k). The 2024 figure's title says "0.82–1.68× the gap". The on-ART result (~12%) holds in both years.
+- **"More than the whole gap" holds in 2020, not in 2024 for direction 1.** EMOD′ with Optima′'s numbers moves 2024 infections by 0.82× the gap (the 2024 gap is larger, −8.4k). The 2024 figure's title says "0.82–1.68× the gap". The on-ART result (~12%) holds in both years.
 - Uncalibrated and not refit. Calibration would absorb part of the effect on infections, as it does for C and H (Figure 2).
 - The share of the gap uses analysis 32's own arms, with the gap treated as fixed (the interval covers only the paired Δ). The gap in totals is small (3.2k), so the infections ratio is sensitive to it. Read the Δ (−4.7k, +11.3k).
-- The lever isn't symmetric in form. Optima′ gets EMOD's two numbers without EMOD's ramp or failure timer, while EMOD′ keeps its ramp and failure on Optima's numbers.
+- The lever isn't symmetric in form. Optima′ gets EMOD′'s two numbers without EMOD′'s ramp or failure timer, while EMOD′ keeps its ramp and failure on Optima′'s numbers.
 
 ---
 

@@ -91,7 +91,7 @@ def main():
         for ax, (q, title, sc) in zip(axes[row], QUANTS):
             panel(ax, cells[cells.calibration == cal], clo[clo.calibration == cal], q, title, sc, row == 0)
         axes[row, 0].set_ylabel('Uncalibrated' if cal == 'uncalibrated' else 'Compensated (refitted)', fontsize=13)
-    fig.suptitle(f'Into Optima′ (level 2), {YEAR}: N = EMOD′\'s mixing as one-off contacts; C+H = EMOD′\'s interventions and natural history',
+    fig.suptitle(f'Into Optima′ (level 2), {YEAR}: N = EMOD′\'s measured mixing as one-off contacts; C+H = EMOD′\'s interventions and natural history',
                  x=0.01, ha='left', fontsize=15, y=0.995)
     fig.text(0.01, 0.01, f'Mean over {n} cells (EMOD′ sets 0, 25, 50 × 16 seeds), 95% t intervals. Numbers under each arm: share of the gap (EMOD′ own − Optima′ own) it closes, paired by cell;\n'
              '1 = all of it, below 0 = away from EMOD′; "–" where the gap is less than twice its 95% half-width. Dashed lines: the two models\' own. EMOD′ own is the same in every row.\n'
