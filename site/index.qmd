@@ -4,10 +4,7 @@ subtitle: "Decomposing the disagreement between models of Malawi's HIV epidemic,
 toc: true
 ---
 
-::: {.callout-warning}
-## Draft for Robyn to edit
-The intent below (the first three sections) was drafted by Claude from the repo's documents. Robyn leads this work, and the intent should be in her words. Everything else on the site summarises the repo's documents and analyses and links to them.
-:::
+🤖🧠 Written with AI under human direction ([AI disclaimer](#ai-disclaimer)).
 
 ## Introduction
 
@@ -41,7 +38,7 @@ The [interim write-up](docs/interim/README.md) assesses whether the method works
 | TLO (Starsim port) | Someone else's port, run unmodified; checked only against published numbers | [Models: TLO](models/tlo.qmd) |
 | Swaps EMOD′ ↔ Optima′ | Interventions (C), natural history (H), C+H, both ways, uncalibrated and compensated; the network into Optima′ through EMOD′'s measured mixing | [Results](results.qmd) |
 | Swaps HIVsim ↔ EMOD′ | All 16 subsets of D, RN, V and C, uncalibrated (768 runs, no errors); HIVsim's cascade ↔ Optima′'s both ways | [analysis 38](analyses/38_hivsim_bridges/SUMMARY.md) |
-| Full path EMOD′ ↔ Optima′ with endpoint identity, and Shapley over all parts | Not yet: seeding, transmission, the partnership network and population remain (January to March 2027) | [Next steps](next.qmd) |
+| Full path EMOD′ ↔ Optima′ with endpoint identity, and Shapley over all parts | Not yet: population and the network into EMOD′ remain (January to March 2027) | [Next steps](next.qmd) |
 | Endpoint identity | Shown on the HIVsim → EMOD′ path: both ends bit-identical (analysis 16) | [Method](method/index.qmd) |
 
 ## How to read this site
@@ -112,6 +109,6 @@ The site summarises the documents, and the documents take precedence. The most i
 - [The core question](docs/core_question.md) and [the proposal](docs/vision.md).
 - [The map of the docs](docs/README.md), for everything else.
 
-## AI disclaimer
+## 🤖🧠 AI disclaimer {#ai-disclaimer}
 
 Most of the text and code in this repository, including this site, was drafted with Claude (Anthropic's AI model), under Robyn's direction, review and decisions. The decisions recorded in the documents (for example those of 13 December) are hers. The analyses were run by Claude, and their READMEs and SUMMARYs were drafted by Claude, for her review. Other models' teams have contributed where the documents say so (for example, the two fixes to EMOD's input files, analysis 17). Errors are possible anywhere: please check numbers against the analysis they cite, and tell us what you find.
