@@ -1,0 +1,41 @@
+# Build the docs site (site/, Quarto) and publish it to GitHub Pages, as the lingua franca site does.
+# Not switched on: it runs only by hand (Actions > Site > Run workflow). To publish on every push to main, set
+# Settings > Pages > Source to "GitHub Actions" and add `push: {branches: [main]}` under `on:`.
+# The site needs no Python packages: site/scripts/build.py uses only the standard library.
+name: Site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - run: site/render
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
