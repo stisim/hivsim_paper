@@ -2,9 +2,36 @@
 
 *Weekly sprints, Tuesday to Monday, each closed by a team check-in on the Tuesday with a readout in `docs/readouts/`. Read with `vision.md`, `prompts.md` (the P numbers), `core_question.md` and `swap_design.md` (the slots, paths and decisions D1–D11).*
 
-*Updated 3 Dec 2026 (sprints 4–6 reviewed; replan to 15 Dec proposed, for Robyn's review). The 10 Nov plan is kept below as it was. For after 15 Dec, see "What's left" in `interim/README.md`.*
+*Updated 16 Dec 2026 (interim delivered 15 Dec; final sprint of 2026, 16–18 Dec, added). The 3 Dec replan and the 10 Nov plan are kept below as they were. Work resumes 4 Jan 2027 on the plan this sprint produces.*
 
 **Team:** Robyn (lead, Optima), Daniel (EMOD, prompts), Cliff (Starsim v4; Robyn reviews and contributes).
+
+## Sprint 9: reconcile the feedback, plan January (16–18 Dec)
+
+**10–15 Dec, done.** The interim deliverable was presented on 15 Dec (`interim/README.md`, `interim/meeting_brief.md`, the docs site and the swap explorer). Beyond the 3 Dec replan, seeding, transmission and the network were swapped into Optima′ (analyses 36, 37, 39), HIVsim was swapped with EMOD′ in all 16 combinations (38), and the repo moved to Starsim 4.0.1 and STIsim 2.0.0 (33). Not merged: CRN-safe draws for EMOD′ and Optima′ (analysis 41, branch `crn-safe`).
+
+This is a half-week sprint, Wednesday to Friday. It ends 2026's work; nothing new is run unless a comment needs it.
+
+| Day | Work | Output |
+|---|---|---|
+| **Wed 16** | Gather every piece of feedback from the meeting and after it (notes, emails, comments on the site and explorer) into one list. For each: who raised it, what it touches (analysis, figure, doc), and a proposed response: fix now, decide, or January | Feedback list with proposed responses |
+| **Thu 17** | Fix the quick ones at source (wording, figures, docs) and rerun what they touch. Take the open decisions (below). Move everything else to January, with an owner | Fixes merged; decisions recorded in `components.md` or `swap_design.md` |
+| **Fri 18** | Write the January–March plan from 4 Jan into this file: weekly sprints to submission by 31 March 2027, with what each sprint delivers and who owns it. Update "What's left" in `interim/README.md` to match | January plan; sprint 9 readout |
+
+**Daniel and Cliff:** read the feedback list for the EMOD and Starsim sides by Thursday, and agree their January items by Friday.
+
+**Decisions open going into the sprint** (Robyn, unless noted):
+- Where ART's effect sizes sit: disease or interventions (`components.md`).
+- Whether to merge `crn-safe` (analysis 41), which needs Starsim's `crn_newborns` option (Starsim #1680); and whether to track STIsim #623.
+- Where the two large Optima `.obj` files live.
+- Before the site is advertised more widely: the Home page's draft callout and AI note, and whether `prompts.md` stays public (`interim/qa_2026-12-14.md`, items 9–10).
+
+**Starting list for January**, to be reordered by the feedback (from "What's left" in `interim/README.md`):
+- EMOD′ on the 2023 campaign (the published reference) and its fidelity recheck.
+- The core path completed: population both ways, the network into EMOD′, endpoint identity EMOD′ ↔ Optima′, and the Shapley decomposition with intervals.
+- HIVsim as a third model: its interventions as a table, its reference refit, HIVsim ↔ Optima′.
+- The treatment-interruption scenarios (2026–2035) and the intervention ranking.
+- Manuscript, co-author round and submission by 31 March 2027.
 
 ## Sprints 4–6 review (10–30 Nov)
 
