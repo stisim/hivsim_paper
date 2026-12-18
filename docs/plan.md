@@ -33,6 +33,25 @@ This is a half-week sprint, Wednesday to Friday. It ends 2026's work; nothing ne
 - The treatment-interruption scenarios (2026–2035) and the intervention ranking.
 - Manuscript, co-author round and submission by 31 March 2027.
 
+**Decided 17 Dec, after the interim feedback:**
+- Scope and dates stay open and get refined as the work goes. 31 March is no longer a fixed target. There may be an external presentation in January.
+- January's priority is what the swap explorer shows (below). The other work is ordered by what the explorer needs.
+- Structure against parameters: one worked example (a part's structure with the other model's parameter values), not a general split.
+- Core outputs for the explorer: new infections, HIV deaths, PLHIV, % on ART, % suppressed, the Figure 3A source shares, and one intervention effect.
+
+### The explorer in January
+
+1. **Time series.** One chart per output, yearly from 1990, one colour per model, with a band across cells. Hybrids can be added as further lines, and the targets and published points are drawn where they exist. No new runs needed: every stored hybrid run already has yearly outputs (`raw_results/swaps_*/<hybrid>/<cell>.csv.gz`, 1990 or earlier to 2022–2025). `build_data.py` reduces them to a committed yearly table (mean and 2.5–97.5% across cells for each hybrid), which replaces `data/trajectories.csv`.
+2. **What drives the difference.** Pick models A and B and an output (and a year). The answer: the percentage of the A–B difference due to each part (S, T, N, D, RN, H, C, …), as signed bars that add up to 100%, with paired 95% intervals. These are Shapley values over the complete lattice, which the Lattice tab already computes in absolute terms. Additions:
+   - Percentages of the difference, and how they change over the years (from the yearly table).
+   - A toggle between the average over all orders (Shapley) and one chosen order as a waterfall (e.g. EMOD′ → Optima′ with the network first).
+   - Uncalibrated and compensated side by side. Parts pulling in opposite directions show up as bars above 100% and below 0, which is the test of the compensation hypothesis: offsetting parts in the outputs the models were fitted to, drift elsewhere.
+   - When the A–B difference is not clearly away from zero, absolute values instead of percentages, with a note.
+3. **An intervention effect.** The treatment-interruption scenario (2026–2035) run on each end model and every hybrid of a lattice, so the effect itself can be decomposed the same way.
+4. **A reference network**, a simple one (random mixing by risk group, or Francesco's structures), as one more choice for the network part.
+
+**What the explorer needs from the runs.** A clean answer for EMOD′ ↔ Optima′ needs a complete lattice with fine parts. The current ones are coarse (analysis 33: D+RN+S+T, H, C) or one-sided (analysis 37: subsets of {C+H, S, T} into EMOD′, {C+H, N, S, T} into Optima′). Still missing are the population part both ways, the network into EMOD′, and C and H as separate parts in the same lattice. That is the "core path" item above, and it comes first. HIVsim ↔ EMOD′ already has a complete lattice (analysis 38: D, RN, V, C), so the percentage view can be built and checked on it first.
+
 ## Sprints 4–6 review (10–30 Nov)
 
 Planned: the P4 checkpoint, the V/RN/D design and the references (sprint 4); the V step both ways and the compensated refit (5); RN and D, and the full core path (6). What happened:
