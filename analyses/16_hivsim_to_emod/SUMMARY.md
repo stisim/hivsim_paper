@@ -78,7 +78,7 @@ Conditioning changes the share Δs by at most 0.007 here. For the shares, V's (a
 **Which steps change (fixed against copied input-file issues):**
 - **C:** much smaller. Δ new infections +36.2k → +4.5k, Δ interrupted +0.51 → +0.14, and Δ on ART −0.15 → +0.10 (sign change). The missing route back after ART dropout made EMOD's cascade look like the whole share difference. With re-enrolment, people who drop out come back onto ART, so EMOD's C on HIVsim leaves HHHE (0.44 / 0.05 / 0.36 / 0.16) part way to EEEE-fixed.
 - **V and RN:** they still largely cancel each other in undiagnosed (+0.22, −0.28). They no longer cancel in on ART (−0.11, +0.21): EMOD′'s network on top of EMOD′'s HIV raises the on-ART share to EEEE-fixed's 0.46. In the copied-issues path, interrupted soaked this up. V's Δ new infections over all runs is now clearly positive (+20.2k against +2.8k, not significant). RN's is unchanged.
-- **D:** shares still essentially unchanged (|Δ| ≤ 0.023). The mortality fix removes almost all of D's effect on new infections (+123.8k → +17.5k), as analysis 17 found for the population (2× WPP with the bug).
+- **D:** shares still essentially unchanged (|Δ| ≤ 0.023). The mortality fix removes almost all of D's effect on new infections (+123.8k → +17.5k), as analysis 17 found for the population (2× WPP without the mortality fix).
 - **Take-off:** unchanged, cell for cell.
 
 **Outputs:** `outputs/*_fixed.csv` (deltas, means, takeoff, takeoff_deltas, headline_2020, deltas_2020_2024, prev_2020_by_cell, identity, run_times), `figures/waterfall_<output>_fixed.png`.

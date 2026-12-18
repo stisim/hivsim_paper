@@ -43,8 +43,8 @@ art,p_suppressive_under,m,const,0.63,,listener on OnART1 (HIVRandomChoice)
 art,p_suppressive_over,m,const,0.849,,listener on OnART1 (HIVRandomChoice)
 art,dropout_delay,all,exp_days,2051,,listener on OnART1 (HIVMuxer)
 dropout,p_lost,all,const,0.05,,listener on OnART3 (HIVRandomChoice) × (1 - listener on LostForever9 (HIVPiecewiseByYearAndSexDiagnostic))
-dropout,p_out,all,step,"1990: 0, 2009: 0.85, 2016: 0.9, 2018: 0.95",0.0,"listener on HCTUptakePostDebut8 (HIVPiecewiseByYearAndSexDiagnostic): positive is OnART1, whose start of ART is disqualified by InterventionStatus OnEffective/NonSuppressiveART (the dropout trap); negative, back to uptake"
-dropout,p_restart,all,const,0,,"the dropout trap: those who decide to restart (p_out) get no ART, and are offered dropout and return again"
+dropout,p_out,all,step,"1990: 0, 2009: 0.85, 2016: 0.9, 2018: 0.95",0.0,"listener on HCTUptakePostDebut8 (HIVPiecewiseByYearAndSexDiagnostic): positive is OnART1, whose start of ART is disqualified by InterventionStatus OnEffective/NonSuppressiveART (no route back to care after dropout); negative, back to uptake"
+dropout,p_restart,all,const,0,,"no route back to care after dropout: those who decide to restart (p_out) get no ART, and are offered dropout and return again"
 prep,efficacy,all,const,0.75,,ControlledVaccine (oral PrEP)
 prep,days,all,const,90,,its Durability_Map
 flows,scale,all,const,0.01,,x_Base_Population: targets are scaled and truncated

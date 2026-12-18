@@ -178,7 +178,8 @@ def contrast():
     import measured_mixing as mm
     import modules as om
     import poplabel as pl
-    r = om.ref()
+    import optima_prime as opp
+    r = opp.load(full=True)
     people = r.raw['people'].sum(axis=0) # Populations × time (Optima's settings.tvec)
     tvec = np.asarray(r.simpars['tvec'])
     emod = mm.load('all')

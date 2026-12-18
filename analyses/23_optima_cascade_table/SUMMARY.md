@@ -110,7 +110,7 @@ Candidates:
 
 To settle it: 64 seeds, or 400k agents; or log each move by state and step against the own cascade's transition results (`debug_moves.py` has the start of this).
 
-## Provisional decisions (for Robyn)
+## Provisional decisions
 
 1. **Rates are Optima′'s per-step convention:** Optima's probability per 0.2 years divided by 0.2. They are not converted to continuous-time rates (−ln(1 − q)/0.2), so that the ODE is exact. On another host they are read as rates per year.
 2. **Optima's AIDS combinations** (max, min, 1 − (1 − a)(1 − b)) are rows of their own for the AIDS bands, not a rule for combining rows. Rows on the same move add.

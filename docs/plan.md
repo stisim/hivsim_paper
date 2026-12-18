@@ -1,43 +1,18 @@
 # Sprint plan
 
-*Weekly sprints, Tuesday to Monday, each closed by a team check-in on the Tuesday with a readout in `docs/readouts/`. Read with `vision.md`, `prompts.md` (the P numbers), `core_question.md` and `swap_design.md` (the slots, paths and decisions D1–D11).*
+*Weekly sprints, Tuesday to Monday. Read with `core_question.md`, `components.md` (the parts and decisions) and `swap_design.md` (paths, attribution, calibration; decisions D1–D16).*
 
-*Updated 16 Dec 2026 (interim delivered 15 Dec; final sprint of 2026, 16–18 Dec, added). The 3 Dec replan and the 10 Nov plan are kept below as they were. Work resumes 4 Jan 2027 on the plan this sprint produces.*
+*Updated 17 Dec 2026, at the end of sprint 9. Work resumes 4 Jan 2027. Scope and timing are open and get refined as the work goes; the earlier plans are kept below as they were.*
 
-**Team:** Robyn (lead, Optima), Daniel (EMOD, prompts), Cliff (Starsim v4; Robyn reviews and contributes).
-
-## Sprint 9: reconcile the feedback, plan January (16–18 Dec)
-
-**10–15 Dec, done.** The interim deliverable was presented on 15 Dec (`interim/README.md`, `interim/meeting_brief.md`, the docs site and the swap explorer). Beyond the 3 Dec replan, seeding, transmission and the network were swapped into Optima′ (analyses 36, 37, 39), HIVsim was swapped with EMOD′ in all 16 combinations (38), and the repo moved to Starsim 4.0.1 and STIsim 2.0.0 (33). Not merged: CRN-safe draws for EMOD′ and Optima′ (analysis 41, branch `crn-safe`).
-
-This is a half-week sprint, Wednesday to Friday. It ends 2026's work; nothing new is run unless a comment needs it.
-
-| Day | Work | Output |
-|---|---|---|
-| **Wed 16** | Gather every piece of feedback from the meeting and after it (notes, emails, comments on the site and explorer) into one list. For each: who raised it, what it touches (analysis, figure, doc), and a proposed response: fix now, decide, or January | Feedback list with proposed responses |
-| **Thu 17** | Fix the quick ones at source (wording, figures, docs) and rerun what they touch. Take the open decisions (below). Move everything else to January, with an owner | Fixes merged; decisions recorded in `components.md` or `swap_design.md` |
-| **Fri 18** | Write the January–March plan from 4 Jan into this file: weekly sprints to submission by 31 March 2027, with what each sprint delivers and who owns it. Update "What's left" in `interim/README.md` to match | January plan; sprint 9 readout |
-
-**Daniel and Cliff:** read the feedback list for the EMOD and Starsim sides by Thursday, and agree their January items by Friday.
-
-**Decisions open going into the sprint** (Robyn, unless noted):
-- Where ART's effect sizes sit: disease or interventions (`components.md`).
-- Whether to merge `crn-safe` (analysis 41), which needs Starsim's `crn_newborns` option (Starsim #1680); and whether to track STIsim #623.
-- Where the two large Optima `.obj` files live.
-- Before the site is advertised more widely: the Home page's draft callout and AI note, and whether `prompts.md` stays public (`interim/qa_2026-12-14.md`, items 9–10).
-
-**Starting list for January**, to be reordered by the feedback (from "What's left" in `interim/README.md`):
-- EMOD′ on the 2023 campaign (the published reference) and its fidelity recheck.
-- The core path completed: population both ways, the network into EMOD′, endpoint identity EMOD′ ↔ Optima′, and the Shapley decomposition with intervals.
-- HIVsim as a third model: its interventions as a table, its reference refit, HIVsim ↔ Optima′.
-- The treatment-interruption scenarios (2026–2035) and the intervention ranking.
-- Manuscript, co-author round and submission by 31 March 2027.
+## From January 2027
 
 **Decided 17 Dec, after the interim feedback:**
-- Scope and dates stay open and get refined as the work goes. 31 March is no longer a fixed target. There may be an external presentation in January.
 - January's priority is what the swap explorer shows (below). The other work is ordered by what the explorer needs.
 - Structure against parameters: one worked example (a part's structure with the other model's parameter values), not a general split.
 - Core outputs for the explorer: new infections, HIV deaths, PLHIV, % on ART, % suppressed, the Figure 3A source shares, and one intervention effect.
+- ART's effect sizes sit in the intervention, as in EMOD and HIVsim (decision 1, `components.md`); Optima′'s move out of its disease.
+- CRN-safe draws for EMOD′ and Optima′ merged (analysis 41), with the repo re-pinned to Starsim 4.0.3, where newborns' slots come from their parent's by default.
+- Optima's full reference exports (7 MB each) are out of git: Optima′ runs from a 0.7 MB slim file, and the checks against Optima make the full ones from the project file (`models/optima/reference/export_ref.py`).
 
 ### The explorer in January
 
@@ -48,9 +23,25 @@ This is a half-week sprint, Wednesday to Friday. It ends 2026's work; nothing ne
    - Uncalibrated and compensated side by side. Parts pulling in opposite directions show up as bars above 100% and below 0, which is the test of the compensation hypothesis: offsetting parts in the outputs the models were fitted to, drift elsewhere.
    - When the A–B difference is not clearly away from zero, absolute values instead of percentages, with a note.
 3. **An intervention effect.** The treatment-interruption scenario (2026–2035) run on each end model and every hybrid of a lattice, so the effect itself can be decomposed the same way.
-4. **A reference network**, a simple one (random mixing by risk group, or Francesco's structures), as one more choice for the network part.
+4. **A reference network**, a simple one (random mixing by risk group, or published network structures), as one more choice for the network part.
 
 **What the explorer needs from the runs.** A clean answer for EMOD′ ↔ Optima′ needs a complete lattice with fine parts. The current ones are coarse (analysis 33: D+RN+S+T, H, C) or one-sided (analysis 37: subsets of {C+H, S, T} into EMOD′, {C+H, N, S, T} into Optima′). Still missing are the population part both ways, the network into EMOD′, and C and H as separate parts in the same lattice. That is the "core path" item above, and it comes first. HIVsim ↔ EMOD′ already has a complete lattice (analysis 38: D, RN, V, C), so the percentage view can be built and checked on it first.
+
+### Sprints
+
+| Sprint | Dates | Work | Delivers |
+|---|---|---|---|
+| **10** | 4–11 Jan | The yearly table from the stored runs and the time-series view. The percentage view on the complete lattices there are (analysis 38, HIVsim ↔ EMOD′; analysis 33, EMOD′ ↔ Optima′ coarse), uncalibrated and compensated, with the compensation check across outputs | Explorer: time series and percentages on the existing lattices |
+| **11** | 12–18 Jan | The complete EMOD′ ↔ Optima′ lattice: population both ways, the network into EMOD′, C and H as separate parts; Optima′'s ART effect sizes into its interventions (decision 1); runs on Starsim 4.0.3 with per-person draws, uncalibrated and compensated; endpoint identity | The percentage answer for EMOD′ ↔ Optima′ on every core output |
+| **12** | 19–25 Jan | The treatment-interruption scenario (2026–2035) on every hybrid of that lattice, and its decomposition; the reference network as a choice for N; the worked path EMOD′ → Optima′ (network first) as a waterfall | Explorer: an intervention effect, decomposed |
+
+**After that** (order to be set at the end of sprint 12): one structure-against-parameters example; the model teams' review of the rebuilds (condoms first) and, for each model, the effect of the points to clarify beside the model as written; EMOD′ on the 2023 campaign; HIVsim as a third model (its interventions as a table, its refit, HIVsim ↔ Optima′); Synthesis′ and the TLO port in the swaps (the deaths decomposition with the TLO port's natural history is on the unmerged branch `deaths-swap`, on the history before the 14 Dec rewrite, so it has to be replayed); the write-up.
+
+**Further out:** other models (Goals and Spectrum), other countries after Malawi, and priors, sensitivity analysis and value of information over each model's parameters.
+
+## Sprint 9 review (16–18 Dec)
+
+The interim was presented on 15 Dec (`interim/README.md`, the docs site and the swap explorer). In sprint 9 the feedback was gathered and answered, and the decisions above were taken. CRN-safe draws were merged and the repo re-pinned to Starsim 4.0.3 (all 88 tests pass). The repo was cleaned for a public audience: superseded and internal docs removed, wording made neutral, the large Optima files moved out of git. Readout: `readouts/2026-12-18_sprint9.md`.
 
 ## Sprints 4–6 review (10–30 Nov)
 
@@ -147,7 +138,7 @@ These are left for January:
 | Tests and runs slow the loop (the test suite takes ~35 min serially) | short horizons in tests (to 1995, `swap_design.md` §3), parallel runs; full horizon once per milestone |
 | ~~Common random numbers don't reduce variance across swaps~~ Checked (analysis 14): they help stocks, not cascade shares | more seeds (cheap); engine leak fixed (starsim#1574) |
 | ~~The EMOD′ rebuild can't reach tolerance~~ Done: EMOD′ reproduces EMOD within noise (analyses 02–06, 09) | |
-| v4 API changes mid-rebuild | pinned to the released Starsim 4.0.1 and STIsim 2.0.0 (env `hp_v4`, `envs/starsim.yml`, since 13 Dec; analysis 33); re-pin deliberately and rerun the endpoint test |
+| v4 API changes mid-rebuild | pinned to released Starsim and STIsim (env `hp_v4`, `envs/starsim.yml`: Starsim 4.0.3 since 17 Dec, 4.0.1 from 13 Dec; analysis 33); re-pin deliberately and rerun the endpoint test |
 | HIVsim calibration runs on (a calibration can always be improved) | the stopping rule in `experiments/03_testing_art/SUMMARY.md` in hivsim_malawi; whatever meets it by 9 Nov goes forward |
 | HIVsim's low mortality on ART is a model gap, not a parameter | fix it in STIsim before the swaps, since deaths on ART are a main output of the analysis |
 | ~~MIHPSA Optima turns out to be legacy Optima HIV, not Atomica~~ Confirmed 28 Oct: legacy Optima HIV ([optimamodel/optima](https://github.com/optimamodel/optima)) | hand rebuild (declared, for its ODE form); Malawi files from Rowan |

@@ -106,7 +106,7 @@ def host_of(ctx, slot='H'):
 def make_D(params, ctx):
     """ Optima's demography and populations (D and R), with a pregnancy record when C is another model's """
     import modules as om
-    total = om.ref().raw['people'][:, :, 0].sum()
+    total = om.ref().people0.sum()
     return dict(n_agents=getattr(ctx, 'n_agents', N_AGENTS), start=START, dt=DT, total_pop=total, demographics=[om.OptimaDR(host_of(ctx), pregnancy=foreign_c(ctx) if PREGNANCY is None else PREGNANCY, infant_dx=not foreign_c(ctx))])
 
 

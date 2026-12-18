@@ -1,6 +1,6 @@
 # How each model is split into parts: a proposal
 
-*Draft for review, 7 Dec 2026 (updated 9 Dec; Robyn's decisions of 13 Dec recorded under each question). Code-level detail: `components_reference.md` (written before the parts were redrawn on Starsim's modules, so it uses the older, finer slot names).*
+*Drafted 7 Dec 2026, updated 9 Dec; the decisions of 13 and 17 Dec are recorded under each question. Code-level detail: `components_reference.md` (written before the parts were redrawn on Starsim's modules, so it uses the older, finer slot names).*
 
 ## Why this matters
 
@@ -122,7 +122,7 @@ The three levers can also be swapped on their own:
 
 **1. Where ART's effect on the body belongs.** Optima′ keeps infectiousness, mortality and CD4 recovery on ART in the disease; HIVsim and EMOD′ keep them in the ART intervention, which hands them to the disease (corrected 13 Dec: this said EMOD′ kept them in the disease).
 *Proposed:* in the disease. The disease says what ART does; interventions decide who is on which regimen. Then infectiousness on ART is a disease parameter in every model, and swapping interventions doesn't carry biology with it. For HIVsim this moves those effect sizes from STIsim's ART module into its HIV module, a small upstream change. *Alternative:* leave HIVsim as is and treat ART's effect sizes as intervention parameters in all three.
-*Robyn, 13 Dec:* inclined to keep them in the intervention, but the disease is easier and fits decision 2 better. Open; to settle with the HIVsim work in January. Either way the effect sizes stay a separable lever (analysis 32 swaps them as parameters). In the rebuilds as built, they travel with the disease when parts are swapped: H's model supplies the host that applies them (analysis 33).
+*Robyn, 13 Dec:* inclined to keep them in the intervention, but the disease is easier and fits decision 2 better. *Decided, 17 Dec:* in the intervention, as in STIsim and EMOD; Optima′'s effect sizes move out of its disease into its interventions (January). Either way the effect sizes stay a separable lever (analysis 32 swaps them as parameters). In the rebuilds as built, they travel with the disease when parts are swapped: H's model supplies the host that applies them (analysis 33).
 
 **2. Who changes the outcome of a regimen after ART starts.** All three choose suppressive or not at the start, in interventions. Afterwards, EMOD's failure is a timer (biology); Optima's failure and re-suppression are cascade rules tied to viral-load testing; HIVsim has neither.
 *Proposed:* failure is disease; re-suppression through viral-load testing is interventions.
@@ -175,4 +175,4 @@ The three levers can also be swapped on their own:
 4. The ART-logic lever: swap groups of cascade-table rows (stopping and return; the target) between EMOD′ and Optima′.
 5. Optima's network: level 2 checked against level 1; then the middle step (another model's measured mixing as one-off contacts); levels 3 and 4 as sensitivity analyses.
 6. Seeding and transmission between EMOD′ and Optima′ (completing the disease swap); then the network; then population.
-7. HIVsim: its interventions as a table, ART's effect sizes into the disease (decision 1), a refit of its reference; then HIVsim ↔ Optima′.
+7. HIVsim: its interventions as a table, a refit of its reference; then HIVsim ↔ Optima′. ART's effect sizes stay in the intervention (decision 1); Optima′'s move there.

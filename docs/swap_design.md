@@ -21,7 +21,7 @@ Throughout, **Decided** cites the doc and date where it was decided. Everything 
 
 ### 1.1 Slots
 
-Each slot has three layers, swapped separately: mechanism, inputs and parameters. By default all input swaps are one step (**Decided**, `prompts.md`, 27 Oct).
+Each slot has three layers, swapped separately: mechanism, inputs and parameters. By default all input swaps are one step (**Decided** 27 Oct).
 
 | Slot | What it does | Reads | Writes |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Each slot has three layers, swapped separately: mechanism, inputs and parameters
 | **M** Measurement | The policy outputs (2.2), and how transmissions are attributed to cascade stages | T's infection log; H; C's place in care | Outputs |
 | **X** Solver (Optima only) | Optima′ as an ODE or as agents | | |
 
-**Decided:** the ODE-to-ABM switch is its own component, swapped first or last on every Optima path, and all hybrids run as agents (`prompts.md`, 27 Oct).
+**Decided:** the ODE-to-ABM switch is its own component, swapped first or last on every Optima path, and all hybrids run as agents (27 Oct).
 
 ### 1.2 What each model has in each slot
 
@@ -64,7 +64,7 @@ Each slot has three layers, swapped separately: mechanism, inputs and parameters
 | Seeding rule | S | **To write** | Each S seeds at its own year, or at the sim start if later (1.4) |
 | Outputs | M | **Yes** (`common/outputs.py`, analyses 15–16; `cascade_stage()` on every host) | Needs T to log each infection's source and H/C to give each person's cascade stage (`CascadeHost.cascade_stage(uids)`, a new method) |
 
-Starsim doesn't enforce interfaces, so these are our own layer, enforced by our own tests (**Decided**, `prompts.md`, Starsim v4 notes).
+Starsim doesn't enforce interfaces, so these are our own layer, enforced by our own tests (**Decided**, Oct).
 
 **Two new pathway types for the condensed cascade (proposed).** Without them only EMOD's cascade fits the table.
 - **Rate pathways:** a per-step probability from a rate by group (sex, age, CD4, Optima population) and year, for people in a given place in care. This covers HIVsim's general and low-CD4 testing, and Optima's `hivtest`, `aidstest`, `linktocare`, `leavecare` and `returntocare`.
@@ -96,13 +96,13 @@ With these, all three cascades run on one mechanism, and swapping the cascade's 
 
 A path from A to B in a given order swaps one slot (or one layer of a slot) per step. Each step is a hybrid: B's slots so far, and A's slots for the rest.
 
-Running the same order backwards, from B to A, visits **the same hybrids**. So it adds nothing. Order effects come from running **the same order from the other end** (B to A, swapping c₁ first), or from Shapley values (2.5). `prompts.md` (open swap design) proposes each single swap both ways, one full path, and "the same path in reverse". Proposed reading: the reverse is that same order, started from B.
+Running the same order backwards, from B to A, visits **the same hybrids**. So it adds nothing. Order effects come from running **the same order from the other end** (B to A, swapping c₁ first), or from Shapley values (2.5). The October plan proposed each single swap both ways, one full path, and "the same path in reverse". Proposed reading: the reverse is that same order, started from B.
 
 **Order, proposed: cascade → HIV disease → network and risk → demography.** Seeding moves with the HIV disease while the two are one module.
 - The cascade first, because its interface already exists in both directions (EmodHost, and STIsim's host from 07), and its effect from the first position is the headline result: how much of the gap is the cascade.
 - Demography last, because it carries the start year, the scale and EMOD's background-mortality scaling (twice the census by 2008). Swapped early, it would colour every later step. Swapped last, its effect on shares (not counts) should be small, and that is testable.
 - Each step needs one adapter: B's new slot running on A's remaining slots (2.3).
-- The decided starting point in `prompts.md` mentions an "outside-in" order. It is read here as programme → biology → behaviour → population. If Robyn meant the reverse, the lattice in 2.5 covers both.
+- The decided starting point (October) mentions an "outside-in" order. It is read here as programme → biology → behaviour → population. If Robyn meant the reverse, the lattice in 2.5 covers both.
 
 ### 2.2 Outputs decomposed
 
@@ -113,13 +113,13 @@ From `vision.md`, with years proposed here:
 | Transmissions by the source's cascade stage | Share of new infections whose source was undiagnosed, diagnosed and never on ART, on ART and suppressed, on ART and not suppressed, or interrupted (off ART after starting) | 2024 (as MIHPSA), and 2020 |
 | Deaths on ART | Share of HIV deaths among people on ART | 2024, and 2020 |
 | HIV incidence | Per 1000 person-years, 15–49, by sex; and new infections, all ages | 2024, and 2020 |
-| Intervention ranking | Better testing against better retention, under the treatment-interruption scenario from 2026 (**Decided**, `prompts.md`, 27 Oct) | 2026–2035; January (`plan.md`) |
+| Intervention ranking | Better testing against better retention, under the treatment-interruption scenario from 2026 (**Decided** 27 Oct) | 2026–2035; January (`plan.md`) |
 
 Along with these, every hybrid also records the common targets (`common/targetfit.py`), to show what the data pin down and what they don't.
 
 Optima′ is checked only for 2000–2020 (**Decided**, 30 Oct), and its projections are ill-conditioned (`optima_inventory.md`). Endpoint identity doesn't depend on this, but Optima's 2024 values are as much its post-2020 rules (shares held from 2020) as its fit. HIVsim's ART input ends in 2021, so it needs a projection rule to 2025 (proposed: hold coverage at 2021).
 
-**Measurement** (**Decided**, `prompts.md`, 27 Oct): each endpoint keeps its model's own attribution method, and the switch of method is one explicit step. Proposed:
+**Measurement** (**Decided** 27 Oct): each endpoint keeps its model's own attribution method, and the switch of method is one explicit step. Proposed:
 - On every agent hybrid, record **both** cheap methods: tracked source, and cascade-weighted (each stage's share of infectiousness-weighted exposure). This is option (c) of the recorded options, at no extra run cost.
 - Where T is Optima's mean-field force of infection, there is no individual source. Each infection draws its source's stage in proportion to the stages' contributions to its force, which equals the cascade-weighted share in expectation. Tracked source is then defined on every hybrid.
 - On Optima paths the measurement step sits next to the ODE ↔ agents step. On HIVsim ↔ EMOD′ both models use tracked source, so there is no measurement step.
@@ -200,7 +200,7 @@ Let *v*(*S*) be an output for the hybrid with slots *S* from B and the rest from
 | Method | What it gives | Hybrids needed (n slots) | Cost at n = 4 / 8 |
 |---|---|---|---|
 | **Sequential** (one order) | Δₖ = *v*(first k) − *v*(first k−1); sums to *v*(B) − *v*(A) exactly, by endpoint identity | n + 1 | 5 / 9 |
-| Both ends, same order, plus single swaps each way (`prompts.md` starting point) | Each slot's effect when swapped first and when swapped last; the difference measures its interactions | about 4n | 16 / 32 |
+| Both ends, same order, plus single swaps each way (the October starting point) | Each slot's effect when swapped first and when swapped last; the difference measures its interactions | about 4n | 16 / 32 |
 | **Shapley** (all orders averaged) | φᵢ = Σ over S ⊆ N∖{i} of \|S\|!(n−\|S\|−1)!/n! · [*v*(S ∪ {i}) − *v*(S)]; sums to *v*(B) − *v*(A); independent of order | 2ⁿ | 16 / 256 |
 | Sampled orders (permutation sampling) | Unbiased estimate of Shapley | about m(n − 1) for m orders | for n ≥ 10 |
 
@@ -218,7 +218,7 @@ Proposed:
 
 **Built** (3 Dec, analysis 28): the knobs are `ctx.knobs` for every slot factory (`common/knobs.py`; where each acts per model: `common/swaps/README.md`, "Knobs"), and `common/swaps/refit.py` fits them per hybrid and parameter-set pair (a 3 × 3 log-knob design with 3 seeds to 2022, a quadratic emulator per target, the stopping rule's four parts scored with `targetfit.score()`, staged). The score's weights and tolerances are provisional (analysis 28).
 
-**Endpoint identity** (**Decided**, `prompts.md`, 27 Oct): a fully swapped hybrid equals the rebuilt target model exactly. Check it by comparing results, every result array equal, with the same seed and module order (**Decided**, `prompts.md`, Starsim v4 notes; `sim.hash()` is gone). This is a unit test of the runner, separate from fidelity (each rebuilt model against its original, P1/P2). Proposed tests:
+**Endpoint identity** (**Decided** 27 Oct): a fully swapped hybrid equals the rebuilt target model exactly. Check it by comparing results, every result array equal, with the same seed and module order (**Decided**, Oct; `sim.hash()` is gone). This is a unit test of the runner, separate from fidelity (each rebuilt model against its original, P1/P2). Proposed tests:
 
 1. **Both endpoints**, for every path: `build(all A)` equals A's own `make_sim`, and `build(all B)` equals B's, for 3 cells. Short horizon (to 1995) on every change, and the full horizon once per milestone.
 2. **Adapters are inert:** an adapter is inserted only when a consumer and its provider come from different models. Test 1 catches any that leak.
@@ -231,13 +231,13 @@ Proposed:
 
 | Model or module | Random numbers | CRN across hybrids |
 |---|---|---|
-| STIsim modules (`sti.HIV`, interventions) | Starsim distributions, per agent (per-agent CRN streams: Starsim PR #1538, `prompts.md`) | Yes, while agents and distribution names are the same |
+| STIsim modules (`sti.HIV`, interventions) | Starsim distributions, per agent (per-agent CRN streams: Starsim PR #1538) | Yes, while agents and distribution names are the same |
 | `StructuredSexual` | Starsim | Not when people are born or die (`plan.md`, risks) |
 | Condensed cascade deliveries | Starsim (`coverage=`, `delay=`); the holder's own draws (flows, ANC, ART arm) by person (common/crn.py, analysis 41) | Yes |
 | EMOD′ (`EmodDemography`, `EmodRisk`, `EmodHIV`, `EmodCascade`) | Starsim distributions by slot, or each person's stream for the step (common/crn.py; analysis 41; before it, one NumPy stream per module, by position) | Yes, while agents are the same (newborns need `crn_newborns`, starsim#1680) |
 | `EmodNetwork` | Each person's draws (analysis 41; before it, Numba's global `np.random`) | Yes for each person's draws; who matches whom still depends on the queue (analysis 41) |
 | Optima′ ODE | Deterministic | Not needed |
-| Optima′ as agents | Declared engine; draws are keyed by transitions | Changes whenever the set of transitions changes (`prompts.md`) |
+| Optima′ as agents | Declared engine; draws are keyed by transitions | Changes whenever the set of transitions changes |
 | Optima′ as modules | Each person's draws (analysis 41); births have mothers, arrivals the resident they copy | Yes, while agents are the same (with `crn_newborns`, also those made in the run) |
 | EMOD itself | AES counter per node | None: compared only in distribution |
 
@@ -284,8 +284,8 @@ scenario: null                  # 'interruption' etc. from January
 | EMOD′, compiled / literal campaign | 96 s / 60 s | analysis 05 |
 | HIVsim, 10,000 agents, 1985–2021 | 10 s alone, 20–30 s with 150 at once | hivsim_malawi experiments 01–02 |
 | EMOD′, 1960.5–1985 burn-in | 10 s (13 MB saved; 0.4 s to load; then 60 s to 2025) | analysis 11 |
-| Optima′ ODE, dt 0.02 | Seconds (plus 30–75 s of R0 at `verbose>=1`) | `archive/optima_prime_plan.md` |
-| Optima′ as agents | See `docs/readouts/2026-11-10_sprint3/model_stats.md` | analysis 20 |
+| Optima′ ODE, dt 0.02 | Seconds (plus 30–75 s of R0 at `verbose>=1`) | analysis 20 |
+| Optima′ as agents | See analysis 20 | analysis 20 |
 
 Budget per path, assuming about 2 min per hybrid run:
 
@@ -345,7 +345,7 @@ Then, for sprint 8: the other direction (EMOD′ → HIVsim, which needs the rat
 | HIVsim at 10,000 agents differs from HIVsim at 1% beyond noise | Make the agent number its own step at the end of HIVsim paths |
 | Weak CRN for EMOD′ modules makes Δs noisy | More seeds (cheap); optionally move EMOD′'s streams to Starsim distributions |
 | Numba's global random stream is shared between EmodNetwork and other Numba code | Check in step 3; give EmodNetwork its own Numba generator state |
-| Starsim re-pin changes HIVsim or Optima′ results | Rerun the fidelity checks (step 1); pin deliberately (**Decided**, `prompts.md`) |
+| Starsim re-pin changes HIVsim or Optima′ results | Rerun the fidelity checks (step 1); pin deliberately (**Decided**, Oct) |
 
 ## Decisions
 

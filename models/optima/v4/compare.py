@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np, sciris as sc
 import optima_prime as opp
 
-REFS = Path(__file__).resolve().parents[1] / 'reference' / 'component_refs.obj'
+REFS = Path(__file__).resolve().parents[3] / 'raw_results' / 'optima_ref' / 'component_refs.obj' # Not committed: models/optima/reference/component_ref.py makes it
 COMPONENTS = dict(A=('demography', 'natural_history'), B=('demography', 'natural_history', 'transmission'), C=('demography', 'natural_history', 'transmission', 'cascade'), D=('demography', 'natural_history', 'transmission', 'cascade', 'treatment'), E=('demography', 'natural_history', 'transmission', 'cascade', 'treatment', 'mtct'))
 WINDOWS = dict(A=(1991, 2000), B=(1991, 2020), C=(1991, 2020), D=(1991, 2020), E=(1991, 2020)) # Without transmission (A), people with HIV die out: compare while there are some
 

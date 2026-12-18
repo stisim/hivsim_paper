@@ -58,10 +58,10 @@ project:
     - analyses/38_hivsim_bridges/README.md
     - analyses/39_step3_network/README.md
     - analyses/40_newborn_crn/README.md
+    - analyses/41_crn_safe/README.md
     - analyses/43_synth_diagnostics/README.md
     - docs/README.md
     - docs/interim/README.md
-    - docs/readouts/2026-11-10_sprint3/README.md
     # END generated: readmes
 
 website:
@@ -271,6 +271,8 @@ website:
               text: "39: Step 3 of the network swap: EMOD′'s actual network in …"
             - href: analyses/40_newborn_crn/SUMMARY.md
               text: "40: Common random numbers for newborns"
+            - href: analyses/41_crn_safe/SUMMARY.md
+              text: "41: EMOD′ and Optima′ with draws by person"
             - href: analyses/43_synth_diagnostics/SUMMARY.md
               text: "43: Why Synthesis′ differs from published Synthesis for …"
             # END generated: analyses-sidebar
@@ -286,8 +288,6 @@ website:
           text: The proposal
         - href: docs/core_question.md
           text: The core question
-        - href: docs/narrative_draft.md
-          text: Draft introduction
         - section: Design
           contents:
             - docs/components.md
@@ -300,14 +300,10 @@ website:
             - docs/interim/figures_decomposition.md
             - docs/interim/networks/figures_networks.md
             - docs/interim/art_side/art_side.md
-        - section: Plan and status
+        - section: Plan
           contents:
             - docs/plan.md
-            - docs/status_2026-12-03.md
-            - docs/readouts/2026-11-10_sprint3/README.md
-            - docs/readouts/2026-11-10_sprint3/model_stats.md
-            - docs/prompts.md
-            - docs/cleanup_2026-12-13.md
+            - docs/readouts/2026-12-18_sprint9.md
         - section: The models as found
           contents:
             - docs/emod_inventory.md

@@ -1,16 +1,13 @@
 """
 No large files in git: every tracked file is under 2 MB (run outputs go in raw_results/, which is ignored; large inputs are
-kept out of the repo). The two Optima reference exports are the only exceptions, pending a decision on where to keep them.
+kept out of the repo: Optima's full reference exports are made from the project file, models/optima/reference/export_ref.py).
 """
 import subprocess
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 LIMIT = 2_000_000 # bytes
-ALLOWED = {
-    'models/optima/reference/optima_malawi_ref.obj', # Optima′'s inputs and Optima's calibrated run (6.6 MB, zstd)
-    'models/optima/reference/component_refs.obj', # Optima's component references for the acceptance checks (7.1 MB, zstd)
-}
+ALLOWED = set()
 
 
 def test_no_large_files():

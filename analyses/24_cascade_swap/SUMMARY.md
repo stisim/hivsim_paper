@@ -35,7 +35,7 @@
 | Sexual transmissions | 28.7k | −4.3k / −2.6k | −4.0k |
 | Shares, % | 42.1 / 39.3 / 12.7 / 5.8 | −13.7 / −20.9 / +20.7 / +13.9 (set 0); −14.1 / −16.3 / +17.9 / +12.5 (sets 25, 50) | −13.4 / −25.8 / +19.2 / +19.9 |
 
-2024: ODE −3.8k (set 0), agents −2.8k (−3.9, −1.7). The agents count more as interrupted than the ODE, because their ever-treated tracer also counts people sent back to uptake or care after ART. Reference ODE runs in 2020: without VMMC/PrEP flows 27.9k new infections (against 27.1k); copied-bug EMOD table 88.0k new infections and 65.7% interrupted.
+2024: ODE −3.8k (set 0), agents −2.8k (−3.9, −1.7). The agents count more as interrupted than the ODE, because their ever-treated tracer also counts people sent back to uptake or care after ART. Reference ODE runs in 2020: without VMMC/PrEP flows 27.9k new infections (against 27.1k); as-written EMOD table 88.0k new infections and 65.7% interrupted.
 
 ## How much of the gap the cascade carries (2020)
 
@@ -135,7 +135,7 @@ The extra mother-to-child infections that remain (+37k in 2001–2004) are also 
 
 The table above is now the headline (direction 1 at the top, rerun 10 Nov with PMTCT on by default; identical numbers).
 
-**Slot-boundary questions for Robyn:**
+**Slot-boundary questions:**
 1. Is PMTCT in C? Both models treat it as cascade, so here it goes with C. Decided 10 Nov: yes, on by default for Optima's C slot.
 2. Decided 10 Nov: PMTCT on for Optima's cascade on agent hosts, with Optima's denominator (diagnosed women giving birth, on ART or not).
 3. EMOD's VMMC and PrEP: C (they leave, as in the main arm) or prevention outside C (kept, as in 1sp)? They don't matter before 2011.

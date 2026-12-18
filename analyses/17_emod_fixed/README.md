@@ -1,6 +1,6 @@
 # 17: EMOD′ with its copied input-file issues fixed
 
-`docs/swap_design.md` D10 (Robyn: a fixed variant of EMOD′ is needed, as extra steps on EMOD paths). EMOD′ copies the published EMOD-HIV Malawi model's input-file issues (decided 3 Nov), so it reproduces Daniel's published model. This analysis gives each bug that matters for the outputs an off-by-default fix, exposes "EMOD′ fixed" to the runner as a model, and measures what each fix does.
+`docs/swap_design.md` D10 (Robyn: a fixed variant of EMOD′ is needed, as extra steps on EMOD paths). EMOD′ copies the published EMOD-HIV Malawi model's input-file issues (decided 3 Nov), so it reproduces Daniel's published model. This analysis gives each input-file issue that matters for the outputs an off-by-default fix, exposes "EMOD′ fixed" to the runner as a model, and measures what each fix does.
 
 **Question:** what does each fix, and the fixed variant, do to the outputs and to the fit to the common targets, with the calibrated parameters left as they are?
 
@@ -17,7 +17,7 @@
 
 Not fixed: the calibrated parameters with no effect (4: which value was meant is unknown), the ART-mortality draw rule (7: EMOD behaviour), the 1% truncation of NChooser targets (8: a scale choice), test-and-treat from 2006/7 (9: a modelling choice), and PrEP's exclusion (about 10 agents).
 
-**The variant:** `models/emod/v4/components_fixed.py` is EMOD′ with Daniel's two fixes (`mortality`, `reenrol`). It re-exports EMOD′'s factories, so the runner and `own()` treat it as EMOD′, and each slot's fixes come with its parameter set: `mortality` is in D's, `reenrol` in C's. So a path `{'from': 'emod', 'to': 'emod_fixed', 'slots': ['D', 'C']}` with `models: {'emod_fixed': 'models/emod/v4/components_fixed.py'}` swaps "bug fixed" in as steps (D: mortality; C: re-enrolment). For the single fixes this analysis has one small factory file each (`variants/`).
+**The variant:** `models/emod/v4/components_fixed.py` is EMOD′ with Daniel's two fixes (`mortality`, `reenrol`). It re-exports EMOD′'s factories, so the runner and `own()` treat it as EMOD′, and each slot's fixes come with its parameter set: `mortality` is in D's, `reenrol` in C's. So a path `{'from': 'emod', 'to': 'emod_fixed', 'slots': ['D', 'C']}` with `models: {'emod_fixed': 'models/emod/v4/components_fixed.py'}` swaps "issues fixed" in as steps (D: mortality; C: re-enrolment). For the single fixes this analysis has one small factory file each (`variants/`).
 
 **Checks first:**
 - Default unchanged: `build(all EMOD′)` from the runner, set 0 seed 1 to 2025, every result array and analyzer table identical to the parent commit (`tests/` and `common/swaps/tests` pass).

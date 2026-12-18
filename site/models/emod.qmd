@@ -61,4 +61,4 @@ ART's effect sizes (infectiousness 0.04 suppressed after a 6-month ramp, 0.65 no
 
 - Reference settled (analysis 30). EMOD′ on the 2023 campaign, and its fidelity rechecked: January.
 - Swapped with Optima′ (C, H, C+H, both ways: analyses 24, 27–29, 33), into HIVsim (all parts, analysis 16), and its measured mixing into Optima′ (analysis 36).
-- Open: making EMOD′'s random streams safe for common random numbers would change all EMOD′ runs and the identity tests; a decision for Robyn (analysis 40).
+- EMOD′'s draws are per person since analysis 41 (merged 17 Dec 2026), so swaps involving its parts are paired under common random numbers.

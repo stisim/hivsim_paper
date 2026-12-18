@@ -59,10 +59,6 @@ We judge the method to work if each of these steps can be carried out and gives 
 
 Recorded in `docs/components.md`: failure on ART belongs to the disease, re-suppression to interventions; where HIVsim lacks a feature the other models have, it's added as an intervention; Optima gets a network from its mixing matrices (level 2), and the network swap goes through the other model's measured mixing; mother-to-child transmission belongs to the disease; outputs use current sex workers and clients; Optima hybrids start in 1990; infectiousness from another model's disease is relative to its own untreated chronic stage; Optima's PMTCT, infant diagnosis and PrEP move into its interventions; Optima′ signed off. Open: where ART's effect sizes sit (disease or intervention; EMOD and HIVsim put them in the intervention, Optima in the disease).
 
-## What's left (January to March)
+## What's left
 
-- Rebuild EMOD′ on the 2023 campaign (the published reference) and recheck its fidelity.
-- Complete the core path: population both ways and the network into EMOD′ (seeding, transmission and the network into Optima′ are done: analyses 36, 37, 39); endpoint identity EMOD′ ↔ Optima′; the Shapley decomposition with intervals.
-- HIVsim as a third model: its interventions as a table, its reference refit; HIVsim ↔ Optima′.
-- The treatment-interruption scenarios (2026–2035) and the intervention ranking.
-- Manuscript and submission by 31 March 2027.
+Since 17 Dec 2026 the plan is in [plan.md](../plan.md), "The explorer in January": the swap explorer first (time series, and the percentage of a difference between two models due to each part), with the runs it needs (the complete EMOD′ ↔ Optima′ lattice, an intervention effect, a reference network); scope and timing are open.

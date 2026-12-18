@@ -36,7 +36,7 @@
 - The runner's build equals `components.make_sim()` exactly: 0 results differ, seed 1, 1990–1995; 3,556 sexual transmissions logged in both (`runner_identity.txt`).
 - Repo suite: 41 passed (`logs/tests.log`).
 
-## Decisions for Robyn
+## Decisions
 
 1. **Keep Optima's order (the cascade doesn't see the dying) as the modules' default?** Proposed: yes, since it is Optima's ODE's order.
    - Its cost is a small on-ART and transmission difference from Optima′ declared (+0.1% and +0.7%), which is not the reference.

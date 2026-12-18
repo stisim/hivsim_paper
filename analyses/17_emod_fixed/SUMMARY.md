@@ -15,7 +15,7 @@
 
 - **Default unchanged:** `build(all EMOD′)`, set 0, seed 1, to 2025, equals the parent commit (da52324) in all 162 result arrays and every analyzer table. `tests/` and `common/swaps/tests` pass (19/19).
 - **Translation of `reenrol` checked:** the literal campaign interpreter with Daniel's event agrees with the condensed cascade (5 seeds each; 2020 OffART share 0.069 in both, ART coverage 0.795 vs 0.802; `outputs/literal_vs_condensed.csv`).
-- **Runner:** `models/emod/v4/components_fixed.py` is EMOD′ with Daniel's two fixes (`models: {'emod_fixed': 'models/emod/v4/components_fixed.py'}`). It re-exports EMOD′'s factories, and the fixes travel with each slot's parameter set (`mortality` with D, `reenrol` with C), so a path `emod → emod_fixed` over D and C gives "bug fixed" as two steps (not yet run). Single-fix variants are in `variants/`.
+- **Runner:** `models/emod/v4/components_fixed.py` is EMOD′ with Daniel's two fixes (`models: {'emod_fixed': 'models/emod/v4/components_fixed.py'}`). It re-exports EMOD′'s factories, and the fixes travel with each slot's parameter set (`mortality` with D, `reenrol` with C), so a path `emod → emod_fixed` over D and C gives "issues fixed" as two steps (not yet run). Single-fix variants are in `variants/`.
 
 **Runs:** 9 variants × Daniel's sets 0, 25, 50 × 10 seeds = 270 runs through the runner, each resumed from its own 1985 burn-in; no errors; every run took off. Outputs: `outputs/effects.csv`, `fig3a.csv`, `yearly.csv`, `scores.csv`, `literal_vs_condensed.csv`, `variants_set{000,025,050}.png`; `outputs/fig3a_published.csv` is a copy of `common/fig3a_malawi.csv`.
 

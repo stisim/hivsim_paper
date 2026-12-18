@@ -30,7 +30,7 @@ def optima_scale():
     sys.path.insert(0, str(REPO / 'models' / 'optima' / 'v4'))
     import modules as om
     import components as oc
-    return om.ref().raw['people'][:, :, 0].sum()/oc.N_AGENTS
+    return om.ref().people0.sum()/oc.N_AGENTS
 
 
 def quantities(y, scale):

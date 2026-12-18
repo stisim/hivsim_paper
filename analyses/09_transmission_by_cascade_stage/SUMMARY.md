@@ -1,6 +1,6 @@
 # 09: Transmissions by the source's cascade stage, EMOD against EMOD′ — summary
 
-**Answer:** EMOD′ with the condensed cascade reproduces EMOD's split of transmissions by the source's cascade stage, within run-to-run noise. Over 1995–2024, 133 of 144 coarse cells (category × year) are within 2 standard errors. The exceptions are 2001–2003 (diagnosed, never on ART: EMOD′ 0.7–1.0 points higher, z 3.5–5.2) and a few single years, each under 0.7 points. In both models, transmission from people who interrupted ART rises from 7% in 2010 to 50% in 2020 and 54–55% in 2024. That is 2.5–3 times the top of MIHPSA Malawi's range across models (8.4–20.1%). The cause is EMOD's dropout loop (`docs/emod_inventory.md`, problem 1), which EMOD′ copies, so this endpoint is dominated by a known bug in the reference model.
+**Answer:** EMOD′ with the condensed cascade reproduces EMOD's split of transmissions by the source's cascade stage, within run-to-run noise. Over 1995–2024, 133 of 144 coarse cells (category × year) are within 2 standard errors. The exceptions are 2001–2003 (diagnosed, never on ART: EMOD′ 0.7–1.0 points higher, z 3.5–5.2) and a few single years, each under 0.7 points. In both models, transmission from people who interrupted ART rises from 7% in 2010 to 50% in 2020 and 54–55% in 2024. That is 2.5–3 times the top of MIHPSA Malawi's range across models (8.4–20.1%). The cause is EMOD's dropout loop (`docs/emod_inventory.md`, problem 1), which EMOD′ copies, so this endpoint is dominated by a known input-file issue in the reference model.
 
 Versions: emod-hiv 2.37.0 binary; Starsim v4 at ebd52c1a (Numba kernels, since the checkout's Rust kernels are stale, as in analyses 05–08); branch `emod-transmission`. Runs: parameter sets 0, 25, …, 225 × seeds 1–5 = 50 runs per model, to 2025.
 
@@ -48,7 +48,7 @@ Transmissions from 2000 are counted by `floor(YEAR)` × source sex × source 5-y
 - **Diagnosed, not on ART:** transmissions after diagnosis minus transmissions after the first ART start, as two separate counts.
 - **On ART < 6 months after first initiation, CD4 at initiation < 200 or ≥ 200:** after the first start, before the first dropout (or with none), within 0.5 years.
 - **On ART < 6 months after re-initiation:** the latest start k ≥ 2 before the transmission, with dropout k after the transmission or none, within 0.5 years; split by CD4 at that start.
-- **On ART, VL suppressed or not:** currently on ART (the latest start, with its dropout not yet), split by fixed shares, which are not model output. `fun.onart.vl` assigns 8% suppressed and 92% not, while the under- and over-6-month versions assign 92% suppressed (a bug).
+- **On ART, VL suppressed or not:** currently on ART (the latest start, with its dropout not yet), split by fixed shares, which are not model output. `fun.onart.vl` assigns 8% suppressed and 92% not, while the under- and over-6-month versions assign 92% suppressed (a point to clarify).
 - **On ART < 6 months or > 6 months, by VL:** as above, split at 0.5 years since the latest start.
 - **Dropped out (all):** the latest dropout k before the transmission, with start k+1 after it or none.
 - **Dropped out, first interruption:** the same with k = 1.

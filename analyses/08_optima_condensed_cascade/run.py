@@ -147,7 +147,7 @@ def optima_one(variant):
     sys.path.insert(0, str(repo / 'common'))
     import optima_prime as opp, compare as cmp
     import optima_targets, targetfit
-    ref = opp.load()
+    ref = opp.load(full=True)
     kw = dict(VARIANTS[variant])
     if kw.pop('cascade', False):
         kw['cascade'] = params()

@@ -48,11 +48,11 @@ So the fix pairs newborns, and stocks and HIV deaths gain (paired variance 1.2�
 | Model or module | Random numbers | Pairing across hybrids |
 |---|---|---|
 | STIsim modules (HIVsim's disease and interventions), condensed cascade deliveries | Starsim distributions, per agent | Yes, while agents and distribution names are the same |
-| EMOD′ (demography, people, network) | Positional NumPy streams per module | Weak: draws shift to other people as soon as the population differs |
-| Optima′ as agents (modules, host, acts) | Positional NumPy streams; births are Poisson counts with no mothers | Weak; births cannot be paired by mother |
+| EMOD′ (demography, people, network, disease, cascade) | Starsim distributions, per agent (analysis 41) | Yes |
+| Optima′ as agents (modules, host, acts) | Starsim distributions, per agent; births and arrivals have a parent (analysis 41) | Yes |
 | Optima′ as equations | Deterministic | Not needed |
 | EMOD itself | Its own generator | None: compared only in distribution |
 
-: From [swap_design.md](../docs/swap_design.md) §3 and analysis 40, "Remaining leaks".
+: From [swap_design.md](../docs/swap_design.md) §3 and analyses 40–41. Since 17 Dec 2026 the repo is on Starsim 4.0.3, where newborns' slots come from their parent's by default (from PR #1680).
 
-Making EMOD′'s and Optima′'s streams safe for common random numbers would change all their runs and break the identity tests against older commits; it is a decision for Robyn. Until then, steps involving EMOD′ or Optima′ parts are sized by unpaired variance. Endpoint identity needs only reproducibility, which every module has.
+Analysis 41 made EMOD′'s and Optima′'s draws per person, so steps involving their parts are paired too: the variance reduction in the C+H swaps rose from about 1.1–1.6 to 1.5–2.4 for counts, with shares still near 1 ([analysis 41](../analyses/41_crn_safe/SUMMARY.md)). Endpoint identity needs only reproducibility, which every module has.

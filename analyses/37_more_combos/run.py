@@ -80,7 +80,7 @@ def state_table():
     df.to_csv(ms.TABLE, index=False, float_format='%.6g')
     r = om.ref()
     assert [s for s in r.settings['statelabels']] == ms.STATES, 'Optima\'s state labels differ from measured_state.STATES'
-    p0 = r.raw['people'][:, :, 0]
+    p0 = r.people0
     L = [f'EMOD′\'s state at the end of 1989 (measured at {float(np.load(sorted(STATE.glob("*.npz"))[0])["at"]):.3f}) on Optima\'s populations: {sum(len(v) for v in runs.values())} runs; table {ms.TABLE.relative_to(REPO)}, {len(df)} rows', '']
     L.append('Prevalence (all ages, %) and share of PLHIV by place, EMOD′ by set and pooled, and Optima\'s own 1990 state')
     places = ['undx', 'dx', 'care', 'lost', 'usvl', 'svl']

@@ -93,7 +93,7 @@ def measure(ref, targets):
 
 def main():
     targets = targetfit.load_targets()
-    ref = sc.load(here / 'optima_malawi_ref.obj')
+    ref = sc.load(here.parents[2] / 'raw_results' / 'optima_ref' / 'optima_malawi_ref.obj') # The full export (export_ref.py)
     expdir = root / 'analyses' / '01_reference_fits'
     (expdir / 'outputs').mkdir(parents=True, exist_ok=True)
     row = dict(i=0, kind='sample', pars=dict(parset='20220912'), values=measure(ref, targets))

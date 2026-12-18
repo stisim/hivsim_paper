@@ -1,4 +1,4 @@
-"""Export the Optima Malawi inputs (simpars at dt=0.2) and the calibrated run's compartment-level outputs, for building and checking Optima′."""
+"""Export the Optima Malawi inputs (simpars at dt=0.2) and the calibrated run's compartment-level outputs, for building and checking Optima′: the slim file Optima′ runs from (here, committed) and the full export for the checks (raw_results/optima_ref/, not committed)."""
 import numpy as np, sciris as sc
 import optima as op
 
@@ -29,5 +29,9 @@ out = dict(
     years=res.tvec,
 )
 out = plain(out)
-sc.save('optima_malawi_ref.obj', out)
-print('people', raw['people'].shape, 'saved', sc.prettyfilesize('optima_malawi_ref.obj') if hasattr(sc, 'prettyfilesize') else '')
+import os
+os.makedirs('../../../raw_results/optima_ref', exist_ok=True)
+sc.save('../../../raw_results/optima_ref/optima_malawi_ref.obj', out) # The full export, for the checks against Optima (7 MB: not in git)
+slim = {k: v for k, v in out.items() if k != 'raw'} | dict(people0=np.asarray(out['raw']['people'])[:, :, 0], popkeys_raw=out['raw']['popkeys'])
+sc.save('optima_malawi_ref.obj', slim) # What Optima′ needs (committed, 0.7 MB)
+print('people', raw['people'].shape)

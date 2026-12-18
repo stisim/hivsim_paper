@@ -12,7 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from common.cascade.rates import CompartmentalCascade # noqa: E402
 
 REF_DT = 0.2 # The step Optima's Malawi project was calibrated at
-REFFILE = Path(__file__).resolve().parents[1] / 'reference' / 'optima_malawi_ref.obj'
+REFFILE = Path(__file__).resolve().parents[1] / 'reference' / 'optima_malawi_ref.obj' # Committed (0.7 MB)
+FULLDIR = Path(__file__).resolve().parents[3] / 'raw_results' / 'optima_ref' # Not committed
+FULLFILE = FULLDIR / 'optima_malawi_ref.obj'
+FULL_HOWTO = 'Make it from the project file: cd models/optima/reference && conda run -n optima python export_ref.py (and component_ref.py for component_refs.obj).'
 CD4 = ['acute', 'gt500', 'gt350', 'gt200', 'gt50', 'lt50']
 UNTREATED = ['undx', 'dx', 'care', 'lost'] # Cascade states not on ART
 OPTIONS = sc.objdict(age_skip=True, age_scale=1.0, risk=True, skip_scale=1.0) # For checks: Optima's ageing band-skip, and a factor on ageing rates
@@ -30,8 +33,16 @@ def state_counts(sim, names):
     return np.array([eng.y[eng.state_comps[n]].sum(axis=0) for n in names])
 
 
-def load(reffile=REFFILE):
-    """ Optima's inputs (simpars at dt=0.2) and its calibrated run """
+def load(reffile=None, full=False):
+    """
+    Optima's inputs (simpars at dt=0.2), its 1990 state (`people0`: states × populations) and its calibrated run's totals
+    and outputs by population. With `full`, the whole export, with Optima's compartments at every step (`raw`), which only
+    the checks against Optima need: it is too large for git, so it is made from the project file (`FULL_HOWTO`).
+    """
+    if reffile is None:
+        reffile = FULLFILE if full else REFFILE
+    if not Path(reffile).exists():
+        raise FileNotFoundError(f'{reffile} is missing. {FULL_HOWTO}')
     return sc.objdict(sc.load(reffile))
 
 
@@ -473,7 +484,7 @@ def make_disease(ref, components=('demography', 'natural_history'), cascade=None
             trs[f'risk_{pops[j]}_{pops[i]}'] = ss.transfer(dict(pop=(pops[j], pops[i])), rate=ss.peryear(1)*inp.series(r/REF_DT*size[i]/size[j])) # Balanced: as many move back (population sizes are forced)
 
     # Initial state: Optima's own, as the share of each population in each state
-    people0 = ref.raw['people'][:, :, 0]
+    people0 = ref.people0
     shares0 = people0/people0.sum(axis=0)
     init = {name: inp.by(shares0[i]) for i, name in enumerate(names) if shares0[i].any()}
 
@@ -623,7 +634,7 @@ def make_sim(ref=None, components=('demography', 'natural_history'), dt=0.02, en
         cascade = cascade.with_uptake(knobs.get('art_uptake', 1.0))
     cx = table_cascade(ref, cascade) if cascade is not None and not isinstance(cascade, CompartmentalCascade) else cascade
     dis, st = make_disease(ref, components, cascade=cx, flows=flows)
-    total = ref.raw['people'][:, :, 0].sum()
+    total = ref.people0.sum()
     interventions = [ForcePopsize(ref, name='force_popsize')] if 'demography' in components and ref.simpars['forcepopsize'] else []
     if 'treatment' in components and (cx is None or cx.targets):
         interventions.append(CascadeTargets(ref, cx=cx if cx is not None else None, name='cascade_targets'))

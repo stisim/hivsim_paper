@@ -167,6 +167,6 @@ def make_sim(ref=None, components=('demography', 'natural_history', 'transmissio
     cx = opp.table_cascade(ref, cascade) if cascade is not None else None
     dis, st = opp.make_disease(ref, components, extra=fp.transitions if fp else None, cascade=cx, table_moves=False)
     interventions = ([CascadeTargets(ref, name='cascade_targets')] if 'treatment' in components and cx is None else []) + list(interventions)
-    total = ref.raw['people'][:, :, 0].sum()
+    total = ref.people0.sum()
     agents = dict(n_agents=n_agents, rand_seed=rand_seed) if solver == 'abm' else {}
     return ss.Sim(dis, interventions=interventions, solver=solver, start=1990, stop=end, dt=dt, total_pop=total, verbose=0, **agents, **kwargs)

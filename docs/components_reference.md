@@ -17,7 +17,7 @@ Once the boundaries in §2 and the decisions in §7 are agreed, the swaps themse
 **Conventions.**
 - **Decided** cites who and when. Everything else is proposed.
 - Short paths: `emod/` = `models/emod/v4/`, `optima/` = `models/optima/v4/`, `hivsim/` = `models/hivsim/`, `sti/` = STIsim's `stisim/`, `cascade/` = `common/cascade/`, `swaps/` = `common/swaps/`.
-- Each model has three layers in each slot (**Decided**, `prompts.md`, 27 Oct): **mechanism** (the logic), **inputs** (data and time series), **parameters** (named values, fitted or fixed).
+- Each model has three layers in each slot (**Decided** 27 Oct): **mechanism** (the logic), **inputs** (data and time series), **parameters** (named values, fitted or fixed).
 
 ---
 
@@ -27,7 +27,7 @@ Once the boundaries in §2 and the decisions in §7 are agreed, the swaps themse
 
 **P2. One owner per piece of state.** Every state an agent carries (diagnosed, on ART, circumcised, FSW, ...) has one owning slot. Other slots read it through an interface; only the owner, or the owner's interface methods, write it. Where a model stores a state somewhere else for convenience (EMOD′ and Optima′ both keep the cascade's record inside H), that is allowed if only the owning slot's interface writes it. §4 lists every place this rule is broken today.
 
-**P3. Interfaces are ours, enforced by our tests.** Starsim doesn't enforce interfaces (**Decided**, `prompts.md`, Starsim v4 notes). Two interfaces exist in code: `CascadeHost` (`cascade/interface.py:18-113`, C's only route to anything else) and the H interface (`swap_design.md` §2.3a, implemented by `EmodH` and `OptimaH`). §2.9 proposes the rest.
+**P3. Interfaces are ours, enforced by our tests.** Starsim doesn't enforce interfaces (**Decided**, Oct). Two interfaces exist in code: `CascadeHost` (`cascade/interface.py:18-113`, C's only route to anything else) and the H interface (`swap_design.md` §2.3a, implemented by `EmodH` and `OptimaH`). §2.9 proposes the rest.
 
 **P4. Optional pieces default to "changes nothing".** A model's quirk that another model lacks (Optima's death-before-move products, Optima's pregnancy record) is an optional interface method whose default is the identity. A foreign module then runs unchanged.
 

@@ -74,7 +74,7 @@ def scales():
     """ People per agent: EMOD′'s SCALE; Optima′'s modules, its 1990 population over the agents (as sim.pop_scale) """
     oc = swaps.load_model('optima', CONFIG['models']['optima'])
     import modules as om # noqa: E402 (Optima′'s folder is on the path)
-    return dict(emod=100, optima=om.ref().raw['people'][:, :, 0].sum()/oc.N_AGENTS)
+    return dict(emod=100, optima=om.ref().people0.sum()/oc.N_AGENTS)
 
 
 def cells(cfg, arm):

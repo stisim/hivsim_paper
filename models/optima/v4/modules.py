@@ -149,7 +149,7 @@ class OptimaDR(ss.Demographics):
         self.forcing = bool(sp['forcepopsize'])
         b = opp.Births(r) # Optima's births and MTCT arithmetic (rates, effmtct, pmtcteff, numpmtct)
         self.rates, self.effmtct, self.pmtcteff, self.numpmtct = b.rates, b.effmtct, b.pmtcteff, b.numpmtct
-        people0 = r.raw['people'][:, :, 0]
+        people0 = r.people0
         self.fracs = people0.sum(axis=0)/people0.sum()
         self.transfers = self.make_transfers(sp)
         return
@@ -799,7 +799,7 @@ class OptimaS(ss.Intervention):
         sim = self.sim
         r = ref()
         names = [s.replace('-', '_') for s in r.settings['statelabels']]
-        people0 = r.raw['people'][:, :, 0]
+        people0 = r.people0
         shares = people0/people0.sum(axis=0) if self.shares is None else np.asarray(self.shares) # States × pops
         uids = sim.people.auids
         pop = pop_of(sim, uids) if self.labeller is None else self.labeller(sim, uids)

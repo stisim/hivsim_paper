@@ -90,7 +90,7 @@ All optional; the defaults leave both models bit-identical.
 8. **EMOD's C on 0.02-year steps:** the condensed cascade at every step (`every_step`), flows summed over nodes. Optima's people have no pregnancies, so EMOD's ANC testing and PMTCT don't happen. EMOD's PrEP acts on nothing (`ModulesHost.start_prep` is a no-op). EMOD's VMMC does act.
 9. **Name clash:** EMOD's C loads its own `extract_cascade` by path.
 
-## Decisions for Robyn
+## Decisions
 
 1. **Units of infectiousness (adapter 2).** This sets the size of H's effect on new infections.
    - Proposed: keep the relative form (H swaps shape, T keeps each model's calibrated level).

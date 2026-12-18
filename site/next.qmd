@@ -3,28 +3,29 @@ title: "Open questions and next steps"
 subtitle: "Remaining work, open decisions, and points to clarify with other model teams"
 ---
 
-## The plan to March 2027
+## The plan from January 2027
 
-From the [interim write-up](docs/interim/README.md), "What's left", and [plan.md](docs/plan.md), "Moved to January":
+Scope and timing are open and will be refined as the work goes ([plan.md](docs/plan.md), "The explorer in January"). The first priority is what the [swap explorer](explorer/index.qmd) shows:
 
 | Work | Why |
 |---|---|
-| Rebuild EMOD′ on the 2023 campaign (the published reference) and recheck its fidelity | EMOD′'s 2025 campaign gives totals 25–30% above the published figure (analysis 30) |
-| Complete the core path EMOD′ ↔ Optima′: seeding and transmission; the partnership network (step 3 of the network swap); population | About 10 points of "on ART" and "undiagnosed", and about 10k new infections, remain after C+H+N (analysis 36) |
-| Endpoint identity EMOD′ ↔ Optima′, and Shapley values over all parts with intervals | So far only C, H and N are swapped, and identity is shown only on HIVsim → EMOD′ |
-| HIVsim as a third model: its interventions as a table, its reference refit; HIVsim ↔ Optima′ | HIVsim's reference is not ready as an end point (provisional parameters, mortality on ART off when fitted) |
-| Synthesis′ and TLO (Starsim port) in the swaps: bridges to the others' parts | Both have their own runs only |
-| The deaths decomposition | The PLoS Med 2026 models are about fourfold apart on HIV deaths; the measured cascade differences point at where to look ([cascade](parts/interventions.qmd)) |
-| The treatment-interruption scenarios (2026–2035) and the intervention ranking (better testing against better retention) | The policy output the decomposition is for |
-| Manuscript and submission | By 31 March 2027 |
+| Time series in the explorer: each output by year, one colour per model, with hybrids added as lines | Differences between models change over time; a single year hides that |
+| The percentage of the difference between two models on an output due to each part, with intervals, over the years; uncalibrated and compensated side by side; one chosen order as a waterfall | The question the method is for: how much of the difference each assumption accounts for. Uncalibrated against compensated also tests whether parts offset each other in the outputs the models were fitted to |
+| Complete the lattice EMOD′ ↔ Optima′: population both ways, the network into EMOD′, C and H as separate parts; endpoint identity | The percentages need every subset of the parts; the current lattices are coarse or one-sided |
+| An intervention effect: the treatment-interruption scenario (2026–2035) on each model and hybrid | So the explorer shows where the models disagree on an intervention's effect, not only on the baseline |
+| A simple reference network as one more choice for the network part | A neutral point to compare each model's network against |
+| One worked example of structure against parameters: one model's part with the other's parameter values | To separate a part's structure from its values where it matters |
+| Review of the rebuilds by the original model teams, starting with condoms; for each model, the effect of the points to clarify beside the model as written | Before the rebuilds are relied on |
+| Rebuild EMOD′ on the 2023 campaign and recheck its fidelity; HIVsim as a third model; Synthesis′ and the TLO port in the swaps | As before (analysis 30, 38, 43) |
+
+Further out: other models (Goals and Spectrum), other countries, and priors, sensitivity analysis and value of information over each model's parameters.
 
 ## Open decisions
 
 | Decision | State | Where |
 |---|---|---|
-| Where ART's effect sizes sit: the disease or the intervention (decision 1) | Open; to settle with the HIVsim work in January. EMOD and HIVsim put them in the intervention, Optima in the disease; in the rebuilds as built they travel with H | [components.md](docs/components.md) |
-| Making EMOD′'s and Optima′'s random streams safe for common random numbers | For Robyn: it would change every EMOD′ and Optima′ run and break the identity tests against older commits | [analysis 40](analyses/40_newborn_crn/SUMMARY.md) |
-| Adopting Starsim's newborn fix (`ss.options.crn_newborns`, PR #1680) | Opt-in; turning it on changes every hybrid's ID and the draws of anyone born during a run | [analysis 40](analyses/40_newborn_crn/SUMMARY.md) |
+| Where ART's effect sizes sit: the disease or the intervention (decision 1) | Decided 17 Dec: the intervention, as in EMOD and HIVsim; Optima′'s move out of its disease (January) | [components.md](docs/components.md) |
+| Making EMOD′'s and Optima′'s random streams safe for common random numbers, and Starsim's newborn fix | Done 17 Dec: analysis 41 merged, on Starsim 4.0.3 (newborn slots from the parent by default) | [analysis 41](analyses/41_crn_safe/SUMMARY.md) |
 | Reporting Optima′'s own refit as a step of its own in compensated paths | Recommended by analysis 28; not yet done | [analysis 28](analyses/28_tier2_refit/SUMMARY.md) |
 | Reconciling Optima's acts between populations, needed for a two-sided network (level 3) | They differ by up to 13–21% between the two sides for regular and casual partners | [components.md](docs/components.md) |
 | MIHPSA's Optima project | If it becomes available, it replaces our 2022 project as the Optima reference | [plan.md](docs/plan.md) |

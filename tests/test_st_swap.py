@@ -37,7 +37,7 @@ def test_optima_s_own_shares_identity():
     import modules as om
     a = build(O, 1993)
     b = build(O, 1993)
-    p0 = om.ref().raw['people'][:, :, 0]
+    p0 = om.ref().people0
     s, = [i for i in b.pars.interventions if isinstance(i, om.OptimaS)]
     s.shares = p0/p0.sum(axis=0)
     a.run(); b.run()
@@ -86,7 +86,7 @@ def test_optima_s_in_emod():
     au = ppl.auids
     pop = pl.emod_label(sim, au)
     inf = h.infected.raw[au]
-    p0 = om.ref().raw['people'][:, :, 0]
+    p0 = om.ref().people0
     n = np.bincount(pop, minlength=len(pl.POPS))
     want = (p0/p0.sum(axis=0))[2:].sum(axis=0)*n
     got = np.bincount(pop[inf], minlength=len(pl.POPS))

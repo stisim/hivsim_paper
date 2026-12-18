@@ -35,7 +35,7 @@ Care states: **undx**; **dx**, diagnosed but not in care (the cascade's none, up
 - What follows a positive test: immediate ART (by sex), staging lost, linkage to ART if eligible, pre-ART if not, else back to dx; ANC tests staged with `p_stage`. Products of the table's probabilities.
 - ART arms: suppressive with `p_suppressive` by sex and age; the arm is kept (no failure or regain, as in the cascade).
 - Dropout from ART (exponential `dropout_delay`): lost for good, out, restart (with the arm drawn again), or back to dx.
-- The dropout trap: with `p_restart` 0, those out never restart; they return only to dx, at (1 − `p_lost`)(1 − `p_out`)/`dropout_delay`.
+- No route back to care after dropout: with `p_restart` 0, those out never restart; they return only to dx, at (1 − `p_lost`)(1 − `p_out`)/`dropout_delay`.
 - The Option B block (`blocked_if_staged`) and the PMTCT options: as expected efficacies by year.
 - Event-triggered testing at an event the host has as a transition: first symptoms split the progression into the symptomatic band; the infant test splits infected births.
 

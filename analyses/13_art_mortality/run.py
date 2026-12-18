@@ -299,7 +299,7 @@ MALAWI_VARIANTS = {
 
 def optima():
     """ Optima's calibrated Malawi run: HIV deaths per person-year by cascade state, and by CD4 band on suppressive ART """
-    ref = sc.load(repo / 'models/optima/reference/optima_malawi_ref.obj')
+    ref = sc.load(repo / 'raw_results/optima_ref/optima_malawi_ref.obj') # The full export (models/optima/reference/export_ref.py)
     st, raw = ref['settings'], ref['raw']
     t = np.asarray(raw['tvec'])
     labels = list(st['statelabels'])

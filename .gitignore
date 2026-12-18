@@ -4,17 +4,12 @@ __pycache__/
 .ipynb_checkpoints/
 raw_results
 raw_data/
+analyses/*/logs/
 .claude/
 analyses/26_optima_modules/outputs/runs/
 analyses/28_tier2_refit/scratch/
-analyses/28_tier2_refit/logs/
-analyses/27_h_swap/logs/
-analyses/29_h_refit/logs/
 analyses/34_optima_network/outputs/runs/
-analyses/34_optima_network/logs/
 analyses/35_tlo_port/outputs/runs/
-analyses/35_tlo_port/logs/
-analyses/36_network_swap/logs/
 
 # Run logs (local only)
 *.log
@@ -31,4 +26,3 @@ site/explorer/swap_explorer.html
 # Large files kept out of git (>2 MB): third-party reports, regenerable snapshots
 resources/*.pdf
 analyses/02_emod_network/outputs/snap.csv.gz
-analyses/43_synth_diagnostics/logs/

@@ -23,9 +23,9 @@ In this analysis we rebuild each model from the same kinds of swappable parts in
 - Each model's population, network, natural history and cascade become Starsim modules with documented interfaces, which can be reused, compared or recombined in other analyses: for example EMOD′'s network under another model's disease, or one cascade table run on three models' people.
 - Model comparison exercises (such as MIHPSA, which produced the two papers above) usually compare outputs. Swapping parts compares mechanisms, and indicates which differences in mechanism move which outputs. The same method may apply to other diseases and other sets of models, wherever they can be expressed in one framework.
 - The [side-by-side cascade](parts/interventions.qmd) measures, with the same definitions in every model, quantities that model descriptions only state: how long people wait between diagnosis and ART, how often they stop, how soon they come back.
-- The work has contributed fixes to Starsim and STIsim, for example common random numbers for newborns (Starsim PR #1680, opt-in through `ss.options.crn_newborns`; [analysis 40](analyses/40_newborn_crn/SUMMARY.md)).
+- The work has contributed fixes to Starsim and STIsim, for example common random numbers for newborns (Starsim PR #1680, on by default from Starsim 4.0.2; [analysis 40](analyses/40_newborn_crn/SUMMARY.md)).
 
-## Status (13 December 2026)
+## Status (17 December 2026)
 
 The [interim write-up](docs/interim/README.md) assesses whether the method works and concludes that it does, with caveats; the [results](results.qmd) page summarises the evidence.
 
@@ -38,7 +38,7 @@ The [interim write-up](docs/interim/README.md) assesses whether the method works
 | TLO (Starsim port) | Someone else's port, run unmodified; checked only against published numbers | [Models: TLO](models/tlo.qmd) |
 | Swaps EMOD′ ↔ Optima′ | Interventions (C), natural history (H), C+H, both ways, uncalibrated and compensated; the network into Optima′ through EMOD′'s measured mixing | [Results](results.qmd) |
 | Swaps HIVsim ↔ EMOD′ | All 16 subsets of D, RN, V and C, uncalibrated (768 runs, no errors); HIVsim's cascade ↔ Optima′'s both ways | [analysis 38](analyses/38_hivsim_bridges/SUMMARY.md) |
-| Full path EMOD′ ↔ Optima′ with endpoint identity, and Shapley over all parts | Not yet: population and the network into EMOD′ remain (January to March 2027) | [Next steps](next.qmd) |
+| Full path EMOD′ ↔ Optima′ with endpoint identity, and Shapley over all parts | Not yet: population and the network into EMOD′ remain | [Next steps](next.qmd) |
 | Endpoint identity | Shown on the HIVsim → EMOD′ path: both ends bit-identical (analysis 16) | [Method](method/index.qmd) |
 
 ## How to read this site
@@ -53,7 +53,7 @@ The [interim write-up](docs/interim/README.md) assesses whether the method works
 | [Analyses](analyses.qmd) | Every analysis, generated from its SUMMARY: question, answer, status |
 | [Explorer](explorer/index.qmd) | The swap explorer: pick which model fills each part and see the stored hybrid |
 | [Naming](docs/naming.md) | The names we use, strictly: a prime (′) marks our Starsim rebuild |
-| [Next steps](next.qmd) | Open questions, points to clarify with other teams, and the plan to March 2027 |
+| [Next steps](next.qmd) | Open questions, points to clarify with other teams, and the plan from January 2027 |
 | [Record](docs/README.md) | The repo's documents as they are: design, plan, status, inventories, scoping |
 
 **Names.** A name without a prime is the original model or its published results; a name with a prime is our Starsim rebuild: **EMOD′**, **Optima′**, **Synthesis′**. HIVsim is Starsim from the start, so it has no prime. **TLO (Starsim port)** is a port of TLO to Starsim by Cliff Kerr, which we run as it is; it is neither the original nor ours, so it has no prime either. Anything measured on our runs belongs to the model we ran ("EMOD′'s measured mixing"). The full rules are in [Naming](docs/naming.md).
@@ -76,7 +76,7 @@ The originals:
 
 ## Relationship to Starsim
 
-Everything runs on released [Starsim](https://starsim.org) 4.0.1 and STIsim 2.0.0 (analysis 33). Starsim's module types (demographics, networks, diseases, interventions, analyzers) are the parts; its per-agent random number streams make common random numbers possible; its agent engine runs Optima′ as agents. Where the work needed something Starsim did not do, the fix went upstream rather than into a workaround here: the agent engine's random-number leak found in analysis 14 (fixed in 4.0.0rc4), and common random numbers for newborns (analysis 40; Starsim PR #1680, opt-in). A common language for epidemic models is the subject of a related project, [lingua franca](https://starsim.org/lingua_franca/), whose site this one is modelled on. This work tests the idea on whole published HIV models.
+Everything runs on released [Starsim](https://starsim.org) (4.0.3 since 17 Dec 2026; analyses up to 41 on 4.0.1) and STIsim 2.0.0. Starsim's module types (demographics, networks, diseases, interventions, analyzers) are the parts; its per-agent random number streams make common random numbers possible; its agent engine runs Optima′ as agents. Where the work needed something Starsim did not do, the fix went upstream rather than into a workaround here: the agent engine's random-number leak found in analysis 14 (fixed in 4.0.0rc4), and common random numbers for newborns (analysis 40; Starsim PR #1680, opt-in). A common language for epidemic models is the subject of a related project, [lingua franca](https://starsim.org/lingua_franca/), whose site this one is modelled on. This work tests the idea on whole published HIV models.
 
 ## Project structure
 

@@ -334,7 +334,7 @@ All of these pathways are switched off for anyone whose `InterventionStatus` is 
 
 ## Implications for EMOD′ (Starsim v4 / STIsim)
 
-EMOD′ copies the problems above, so it reproduces the published model (decided 3 Nov; see `docs/prompts.md`, P1).
+EMOD′ copies the problems above, so it reproduces the published model (decided 3 Nov).
 
 **Probably easy:**
 

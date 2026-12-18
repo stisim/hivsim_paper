@@ -21,6 +21,7 @@ def switch_off(sp, what):
         sp['numtx'] = 0*sp['numtx']
     return sp
 
+OUT = '../../../raw_results/optima_ref/component_refs.obj' # Too large for git (7 MB)
 TESTS = sc.objdict(
     A = ['transmission', 'mtct', 'cascade', 'treatment'], # Demography and natural history only
     B = ['mtct', 'cascade', 'treatment'], # Plus transmission
@@ -51,6 +52,6 @@ if __name__ == '__main__':
         o, h = out[name]['original'], out[name]['harness']
         plhiv = lambda x: x['people'][2:].sum(axis=(0, 1))
         print(f'{name}: PLHIV 2000/2020 original {plhiv(o)[10]:.0f}/{plhiv(o)[30]:.0f}, harness {plhiv(h)[10]:.0f}/{plhiv(h)[30]:.0f}')
-    try:    old = sc.load('component_refs.obj') # Keep the tests not rerun
+    try:    old = sc.load(OUT) # Keep the tests not rerun
     except FileNotFoundError: old = {}
-    sc.save('component_refs.obj', sc.mergedicts(old, out))
+    sc.save(OUT, sc.mergedicts(old, out))
