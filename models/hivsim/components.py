@@ -156,7 +156,7 @@ RISK_PREV = [[0.001, 0.001], [0.010508, 0.012286], [0.070648, 0.150862]] # init_
 
 def seeding_for(pars, ctx):
     """ HIVsim's seeding (S) for another model's V, as a rule `seeding(hiv)` returning whom to infect, drawn with that
-    V's generator at its seeding step: sti.HIV's starting prevalence (`init_prev_data` × `rel_init_prev`). On
+    V's `u_seed` (by slot) at its seeding step: sti.HIV's starting prevalence (`init_prev_data` × `rel_init_prev`). On
     StructuredSexual, by its risk groups, sex and sex work, among the active (as `sti.init_prev_by_group`); on a network
     without them (EMOD′'s), by EMOD's Risk class and sex (`RISK_PREV`), among those past the network's debut """
     data = malawi.read('init_prev_hiv.csv').sort_values('sw') # sw rows last: they override the risk group's
@@ -178,7 +178,7 @@ def seeding_for(pars, ctx):
             net = sim.networks.emodnet
             p = np.asarray(RISK_PREV)[ppl.risk.raw[uids], ppl.female.raw[uids].astype(int)]
             p[ppl.emod_age.raw[uids]/365 < net.debut.raw[uids]] = 0
-        return uids[hiv.rng.random(len(uids)) < np.clip(p*rel, 0, 1)]
+        return uids[hiv.u_seed.rvs(uids) < np.clip(p*rel, 0, 1)]
     return seeding
 
 

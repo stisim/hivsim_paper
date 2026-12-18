@@ -24,6 +24,7 @@ from types import SimpleNamespace
 import numpy as np
 import starsim as ss
 from hiv import EmodT
+from common.crn import uniforms
 
 KIND_TYPE = np.array([2, 1, 3]) # Optima's kinds (reg, cas, com) as EMOD's types (network.TYPES: TRANSITORY, INFORMAL, MARITAL, COMMERCIAL)
 
@@ -37,12 +38,12 @@ class EmodTOnActs(EmodT):
     def __init__(self, inp, sti_share, net='optima_acts', **kwargs):
         super().__init__(inp, net=net, **kwargs)
         self.sti_share = np.asarray(sti_share, float)
+        self.u_sti = uniforms() # By slot (common/crn.py)
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
         self.sti_drawn = sim.people.add_state(ss.BoolArr('sti_drawn', default=False))
-        self.sti_rng = np.random.default_rng([sim.pars.rand_seed + 5, 11])
         return
 
     def age_years(self, uids):
@@ -58,7 +59,7 @@ class EmodTOnActs(EmodT):
         new = au[~self.sti_drawn.raw[au] & (ppl.age.raw[au] >= 15)]
         if len(new):
             p = self.sti_share[ppl.optima_pop.raw[new]]
-            self.sti[new[self.sti_rng.random(len(new)) < p]] = True
+            self.sti[new[self.u_sti.rvs(new) < p]] = True
             self.sti_drawn[new] = True
         return
 

@@ -23,6 +23,7 @@ import starsim as ss
 from acts import OptimaNetT
 from modules import leaving, pop_of
 from poplabel import emod_label
+from common.crn import uniforms
 
 
 class OptimaTOnEmod(OptimaNetT):
@@ -34,14 +35,14 @@ class OptimaTOnEmod(OptimaNetT):
     def __init__(self, inp, network='emodnet', **kwargs):
         super().__init__(network=network, **kwargs)
         self.inp = inp
+        self.u_birth = uniforms() # The mother's, by slot (common/crn.py), as EMOD′'s own T
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
-        from hiv import people_cofactors, stream # EMOD′'s (its folder is on the path with its D)
+        from hiv import people_cofactors # EMOD′'s (its folder is on the path with its D)
         sim.people.add_state(ss.IntArr('optima_pop', default=-1))
         self.pmtct, self.pmtct_until, self.prep_until, self.prep_eff = people_cofactors(sim)
-        self.mtct_rng = stream(sim, self.inp, 1)
         return
 
     def start_step(self):
@@ -64,7 +65,7 @@ class OptimaTOnEmod(OptimaNetT):
         m = dem.mothers
         p = np.where(hiv.on_art(m), h.Maternal_Infection_Transmission_Probability*h.Maternal_Transmission_ART_Multiplier,
                      h.Maternal_Infection_Transmission_Probability*(1 - np.where(self.pmtct_until.raw[m] >= self.t.now('year'), self.pmtct.raw[m], 0)))
-        hit = hiv.infected.raw[m] & (self.mtct_rng.random(len(m)) < p)
+        hit = hiv.infected.raw[m] & (self.u_birth.rvs(m) < p)
         hiv.infect(dem.born[hit], source=m[hit], route='birth')
         return
 

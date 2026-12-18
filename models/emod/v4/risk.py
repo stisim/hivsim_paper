@@ -14,8 +14,13 @@ EMOD′ Risk and sex work: the `Risk` individual property and the campaign event
 
 It runs as an intervention, after the network, as EMOD's campaign runs after its pair formation.
 """
+import sys
+from pathlib import Path
 import numpy as np
 import starsim as ss
+if str(Path(__file__).resolve().parents[3]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from common.crn import uniforms # noqa: E402
 
 LOW, MEDIUM, HIGH = 0, 1, 2
 
@@ -34,6 +39,7 @@ class EmodRisk(ss.Intervention):
             ss.FloatArr('t_uptake'),  # Year their Risk becomes HIGH
             ss.FloatArr('t_dropout'), # Year it becomes MEDIUM again
         )
+        self.u_low, self.u_sti, self.u_ever, self.u_delay, self.u_dropout = (uniforms() for _ in range(5)) # Each person's draws, by slot (common.crn)
         return
 
     def init_pre(self, sim):
@@ -41,7 +47,6 @@ class EmodRisk(ss.Intervention):
         self.node = sim.people.add_state(ss.IntArr('node', default=0))
         self.risk = sim.people.add_state(ss.IntArr('risk', default=-1))
         self.sti = sim.people.add_state(ss.BoolArr('sti', default=False))
-        self.rng = np.random.default_rng(sim.pars.rand_seed + 3)
         self.new_debuts = ss.uids()
         return
 
@@ -50,7 +55,7 @@ class EmodRisk(ss.Intervention):
         super().start_step()
         auids = self.sim.people.auids
         uids = auids[self.risk.raw[auids] < 0]
-        low = self.rng.random(len(uids)) < self.inp.p_low[self.node.raw[uids]]
+        low = self.u_low.rvs(uids) < self.inp.p_low[self.node.raw[uids]]
         self.risk[uids] = np.where(low, LOW, MEDIUM)
         return
 
@@ -66,11 +71,11 @@ class EmodRisk(ss.Intervention):
         new = auids[~self.debuted.raw[auids] & (age >= net.debut.raw[auids])]
         self.debuted[new] = True
         self.new_debuts = new # EMOD's STIDebut, for the cascade
-        self.sti[new[self.rng.random(len(new)) < self.inp.campaign.p_sti[self.risk.raw[new]]]] = True
+        self.sti[new[self.u_sti.rvs(new) < self.inp.campaign.p_sti[self.risk.raw[new]]]] = True
         if year >= sw.start_year and len(new):
             sex = female[new].astype(int)
-            ever = new[self.rng.random(len(new)) < sw.p_ever[self.node.raw[new], sex]]
-            delay = self.rng.random(len(ever))*sw.delay_max[female[ever].astype(int)]
+            ever = new[self.u_ever.rvs(new) < sw.p_ever[self.node.raw[new], sex]]
+            delay = self.u_delay.rvs(ever)*sw.delay_max[female[ever].astype(int)]
             self.t_uptake[ever] = year + delay/365
 
         # Uptake and dropout
@@ -80,8 +85,9 @@ class EmodRisk(ss.Intervention):
             self.risk[start] = HIGH
             self.t_uptake[start] = np.nan
             f = female[start]
-            days = np.where(f, sw.dropout[1]['Lambda']*(-np.log(self.rng.random(len(start))))**(1/sw.dropout[1]['Kappa']),
-                            sw.dropout[0]['Min'] + self.rng.random(len(start))*(sw.dropout[0]['Max'] - sw.dropout[0]['Min']))
+            u = self.u_dropout.rvs(start) # One draw each: a woman's Weibull time or a man's uniform one
+            days = np.where(f, sw.dropout[1]['Lambda']*(-np.log(u))**(1/sw.dropout[1]['Kappa']),
+                            sw.dropout[0]['Min'] + u*(sw.dropout[0]['Max'] - sw.dropout[0]['Min']))
             self.t_dropout[start] = year + days/365
         stop = due(self.t_dropout)
         if len(stop):

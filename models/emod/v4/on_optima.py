@@ -33,7 +33,8 @@ from common.cascade.interface import CascadeHost
 from common.cascade.pathways import CARE, LOST
 from modules import ModulesHost, bg_survival
 from adapters import EmodNetworkAt
-from network import EmodNetwork, nb_seed
+from network import EmodNetwork
+from common.crn import uniforms, warmup_draws
 from risk import LOW, MEDIUM, HIGH
 
 
@@ -110,11 +111,9 @@ class EmodNetworkOnOptima(EmodNetworkAt):
     def __init__(self, inp, warmup=5*365, **kwargs):
         super().__init__(inp, risk=None, warmup=warmup, burnin_risk=False, **kwargs)
         self.define_states(ss.IntArr('base_risk', default=-1)) # LOW or MEDIUM outside sex work; -1 not yet seen
-        return
-
-    def init_pre(self, sim):
-        super().init_pre(sim)
-        self.attr_rng = np.random.default_rng(sim.pars.rand_seed + 7)
+        self.node_dist = ss.choice(len(inp.init_pop), p=inp.init_pop/inp.init_pop.sum()) # EMOD's node shares; by slot (common/crn.py)
+        self.node_dist.hash_dtype = np.float64
+        self.u_low = uniforms()
         return
 
     def set_attributes(self):
@@ -124,10 +123,9 @@ class EmodNetworkOnOptima(EmodNetworkAt):
         au = ppl.auids
         new = au[self.base_risk.raw[au] < 0]
         if len(new):
-            share = self.inp.init_pop/self.inp.init_pop.sum()
-            node = self.attr_rng.choice(len(share), size=len(new), p=share)
+            node = self.node_dist.rvs(new)
             self.node[new] = node
-            self.base_risk[new] = np.where(self.attr_rng.random(len(new)) < self.inp.p_low[node], LOW, MEDIUM)
+            self.base_risk[new] = np.where(self.u_low.rvs(new) < self.inp.p_low[node], LOW, MEDIUM)
         pop = ppl.optima_pop.raw[au]
         high = (pop == pl.FSW) | (pop == pl.CLIENTS)
         left = au[~high & (self.risk.raw[au] == HIGH)]
@@ -138,12 +136,11 @@ class EmodNetworkOnOptima(EmodNetworkAt):
     def warm_up(self):
         """ The warm-up (see the module docstring), at the first step """
         self.warmed = True
-        if self.own_stream:
-            nb_seed(int(self.rng.integers(2**31)))
         n = int(np.ceil(self.warmup/self.dt_days))
         record, self.record = self.record, False
-        for _ in range(n):
-            EmodNetwork.step(self)
+        with warmup_draws(self): # The warm-up's many steps draw outside the run's numbers
+            for _ in range(n):
+                EmodNetwork.step(self)
         self.record = record
         self.burnin_left = 0 # Rates frozen from here
         for k in self.results.keys():

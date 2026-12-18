@@ -23,13 +23,21 @@ EMOD's semantics (campaign/Interventions.cpp, InterventionsContainer::Update, in
 
 Events from elsewhere: STIDebut (risk module), NewlySymptomatic (HIV module), SixWeeksOld (age), TwelveWeeksPregnant
 (demography); the last two happen after EMOD updates interventions, so what they give is first updated next step.
+Draws are each person's (common/crn.py): a person's coverage, decision, choice and delay draws come from their own
+stream for the step, one per decision, so they don't depend on who else the campaign reaches; NChooser takes the
+n with the smallest of each candidate's own draws (as `ss.choose_n`).
 The parts of the campaign other modules already run (sex work, STI co-infection, traditional circumcision, seeding)
 and the Accessibility tracker (everyone is Accessibility:Yes) are skipped. People: `people.istatus`
 (InterventionStatus), `people.artstatus` (ARTStatus), `people.onprep`.
 """
+import sys
 import json
+from pathlib import Path
 import numpy as np
 import starsim as ss
+if str(Path(__file__).resolve().parents[3]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from common.crn import AgentDraws # noqa: E402
 
 SKIP = ['Commercial_', 'ModifyStiCoInfectionStatus', 'TraditionalMaleCircumcision', 'OutbreakIndividual', 'ReferenceTrackingEventCoordinator']
 DELAYS = ('HIVDelayedIntervention', 'HIVMuxer')
@@ -79,6 +87,7 @@ class EmodCascade(ss.Intervention):
                 self.by_trigger.setdefault(t, []).append(k)
         self.define_states(ss.BoolArr('vmmc_given', default=False)) # Holds the programme's MaleCircumcision (named Any_MC)
         self.choosers_state = [NChooser(c, self) for c in self.choosers]
+        self.u_cov, self.u_choice, self.u_decide, self.u_delay, self.u_nchoose = (AgentDraws() for _ in range(5))
         return
 
     def add(self, cfg):
@@ -95,7 +104,6 @@ class EmodCascade(ss.Intervention):
         self.istatus = sim.people.add_state(ss.IntArr('istatus', default=0))
         self.artstatus = sim.people.add_state(ss.IntArr('artstatus', default=0))
         self.onprep = sim.people.add_state(ss.BoolArr('onprep', default=False))
-        self.rng = np.random.default_rng(sim.pars.rand_seed + 6)
         self.items = dict(uid=np.zeros(0, np.int64), tid=np.zeros(0, np.int64), left=np.zeros(0)) # Interventions waiting (delays, PMTCT)
         self.muxers = {}
         self.carry = []
@@ -122,7 +130,7 @@ class EmodCascade(ss.Intervention):
         ok &= self.has_props(uids, target.get('Property_Restrictions_Within_Node'), target.get('Property_Restrictions'))
         cov = target.get('Demographic_Coverage', 1)
         if cov < 1:
-            ok &= self.rng.random(len(uids)) < cov
+            ok &= self.u_cov.draw(uids) < cov
         return uids[ok]
 
     def has_props(self, uids, within=None, plain=None):
@@ -214,7 +222,7 @@ class EmodCascade(ss.Intervention):
         if cls == 'BroadcastEvent':
             return self.broadcast(c['Broadcast_Event'], uids, year)
         if cls == 'HIVRandomChoice':
-            u = self.rng.random(len(uids))
+            u = self.u_choice.draw(uids)
             cum = np.cumsum(c['Choice_Probabilities'])
             pick = np.searchsorted(cum, u, side='left') # First choice whose cumulative probability is at least u
             out = []
@@ -235,10 +243,10 @@ class EmodCascade(ss.Intervention):
         female = ppl.female.raw[uids]
         if cls == 'HIVSigmoidByYearAndSexDiagnostic':
             p = max(0.0, sigmoid(year, c))*np.where(female, c.get('Female_Multiplier', 1), 1)
-            return self.rng.random(len(uids)) < p
+            return self.u_decide.draw(uids) < p
         if cls == 'HIVPiecewiseByYearAndSexDiagnostic':
             p = piecewise(c['Time_Value_Map'], year, c.get('Default_Value', 0), c.get('Interpolation_Order', 0))*np.where(female, c.get('Female_Multiplier', 1), 1)
-            return self.rng.random(len(uids)) < p
+            return self.u_decide.draw(uids) < p
         if cls == 'HIVRapidHIVDiagnostic':
             pos = hiv.infected.raw[uids].copy()
             hiv.ever_tested[uids] = True
@@ -266,9 +274,10 @@ class EmodCascade(ss.Intervention):
 
     # %% Delays
 
-    def draw_delay(self, c, n):
+    def draw_delay(self, c, uids):
         d = c.get('Delay_Period_Distribution', 'CONSTANT_DISTRIBUTION')
-        u = self.rng.random(n)
+        n = len(uids)
+        u = self.u_delay.draw(uids)
         if d == 'CONSTANT_DISTRIBUTION':
             return np.full(n, float(c['Delay_Period_Constant']))
         if d == 'UNIFORM_DISTRIBUTION':
@@ -297,7 +306,7 @@ class EmodCascade(ss.Intervention):
             over = m[uids] > c.get('Max_Entries', 1)
             np.add.at(m, uids[over], -1)
             uids = uids[~over]
-        left = self.draw_delay(c, len(uids))
+        left = self.draw_delay(c, uids)
         due = left <= 0 # CountdownTimer::Decrement fires if the time is already up, else only counts down
         self.store(tid, uids[~due], left[~due] - self.dt_days)
         return self.fire(tid, uids[due], year)
@@ -437,4 +446,5 @@ class NChooser:
             if has is not None:
                 u = u[~has[u]]
         u = u[cas.has_props(u, d.get('Property_Restrictions_Within_Node') or None)]
-        return u[cas.rng.permutation(len(u))[:n]] # Those refused (circumcised traditionally) count towards the target
+        key = cas.u_nchoose.draw(u) # n at random: the smallest of the candidates' own draws, so mostly the same people if the candidates differ a little
+        return u[np.sort(np.argsort(key, kind='stable')[:n])] # Those refused (circumcised traditionally) count towards the target

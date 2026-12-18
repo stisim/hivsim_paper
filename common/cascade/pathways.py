@@ -22,9 +22,12 @@ nonsuppressive), or `switch_arm` if on ART. Coverages (pmtct, prep, pep rows) ar
 itself, except PMTCT with `pmtct=True`: at 12 weeks of pregnancy, a diagnosed woman not on ART starts PMTCT (`start_pmtct`,
 the table's efficacy, to the end of pregnancy) with Optima's share, the table's number a year over the diagnosed women
 giving birth a year (on ART or not, as Optima counts them; those pregnant now over the length of a pregnancy), at most 1.
+
+Draws are each person's, by slot (common/crn.py): one distribution per decision, each called at most once a step.
 """
 import numpy as np
 import starsim as ss
+from common.crn import uniforms
 from .params import parse_places
 from .rates import BANDS, HOLDS
 
@@ -44,9 +47,9 @@ class TableCascade(ss.Intervention):
         scale (float): people per agent, for the table's numbers (default: `sim.current_scale`)
         pmtct (bool): apply the table's PMTCT number per person (see above; default False, PMTCT left to the model)
     """
-    def __init__(self, params, host, name='table_cascade', seed_offset=2311, scale=None, pmtct=False):
+    def __init__(self, params, host, name='table_cascade', scale=None, pmtct=False):
         super().__init__(name=name)
-        self.params, self.host_class, self.seed_offset, self.scale = params, host, seed_offset, scale
+        self.params, self.host_class, self.scale = params, host, scale
         self.pmtct = pmtct and params.has('pmtct', 'number')
         P = params
         self.rates = []
@@ -60,13 +63,14 @@ class TableCascade(ss.Intervention):
         self.fix = {h: v('hold', h, np.inf) for h in HOLDS}
         self.held = {}
         self.needs = {k for r in self.rates for k in r['group']}
+        self.u_go, self.u_dst, self.u_pmtct = uniforms(), uniforms(), uniforms()
+        self.u_level = {name: uniforms() for name in ('diagnosed', 'in_care', 'on_art', 'suppressed')} # One per rule (a rule moves people up or down in a step, not both)
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
         self.record = sim.people.add_state(ss.IntArr('cx_place', default=0)) # This cascade's record: care or lost, for hosts without care_place()
         self.host = self.host_class(sim)
-        self.rng = np.random.default_rng(sim.pars.rand_seed + self.seed_offset)
         return
 
     # Places
@@ -149,7 +153,7 @@ class TableCascade(ss.Intervention):
         new = new[np.asarray(h.infected(new), bool)]
         st = h.cascade_stage(new)
         new = new[np.asarray(st['diagnosed'], bool) & ~np.asarray(st['on_art'], bool)]
-        h.start_pmtct(new[self.rng.random(len(new)) < p], self.params.value('pmtct', 'efficacy'), PREGNANCY)
+        h.start_pmtct(new[self.u_pmtct.rvs(new) < p], self.params.value('pmtct', 'efficacy'), PREGNANCY)
         return
 
     def step_rates(self, au, place, dt, scale):
@@ -167,10 +171,9 @@ class TableCascade(ss.Intervention):
             rate[r['dst'], who] += value
         rate *= self.host.rate_scale(au)[None, :]
         total = rate.sum(axis=0)
-        u = self.rng.random((2, n))
-        go = u[0] < -np.expm1(-total*dt)
+        go = self.u_go.rvs(au) < -np.expm1(-total*dt)
         cum = np.cumsum(rate[:, go], axis=0)/total[go]
-        dst = (u[1, go] > cum).sum(axis=0)
+        dst = (self.u_dst.rvs(au[go]) > cum).sum(axis=0)
         moving, src = au[go], place[go]
         for s in np.unique(src):
             for d in np.unique(dst[src == s]):
@@ -213,7 +216,7 @@ class TableCascade(ss.Intervention):
                             diff -= m
                 else:
                     p[pool] = diff/total
-                u = self.rng.random(len(au))
+                u = self.u_level[name].rvs(au)
                 chosen = u < p
                 if name == 'on_art':
                     supp = u < p*self.p_supp
@@ -228,7 +231,7 @@ class TableCascade(ss.Intervention):
                 pool = np.isin(place, srcs)
                 total = pool.sum()*scale
                 if total <= EPS: continue
-                chosen = pool & (self.rng.random(len(au)) < min(-diff, total - EPS)/total)
+                chosen = pool & (self.u_level[name].rvs(au) < min(-diff, total - EPS)/total)
                 dst = CARE if name == 'on_art' else LOST if name == 'in_care' else lower[0]
                 for s in srcs:
                     self.act(au[chosen & (place == s)], s, dst)

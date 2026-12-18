@@ -28,9 +28,8 @@ EMOD′ components on HIVsim's slots (docs/swap_design.md, section 5, steps 6 an
   then (sex work began with 1961's debuts), and FSW are the limiting side, so rates from 1985's clients per FSW gave
   1.25× EMOD′'s commercial relationships per FSW (analysis 12, addendum). The warm-up's relationships carry on into the run. EMOD's own burn-in length (15 years) is too
   long with ages frozen: long relationships pile up in the frozen age groups and the rates set from that population
-  stay wrong after it (analysis 12: relationships by type, sex and age within 8% of EMOD′'s at 5 years, 17% at 15). The network reseeds its Numba stream from
-  its own generator at each step (`own_stream`), so other Numba code drawing from the shared global stream can't move
-  its draws.
+  stay wrong after it (analysis 12: relationships by type, sex and age within 8% of EMOD′'s at 5 years, 17% at 15).
+  The warm-up's steps all fall in the sim's first step, so each draws the next calls of the network's distributions.
 
 `make_sim(pid, seed, hiv=True, network='sti'|'emod')` builds the hybrids; see `models/emod/v4/README.md`.
 """
@@ -45,9 +44,10 @@ from stisim.data import loaders as stidata
 
 import inputs
 from hiv import EmodHIV, EmodT
-from network import EmodNetwork, nb_seed, TYPES
+from network import EmodNetwork, TYPES
 from risk import EmodRisk, LOW, MEDIUM, HIGH
 from cascade_host import EmodHost
+from common.crn import uniforms, warmup_draws
 
 REPO = Path(__file__).resolve().parents[3]
 DATADIR = REPO / 'models' / 'hivsim' / 'malawi' / 'data'
@@ -81,6 +81,9 @@ class EmodPeople(ss.Demographics):
         self.inp, self.pregname, self.risk_net, self.warm = inp, preg, risk_net, warm
         self.define_states(ss.BoolArr('sti_drawn', default=False))
         self.born = self.mothers = self.twelve_weeks = self.new_debuts = ss.uids()
+        self.node_dist = ss.choice(3, p=inp.init_pop/inp.init_pop.sum()) # EMOD's node shares (its InitialPopulation by node); by slot (common.crn)
+        self.node_dist.hash_dtype = np.float64
+        self.u_sti = uniforms()
         return
 
     def init_pre(self, sim):
@@ -90,15 +93,13 @@ class EmodPeople(ss.Demographics):
         if self.risk_net:
             self.risk = sim.people.add_state(ss.IntArr('risk', default=-1))
             self.sti = sim.people.add_state(ss.BoolArr('sti', default=False))
-        self.rng = np.random.default_rng(sim.pars.rand_seed + 6)
         self.dt_years = float(self.t.dt_year)
         return
 
     def init_post(self):
         super().init_post()
         uids = self.sim.people.auids
-        share = self.inp.init_pop/self.inp.init_pop.sum()
-        self.node[uids] = self.rng.choice(3, size=len(uids), p=share)
+        self.node[uids] = self.node_dist.rvs(uids)
         return
 
     def step(self):
@@ -133,7 +134,7 @@ def read_risk(mod, uids):
     new = uids[~mod.sti_drawn.raw[uids] & (mod.sim.people.age.raw[uids] >= net.debut.raw[uids])]
     mod.new_debuts = new if mod.ti else ss.uids() # Those past debut at the start aren't debuting (as EmodRiskAt's start history)
     mod.sti_drawn[new] = True
-    mod.sti[new[mod.rng.random(len(new)) < mod.inp.campaign.p_sti[mod.risk.raw[new]]]] = True
+    mod.sti[new[mod.u_sti.rvs(new) < mod.inp.campaign.p_sti[mod.risk.raw[new]]]] = True
     return
 
 
@@ -145,13 +146,13 @@ class EmodRiskOnSti(ss.Demographics):
         self.inp, self.risk_net = inp, risk_net
         self.define_states(ss.BoolArr('sti_drawn', default=False))
         self.new_debuts = ss.uids()
+        self.u_sti = uniforms()
         return
 
     def init_pre(self, sim):
         super().init_pre(sim)
         self.risk = sim.people.add_state(ss.IntArr('risk', default=-1))
         self.sti = sim.people.add_state(ss.BoolArr('sti', default=False))
-        self.rng = np.random.default_rng(sim.pars.rand_seed + 6)
         return
 
     def step(self):
@@ -204,6 +205,11 @@ class EmodHostOnSti(EmodHost):
 
 class EmodRiskAt(EmodRisk):
     """ EmodRisk starting in a population that has no history: see `start_history()` """
+    def __init__(self, inp, **kwargs):
+        super().__init__(inp, **kwargs)
+        self.h_sti, self.h_ever, self.h_uptake, self.h_dropout = (uniforms() for _ in range(4)) # The start history's draws, by slot
+        return
+
     def start_history(self, then=None):
         """ For those past debut at the start (as the network has drawn it): the STI flag (EMOD's day 1), and the sex
         work of those whose debut was in or after the year the campaign's listeners start, as if from their debut.
@@ -215,15 +221,16 @@ class EmodRiskAt(EmodRisk):
         past = au[since >= 0]
         since = since[since >= 0]
         self.debuted[past] = True
-        self.sti[past[self.rng.random(len(past)) < self.inp.campaign.p_sti[self.risk.raw[past]]]] = True
+        self.sti[past[self.h_sti.rvs(past) < self.inp.campaign.p_sti[self.risk.raw[past]]]] = True
         debut_year = year - since
         female = ppl.female.raw[past]
         p = sw.p_ever[self.node.raw[past], female.astype(int)]
-        ever = (debut_year >= sw.start_year) & (self.rng.random(len(past)) < p)
+        ever = (debut_year >= sw.start_year) & (self.h_ever.rvs(past) < p)
         u, f, dy = past[ever], female[ever], debut_year[ever]
-        uptake = dy + self.rng.random(len(u))*sw.delay_max[f.astype(int)]/365
-        days = np.where(f, sw.dropout[1]['Lambda']*(-np.log(self.rng.random(len(u))))**(1/sw.dropout[1]['Kappa']),
-                        sw.dropout[0]['Min'] + self.rng.random(len(u))*(sw.dropout[0]['Max'] - sw.dropout[0]['Min']))
+        uptake = dy + self.h_uptake.rvs(u)*sw.delay_max[f.astype(int)]/365
+        x = self.h_dropout.rvs(u) # One draw each: a woman's Weibull time or a man's uniform one
+        days = np.where(f, sw.dropout[1]['Lambda']*(-np.log(x))**(1/sw.dropout[1]['Kappa']),
+                        sw.dropout[0]['Min'] + x*(sw.dropout[0]['Max'] - sw.dropout[0]['Min']))
         dropout = uptake + days/365
         if then is not None:
             risk_then = self.risk.raw[past].copy()
@@ -247,13 +254,12 @@ class EmodNetworkAt(EmodNetwork):
     Args:
         risk (str): the name of the `EmodRiskAt` module that gives the starting population its sex work
         warmup (float): days of warm-up (default 5 years; EMOD's own burn-in is `inp.burnin`)
-        own_stream (bool): reseed the Numba stream from the module's own generator at each step
         burnin_risk (bool): set the commercial rates from the sex work the starting population had at the end of EMOD's
             burn-in (`inp.start` + `inp.burnin`), as EMOD's come from it; else from the sex work at the start, as the other types
     """
-    def __init__(self, inp, risk='emodrisk', warmup=5*365, own_stream=True, burnin_risk=True, **kwargs):
+    def __init__(self, inp, risk='emodrisk', warmup=5*365, burnin_risk=True, **kwargs):
         super().__init__(inp, **kwargs)
-        self.riskname, self.warmup, self.own_stream, self.burnin_risk = risk, warmup, own_stream, burnin_risk
+        self.riskname, self.warmup, self.burnin_risk = risk, warmup, burnin_risk
         self.warmed = False
         return
 
@@ -262,14 +268,13 @@ class EmodNetworkAt(EmodNetwork):
         if self.warmed:
             return
         self.warmed = True
-        if self.own_stream:
-            nb_seed(int(self.rng.integers(2**31)))
         self.set_people() # Debut ages, so the risk module can give the starting population its history
         hist = self.sim.interventions[self.riskname].start_history(then=self.inp.start + self.inp.burnin/365)
         n = int(np.ceil((self.inp.burnin if self.warmup is None else self.warmup)/self.dt_days))
         record, self.record = self.record, False
-        for _ in range(n):
-            super().step()
+        with warmup_draws(self): # The warm-up's many steps draw outside the run's numbers
+            for _ in range(n):
+                super().step()
         self.record = record
         if self.burnin_risk: # Commercial rates from the sex work at the end of EMOD's burn-in (flags and maxima drawn for it, then redrawn for the start's)
             past, risk_then = hist
@@ -285,22 +290,15 @@ class EmodNetworkAt(EmodNetwork):
                 self.results[k][self.ti] = 0
         return
 
-    def step(self):
-        if self.own_stream:
-            nb_seed(int(self.rng.integers(2**31)))
-        super().step()
-        return
-
-
 def seed_per_capita(rate):
     """ A seeding rule for EmodS (its `seeding`): `rate` expected seeds per person alive, drawn among Risk HIGH, each
-    with probability rate × alive/HIGH (at most 1). From the same draws as EMOD's rule (a uniform per HIGH agent), so
-    its seeds are a subset or superset of EMOD's in the same run """
+    with probability rate × alive/HIGH (at most 1). From the same draws as EMOD's rule (EmodS's `u_seed`, a uniform per
+    HIGH agent), so its seeds are a subset or superset of EMOD's in the same run """
     def seeding(s):
         ppl = s.sim.people
         high = ppl.auids[ppl.risk.raw[ppl.auids] == HIGH]
         p = min(1.0, rate*len(ppl.auids)/max(len(high), 1))
-        return high[s.rng.random(len(high)) < p]
+        return high[s.u_seed.rvs(high) < p]
     return seeding
 
 

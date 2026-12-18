@@ -233,11 +233,12 @@ Proposed:
 |---|---|---|
 | STIsim modules (`sti.HIV`, interventions) | Starsim distributions, per agent (per-agent CRN streams: Starsim PR #1538, `prompts.md`) | Yes, while agents and distribution names are the same |
 | `StructuredSexual` | Starsim | Not when people are born or die (`plan.md`, risks) |
-| Condensed cascade deliveries | Starsim (`coverage=`, `delay=`) | Yes; but `Holder.flow()` (VMMC, PrEP) uses its own NumPy stream, so not for those |
-| EMOD′ (`EmodDemography`, `EmodRisk`, `EmodHIV`, `EmodCascade`) | One NumPy stream per module (`rand_seed + 1…7`) | Reproducible and separate by module, but sequential, so draws shift to other people as soon as the population differs. Weak CRN |
-| `EmodNetwork` | Numba's global `np.random` (`nb_seed`) | Weak. Anything else using Numba's global stream would interleave with it (to check) |
+| Condensed cascade deliveries | Starsim (`coverage=`, `delay=`); the holder's own draws (flows, ANC, ART arm) by person (common/crn.py, analysis 41) | Yes |
+| EMOD′ (`EmodDemography`, `EmodRisk`, `EmodHIV`, `EmodCascade`) | Starsim distributions by slot, or each person's stream for the step (common/crn.py; analysis 41; before it, one NumPy stream per module, by position) | Yes, while agents are the same (newborns need `crn_newborns`, starsim#1680) |
+| `EmodNetwork` | Each person's draws (analysis 41; before it, Numba's global `np.random`) | Yes for each person's draws; who matches whom still depends on the queue (analysis 41) |
 | Optima′ ODE | Deterministic | Not needed |
 | Optima′ as agents | Declared engine; draws are keyed by transitions | Changes whenever the set of transitions changes (`prompts.md`) |
+| Optima′ as modules | Each person's draws (analysis 41); births have mothers, arrivals the resident they copy | Yes, while agents are the same (with `crn_newborns`, also those made in the run) |
 | EMOD itself | AES counter per node | None: compared only in distribution |
 
 Consequences:

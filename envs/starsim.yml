@@ -8,7 +8,7 @@ dependencies:
   - pytest
   - pytest-xdist # Tests run in parallel by default (pytest.ini)
   - pip:
-    - starsim==4.0.1 # From PyPI, with its kernels already built
+    - starsim==4.0.3 # From PyPI (4.0.2+: newborns draw from their parent's slot, so births are paired under CRN), with its kernels already built
     - stisim==2.0.0
     - openpyxl # EMOD's parameter sets are read from Excel
 variables:

@@ -96,6 +96,31 @@ def test_births_and_forcing(sim):
         assert np.allclose(np.broadcast_to(leave[cl], y[m].shape)[has], leave_s[m][has])
 
 
+def test_births_per_mother(sim):
+    """ The births per woman (`mtct()`, and each woman's population's rate and split) sum to Optima's births by kind and
+    population (`births()`), so Poisson births per woman are Optima's Poisson births (catches births per mother that
+    lose Optima's arithmetic, e.g. its PMTCT share or double count on ART) """
+    import modules as om
+    d = sim.demographics.optima_dr
+    au = sim.people.auids
+    cls, dx = d.places(au)
+    pop, year, scale = d.optima_pop.raw[au], d.year(), sim.current_scale
+    rates = om.at(d.rates, year, d.tvec)
+    q = d.mtct(au, pop, cls, dx, year, scale)
+    for pregnancy in (False, True):
+        d.pregnancy = pregnancy
+        if pregnancy:
+            d.pmtct_share = lambda *a: 0.3
+        q = d.mtct(au, pop, cls, dx, year, scale)
+        per_mother = rates[pop]*scale # Births a year into each population, by mother
+        kinds = [per_mother*(1 - q)[:, None], per_mother*(q*~dx)[:, None], per_mother*(q*dx)[:, None]]
+        for mine, theirs in zip(kinds, d.births(pop, cls, dx, year, scale, au)):
+            assert np.allclose(mine.sum(axis=0), theirs, rtol=1e-10, atol=1e-9)
+    d.pregnancy = False
+    del d.pmtct_share
+    assert (q[cls == 2] > 0).all() and (q[cls == 0] == 0).all()
+
+
 def test_h_interface():
     """ OptimaH has EmodH's interface: infect() starts only those without HIV, and a sexual route makes them the step's `sexual` (with their sources) once H steps """
     oc = optima_components()
